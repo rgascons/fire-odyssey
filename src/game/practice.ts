@@ -21,9 +21,11 @@ import { updateProgressBar } from '../ui/hud.ts';
 import { progressAt, updatePathfinding } from '../world/paths.ts';
 import { readyEvolutions } from './evolutions.ts';
 import { makeItem } from './items.ts';
+import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { evolutionsOfAct, powersOfAct } from './power-pool.ts';
 import { enterStage, startRun } from './run.ts';
 import { currentAct, state } from './state.ts';
+import { boardStowaway } from './stowaway.ts';
 import { recalculateTotals } from './totals.ts';
 
 /** How far in front of the boss's gate the player starts. */
@@ -150,12 +152,16 @@ export function useBuild(build: Build) {
     state.evolutions[id] = true;
   }
   recalculateTotals();
+  if (state.stowaway) {
+    boardStowaway(); // one whose power is not part of the build
+  }
   state.hero.health = Math.min(build.health, state.totals.maxHealth);
 }
 
 /** Starts a run with the given build, at the camp of an act or just before its boss. */
 export function startPractice(build: Build, atBoss = false, actNumber = 1) {
   startRun(build.classId, actNumber);
+  bringKeepsakes(packedKeepsakes(true));
   useBuild(build);
   const startingPoint = atBoss ? 'boss' : 'practice';
   state.record.startedFrom = build.isBusted ? 'busted' : startingPoint;

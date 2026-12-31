@@ -24,7 +24,7 @@ The run lives in one object, `state`, exported by [`src/game/state.ts`](../src/g
 - `state.totals` holds the player's stats after all bonuses. It is worked out from what they own, so call `recalculateTotals` after changing any of that.
 - Times that end in `Seconds` or `Cooldown` count down. Those that end in `At` or `Until` are moments on the run's clock, `state.time`.
 
-What outlasts a run, gold and permanent upgrades, is in [`src/save/bank.ts`](../src/save/bank.ts).
+What outlasts a run, such as gold, permanent upgrades and keepsakes, is in [`src/save/bank.ts`](../src/save/bank.ts).
 
 ## Layers
 
@@ -37,6 +37,10 @@ What outlasts a run, gold and permanent upgrades, is in [`src/save/bank.ts`](../
 | `save`                            | Only the run's log                               |
 
 Systems import each other in circles in a few places: hurting the player can end the run, which opens a dialog, which can start a run. That is fine as long as a module only _uses_ the others inside functions, and not while it is loading.
+
+## Keepsakes
+
+What each does is in [`src/game/keepsakes.ts`](../src/game/keepsakes.ts), and the ghost has [`src/game/stowaway.ts`](../src/game/stowaway.ts). Those that change a number do it where that number is used. The ghost uses the player's own powers, so everything in `POWER_CASTS` takes the place it is fired from. The Hourglass slows down whole systems: `timeShareFor` tells `update.ts` how fast time passes for each.
 
 ## Coordinates
 

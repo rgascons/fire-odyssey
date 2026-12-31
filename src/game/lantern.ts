@@ -5,6 +5,7 @@
 import type { Enemy, Position, Wisp } from '../types/index.ts';
 import { hypot, TAU } from '../core/utils.ts';
 import { canBeHit, damageEnemy } from './combat.ts';
+import { rechargeFactor } from './powers.ts';
 import { state } from './state.ts';
 
 const SECONDS_BETWEEN_BURNS = 0.5;
@@ -46,7 +47,7 @@ export function updateLantern(rank: number, deltaSeconds: number) {
   if (state.lanternCooldown > 0) {
     return;
   }
-  state.lanternCooldown = SECONDS_BETWEEN_BURNS * state.totals.cooldown;
+  state.lanternCooldown = SECONDS_BETWEEN_BURNS * rechargeFactor();
   for (const enemy of state.enemies) {
     if (canBeHit(enemy) && isWithin(enemy, state.hero, lanternRadius())) {
       damageEnemy(enemy, 2.6 + 0.9 * rank, { source: 'lantern', isRaw: true });
@@ -68,7 +69,7 @@ export function updateWisps(deltaSeconds: number) {
     moveWisp(wisp, prey ?? idlePlace(index), deltaSeconds);
     wisp.hitCooldown -= deltaSeconds;
     if (wisp.hitCooldown <= 0) {
-      wisp.hitCooldown = SECONDS_BETWEEN_WISP_HITS * state.totals.cooldown;
+      wisp.hitCooldown = SECONDS_BETWEEN_WISP_HITS * rechargeFactor();
       hurtInside(wisp);
     }
   });

@@ -1091,3 +1091,121 @@ dd {
 .card.reward strong {
   padding: 0;
 }
+
+/* ---------- Keepsakes ---------- */
+
+.dialog-box:has(.keepsake-cards) {
+  width: min(1040px, 100%);
+}
+
+.keepsake-cards {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.keepsake header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.keepsake header strong {
+  padding: 0;
+}
+
+.keepsake header svg {
+  position: static;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.keepsake.is-locked > :not(footer) {
+  opacity: 0.6;
+}
+
+.keepsake .next-rank {
+  margin-top: 10px;
+}
+
+.keepsake footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.keepsake .button {
+  flex: 1 1 140px;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  font-size: 16px;
+}
+
+.packed-keepsakes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+}
+
+.packed-keepsakes span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.packed-keepsakes svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* a shield from the Wool blanket */
+.health-bar.has-shield {
+  outline: 2px solid #8fb8ee;
+}
+
+/* ---------- Cheats ---------- */
+
+.dialog-box:has(.cheat-list) {
+  width: min(460px, 100%);
+}
+
+.cheat-list {
+  max-height: min(48vh, 520px);
+  margin: 14px 0;
+  padding: 0 14px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  text-align: left;
+}
+
+.cheat-list h3 {
+  color: var(--dim);
+}
+
+.cheat {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cheat:hover,
+.cheat:focus-visible {
+  outline: 0;
+  background: var(--line);
+}

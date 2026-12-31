@@ -27,10 +27,11 @@ function ownNothing(gold = 0) {
   replaceBank({ ...createEmptyBank(), gold });
 }
 
-/** Shows the start screen as if the page had this after its address, for one test. */
-function openWithAddress(context: TestContext, search: string) {
-  setAddress(context, search);
+/** Opens the list of cheats from the start screen, which only has it in practice. */
+function openCheats(context: TestContext) {
+  setAddress(context, '?practice');
   openStartScreen();
+  pressKey('c');
 }
 
 function pressKey(key: string) {
@@ -160,8 +161,8 @@ describe('the class choice', () => {
   });
 
   test('comes before practice too', (context) => {
-    openWithAddress(context, '?practice');
-    pressKey('b');
+    openCheats(context);
+    pressKey('bellringer');
     pressKey('3');
     assert.equal(game.state.classId, 'winterling');
     assert.equal(game.state.record.startedFrom, 'boss');
@@ -196,8 +197,8 @@ describe('the class choice', () => {
 describe('practice', () => {
   test('has every class of the act for free, without unlocking any for real', (context) => {
     ownNothing();
-    openWithAddress(context, '?practice');
-    pressKey('f');
+    openCheats(context);
+    pressKey('foreman');
     assert.doesNotMatch(dialogElement.innerHTML, /Unlock for|is-locked/);
     pressKey('7');
     assert.equal(game.state.classId, 'canary');
@@ -212,21 +213,33 @@ describe('practice', () => {
 
   test('is only on the start screen when the address asks for it', (context) => {
     openStartScreen();
-    assert.doesNotMatch(dialogElement.innerHTML, /Fight the Bellringer/);
-    pressKey('b');
-    assert.equal(game.state.openScreen, 'start', 'its keys do nothing either');
+    assert.doesNotMatch(dialogElement.innerHTML, /Cheats/);
+    pressKey('c');
+    assert.equal(game.state.openScreen, 'start', 'its key does nothing either');
 
-    openWithAddress(context, '?practice');
-    assert.match(dialogElement.innerHTML, /Fight the Bellringer/);
+    openCheats(context);
+    assert.match(dialogElement.innerHTML, /The Bellringer, with a busted build/);
+    const titles = [...dialogElement.innerHTML.matchAll(/<h3>(.*?)<\/h3>/g)].map(
+      ([, title]) => title,
+    );
+    assert.deepEqual(titles.slice(-3), ['Act 1', 'Act 2', 'The last train']);
+    pressKey('b');
+    assert.match(dialogElement.innerHTML, /<h2>Cheats/, 'its entries have no keys');
+    pressKey('bellringer');
+    assert.match(dialogElement.innerHTML, /Who are you this time/);
+    pressKey('x');
+    assert.match(dialogElement.innerHTML, /<h2>Cheats/, 'back to where it came from');
+    pressKey('g');
+    assert.equal(game.state.openScreen, 'start');
   });
 
   for (const { act, key, evolutionCount } of [
-    { act: 1, key: 'x', evolutionCount: 4 },
-    { act: 2, key: 'z', evolutionCount: 7 },
+    { act: 1, key: 'bustedBellringer', evolutionCount: 4 },
+    { act: 2, key: 'bustedForeman', evolutionCount: 7 },
   ]) {
     test(`has a busted build with everything act ${act} has`, (context) => {
       ownNothing(100);
-      openWithAddress(context, '?practice');
+      openCheats(context);
       pressKey(key);
       pressKey('1');
       const { state } = game;
@@ -238,8 +251,8 @@ describe('practice', () => {
 
   test('has busted builds at full strength, which earn no gold', (context) => {
     ownNothing(100);
-    openWithAddress(context, '?practice');
-    pressKey('x');
+    openCheats(context);
+    pressKey('bustedBellringer');
     pressKey('1');
     const { state } = game;
     assert.equal(state.record.startedFrom, 'busted');

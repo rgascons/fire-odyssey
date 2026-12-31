@@ -2,13 +2,13 @@
  * Pickaxes: they fly out, hit everything on the way, and hit it again as they come back. With
  * Lightning rods they stick in the ground for a while, and lightning jumps between them.
  */
-import type { Pickaxe, Point } from '../types/index.ts';
+import type { Pickaxe, Point, Position } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot, randomBetween } from '../core/utils.ts';
 import { closestPointOnLine, distanceToGround } from '../world/geometry.ts';
 import { canBeHit, damageEnemy } from './combat.ts';
 import { emitParticles } from './effects.ts';
-import { findNearestEnemies } from './powers.ts';
+import { findNearestEnemies, rechargeFactor } from './powers.ts';
 import { state } from './state.ts';
 
 const PICKAXE_SPEED = 540;
@@ -23,20 +23,19 @@ const SECONDS_BETWEEN_STRIKES = 0.45;
 const LIGHTNING_WIDTH = 34;
 
 /** Throws pickaxes at the nearest enemies. Returns false if there are none. */
-export function throwPickaxes(rank: number) {
-  const { hero } = state;
+export function throwPickaxes(rank: number, from: Position) {
   const count = 1 + Math.floor(rank / 3);
-  const targets = findNearestEnemies(hero.x, hero.y, THROW_RANGE, count);
+  const targets = findNearestEnemies(from.x, from.y, THROW_RANGE, count);
   if (targets.length === 0) {
     return false;
   }
   for (let index = 0; index < count; index++) {
     const target = targets[index % targets.length];
     const spread = index >= targets.length ? randomBetween(-0.5, 0.5) : 0;
-    const angle = Math.atan2(target.y - hero.y, target.x - hero.x) + spread;
+    const angle = Math.atan2(target.y - from.y, target.x - from.x) + spread;
     state.pickaxes.push({
-      x: hero.x,
-      y: hero.y,
+      x: from.x,
+      y: from.y,
       velocityX: Math.cos(angle) * PICKAXE_SPEED,
       velocityY: Math.sin(angle) * PICKAXE_SPEED,
       phase: 'out',
@@ -136,7 +135,7 @@ function strikeBetweenRods(deltaSeconds: number) {
   if (state.rodCooldown > 0 || rods.length === 0) {
     return;
   }
-  state.rodCooldown = SECONDS_BETWEEN_STRIKES * state.totals.cooldown;
+  state.rodCooldown = SECONDS_BETWEEN_STRIKES * rechargeFactor();
   const points: Point[] = [state.hero, ...rods].map(({ x, y }) => [x, y]);
   state.effects.push({ kind: 'arc', points, secondsLeft: 0.2, totalSeconds: 0.2 });
   sounds.rods();

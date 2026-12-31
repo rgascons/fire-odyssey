@@ -12,6 +12,7 @@ import type {
   Orb,
   Pickaxe,
   Shot,
+  Stowaway,
   Telegraph,
   Wisp,
 } from './entities.ts';
@@ -22,6 +23,7 @@ import type {
   CurseId,
   EliteKind,
   EvolutionId,
+  KeepsakeId,
   PowerId,
   SlotId,
   SpecialId,
@@ -54,6 +56,8 @@ export type Powers = Partial<Record<PowerId, number>>;
 export type Stats = Partial<Record<StatId, number>>;
 /** A rank for each permanent upgrade owned. */
 export type Upgrades = Partial<Record<UpgradeId, number>>;
+/** A rank for each keepsake, counting from 1. */
+export type Keepsakes = Partial<Record<KeepsakeId, number>>;
 
 /** The player's totals, plus the strength of each special effect they wear. */
 export interface Totals extends Partial<Record<SpecialId, number>> {
@@ -180,6 +184,8 @@ export interface RunState {
   items: Items;
   stats: Stats;
   upgrades: Upgrades;
+  /** What the player brought along. */
+  keepsakes: Keepsakes;
   /** How often the player can still survive a deadly hit. */
   secondWinds: number;
 
@@ -257,6 +263,24 @@ export interface RunState {
   plateReadyAt: number;
   /** When Spiteful items may strike back again. */
   nextSpiteAt: number;
+
+  // ---------- keepsakes ----------
+  /** How often the open choice can still be exchanged for another. */
+  rerollsLeft: number;
+  stowaway: Stowaway | null;
+  perfectTimingReadyAt: number;
+  hourglassReadyAt: number;
+  /** While this lasts, monsters almost stand still. */
+  hourglassSeconds: number;
+  /** How much faster powers recharge because of recent kills. 0.2 is 20%. */
+  frenzy: number;
+  frenzySeconds: number;
+  /** Who was already rammed in this dodge. */
+  rammedEnemies: Set<Enemy>;
+  /** Health on top of the player's own, which is lost first. */
+  shield: number;
+  /** In this run. */
+  ticketsEarned: number;
 
   // ---------- on screen ----------
   screenShake: number;

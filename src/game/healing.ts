@@ -1,4 +1,5 @@
 /** Recovering health. */
+import { maxShield } from './keepsakes.ts';
 import { hasRouteEffect, state, addToTally } from './state.ts';
 
 /** The Withering curse halves all healing, except the camp's pool. */
@@ -13,6 +14,11 @@ export function restoreHealth(amount: number, source: string) {
   if (restored > 0) {
     state.hero.health += restored;
     addToTally(state.healingDone, source, restored);
+  }
+  // the pool of the camp heals without end, so it cannot fill the blanket
+  if (source !== 'pool') {
+    const spare = healing - Math.max(0, restored);
+    state.shield = Math.min(maxShield(), state.shield + spare);
   }
 }
 

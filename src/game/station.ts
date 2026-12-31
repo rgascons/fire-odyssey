@@ -10,6 +10,7 @@ import { openStationChoice } from '../ui/station.ts';
 import { TRAIN_SPEED } from '../world/train.ts';
 import { arriveAtSummit } from './finale.ts';
 import { healWithText } from './healing.ts';
+import { collectTicket } from './keepsakes.ts';
 import { state } from './state.ts';
 
 const BRAKING_DISTANCE = 1150;
@@ -54,10 +55,11 @@ export function updateStation(ride: Ride, deltaSeconds: number) {
     ride.station = null;
   }
   if (station.phase === 'waiting' && !ride.magnet) {
+    const ticketText = collectTicket(station.name);
     if (WAVES[state.stage].isFinale) {
-      arriveAtSummit(ride);
+      arriveAtSummit(ride, ticketText);
     } else {
-      openStationChoice((stretch) => chooseStretch(ride, stretch));
+      openStationChoice(ticketText, (stretch) => chooseStretch(ride, stretch));
     }
   }
 }

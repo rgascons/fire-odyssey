@@ -57,6 +57,13 @@ function drawSecondWindGlow() {
   }
 }
 
+/** Everything turns cold and blue while the Hourglass holds time still. */
+function drawHourglassGlow() {
+  if (state.hourglassSeconds > 0) {
+    drawVignette('#5fc8ff', Math.min(1, state.hourglassSeconds) * 0.8);
+  }
+}
+
 /** On touch screens, shows where the finger went down and which way it pulls. */
 function drawTouchStick() {
   if (!pointerStick?.isTouch) {
@@ -119,6 +126,7 @@ export function draw(now: number) {
   }
   drawLowHealthWarning();
   drawSecondWindGlow();
+  drawHourglassGlow();
   drawTouchStick();
   camera.x = cameraX;
 }

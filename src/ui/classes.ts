@@ -18,8 +18,10 @@ import {
   isClassUnlocked,
   unlockClass,
 } from '../save/bank.ts';
+import { openCheatScreen } from './cheats.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, cardKeysText, joinHtml, keyHint, paragraphHtml } from './html.ts';
+import { openKeepsakeScreen, packedKeepsakesHtml } from './keepsakes.ts';
 import { openStartScreen } from './start.ts';
 import { bankStatusText, openUpgradeScreen } from './upgrades.ts';
 
@@ -99,11 +101,13 @@ export function refreshClassChoice() {
   const classIds = keysOf(CLASSES).filter((id) => canPlayAct(id, chosenAct));
   const suggestedClass = classIds.includes(lastClass) ? lastClass : DEFAULT_CLASS;
   const areAllHere = classIds.length === keysOf(CLASSES).length;
+  const goBack = isPractice ? openCheatScreen : openStartScreen;
   const actions: Actions = {
     g: () => chooseClass(suggestedClass),
-    x: openStartScreen,
-    p: openStartScreen,
+    x: goBack,
+    p: goBack,
     u: openUpgradeScreen,
+    k: () => openKeepsakeScreen(refreshClassChoice, isPractice),
   };
   classIds.forEach((id, index) => {
     if (isPlayable(id)) {
@@ -118,6 +122,7 @@ export function refreshClassChoice() {
     `<h2>Who are you this time?</h2>
     ${unspentGoldHtml()}
     ${hasLockedClasses && !losesGold ? `<p><b class="gold">${bank.gold} gold.</b> ${bankStatusText()}</p>` : ''}
+    ${packedKeepsakesHtml(isPractice)}
     <div class="cards class-cards ${areAllHere ? 'is-crowded' : ''}">
       ${joinHtml(classIds, (id, index) => classCardHtml(id, index + 1))}
     </div>

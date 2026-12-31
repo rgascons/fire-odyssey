@@ -10,7 +10,7 @@ import { canBeHit, damageEnemy } from './combat.ts';
 import { emitParticles, emitRing } from './effects.ts';
 import { evolutionsOfAct } from './power-pool.ts';
 import { BOLT_SPEED, findNearestEnemies, smokeRadius } from './powers.ts';
-import { state } from './state.ts';
+import { currentAct, state } from './state.ts';
 
 /** Comets leave no more fire while this many patches are burning. */
 const MAX_COMET_PATCHES = 150;
@@ -34,13 +34,19 @@ export function hasEvolved(id: PowerId) {
   return canEvolve(id) && Boolean(state.evolutions[id]);
 }
 
+/** The rank a power needs to evolve in this run. A plain Sixth finger makes it one higher. */
+export function neededRank() {
+  const isHarder = currentAct().powerLimit !== undefined && state.keepsakes.sixthFinger === 1;
+  return EVOLUTION_RANK + (isHarder ? 1 : 0);
+}
+
 /** The powers that could evolve right now. */
 export function readyEvolutions() {
   if (!areEvolutionsUnlocked()) {
     return [];
   }
   return evolutionsOfAct(state.act).filter((id) => {
-    const hasRank = (state.powers[id] ?? 0) >= EVOLUTION_RANK;
+    const hasRank = (state.powers[id] ?? 0) >= neededRank();
     const hasPartner = Boolean(state.powers[EVOLUTIONS[id].partner]);
     return hasRank && hasPartner && !state.evolutions[id];
   });
@@ -56,9 +62,9 @@ export function evolutionHint(id: PowerId) {
   for (const other of waitingEvolutions) {
     const { name, partner } = EVOLUTIONS[other];
     if (other === id) {
-      hints.push(`Rank ${EVOLUTION_RANK} with ${POWERS[partner].name}: ${name}`);
+      hints.push(`Rank ${neededRank()} with ${POWERS[partner].name}: ${name}`);
     } else if (partner === id && state.powers[other]) {
-      hints.push(`Lets ${POWERS[other].name} evolve at rank ${EVOLUTION_RANK}`);
+      hints.push(`Lets ${POWERS[other].name} evolve at rank ${neededRank()}`);
     }
   }
   return hints.join('<br>');

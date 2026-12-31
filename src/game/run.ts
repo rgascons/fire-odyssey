@@ -19,6 +19,7 @@ import { openResultScreen } from '../ui/result.ts';
 import { generateMap } from '../world/map.ts';
 import { updatePathfinding } from '../world/paths.ts';
 import { wearKeptItem } from './keeping.ts';
+import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { collectDrop } from './loot.ts';
 import {
   currentAct,
@@ -159,6 +160,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     items: {},
     stats: {},
     upgrades,
+    keepsakes: {},
     powerCooldowns: {},
     secondWinds: upgrades.secondWind ?? 0,
 
@@ -185,6 +187,17 @@ function createRunState(classId: ClassId, act: number): RunState {
     plateReadyAt: 0,
     nextSpiteAt: 0,
 
+    rerollsLeft: 0,
+    stowaway: null,
+    perfectTimingReadyAt: 0,
+    hourglassReadyAt: 0,
+    hourglassSeconds: 0,
+    frenzy: 0,
+    frenzySeconds: 0,
+    rammedEnemies: new Set(),
+    shield: 0,
+    ticketsEarned: 0,
+
     screenShake: 0,
     slowMotionSeconds: 0,
     messageSeconds: 0,
@@ -209,11 +222,12 @@ export function startRun(classId: ClassId = DEFAULT_CLASS, act = 1) {
 }
 
 /**
- * Starts a run that counts. It begins with the item kept from the one before, but gold that was
- * not spent is lost.
+ * Starts a run that counts. It begins with the player's keepsakes and the item kept from the one
+ * before, but gold that was not spent is lost.
  */
 export function startFullRun(classId: ClassId, act: number) {
   startRun(classId, act);
+  bringKeepsakes(packedKeepsakes(false));
   if (bank.gold > 0) {
     logEvent('forfeit', { gold: bank.gold });
     forfeitGold();
@@ -255,6 +269,9 @@ function placeHeroAtStart(hero: Hero) {
   hero.y = 0;
   hero.previousX = 0;
   hero.previousY = 0;
+  if (state.stowaway) {
+    Object.assign(state.stowaway, { x: 0, y: 0 });
+  }
   hero.slowSeconds = 0;
   hero.dashSeconds = 0;
   hero.nextFireHitAt = 0;

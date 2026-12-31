@@ -10,11 +10,13 @@ import type {
   BossFight,
   CurseId,
   HordeMixId,
+  KeepsakeId,
   Position,
   RunState,
 } from '../types/index.ts';
 import { ACTS, mapIndexOf, stageName } from '../data/acts.ts';
 import { BOSSES } from '../data/boss.ts';
+import { KEEPSAKES } from '../data/keepsakes.ts';
 import { TUNING } from '../tuning.ts';
 
 export let state: RunState;
@@ -30,6 +32,12 @@ export const input: Position = { x: 0, y: 0 };
 /** Whether the current map has this curse or boon. */
 export function hasRouteEffect(id: CurseId | BoonId) {
   return state.route.curse === id || state.route.boon === id;
+}
+
+/** How strong a keepsake is in this run, or 0 if the player did not bring it. */
+export function keepsakeStrength(id: KeepsakeId) {
+  const rank = state.keepsakes[id];
+  return rank ? KEEPSAKES[id].strengths[rank - 1] : 0;
 }
 
 /** Whether this run is only for practice, and so earns and unlocks nothing. */

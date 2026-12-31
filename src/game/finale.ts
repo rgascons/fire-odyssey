@@ -9,8 +9,8 @@ import { createSummitMap, SUMMIT_RADIUS } from '../world/summit.ts';
 import { state } from './state.ts';
 
 /** Once the train has stopped at the end of the line, the player steps off. */
-export function arriveAtSummit(ride: Ride) {
-  openFinaleDialog(() => enterSummit(ride));
+export function arriveAtSummit(ride: Ride, ticketText: string) {
+  openFinaleDialog(ticketText, () => enterSummit(ride));
 }
 
 function enterSummit(ride: Ride) {

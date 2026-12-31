@@ -16,6 +16,13 @@ import { celebrateSecondWind, emitParticles, emitRing } from './effects.ts';
 import { shatterEnemy } from './evolutions.ts';
 import { healWithText } from './healing.ts';
 import { makeItem } from './items.ts';
+import {
+  feedFrenzy,
+  pullAllDrops,
+  purseMultiplier,
+  rewardPerfectDodge,
+  turnHourglass,
+} from './keepsakes.ts';
 import { lanternMultiplier } from './lantern.ts';
 import { gainLevel } from './levels.ts';
 import { spawnDrop } from './loot.ts';
@@ -25,6 +32,7 @@ import {
   currentMapIndex,
   enemyHealthScale,
   hasRouteEffect,
+  keepsakeStrength,
   runProgress,
   state,
 } from './state.ts';
@@ -51,7 +59,7 @@ function rollDamage(enemy: Enemy, baseDamage: number, options: HitOptions) {
   let damage = baseDamage;
   let isCritical = false;
   if (!options.ignoresBonuses) {
-    damage *= totals.damage * randomBetween(0.9, 1.1);
+    damage *= totals.damage * purseMultiplier() * randomBetween(0.9, 1.1);
   }
   if (!options.isRaw && random() < totals.criticalChance) {
     damage *= 2;
@@ -165,6 +173,7 @@ export function explode(
 export function killEnemy(enemy: Enemy, options: HitOptions) {
   enemy.isDead = true;
   state.kills++;
+  feedFrenzy();
   if (enemy.isBoss) {
     finishBossFight(enemy);
     return;
@@ -239,7 +248,8 @@ function rewardElite(enemy: EliteEnemy) {
 /** The last of a pack drops a heart and perhaps an item, and opens the gate it guarded. */
 function rewardPack(pack: Pack, lastEnemy: EliteEnemy) {
   const { x, y } = lastEnemy;
-  const itemChance = TUNING.itemChance * (hasRouteEffect('luck') ? 2 : 1);
+  const posterFactor = keepsakeStrength('wantedPoster') || 1;
+  const itemChance = TUNING.itemChance * (hasRouteEffect('luck') ? 2 : 1) * posterFactor;
   const dropsItem = pack.alwaysDropsItem || random() < itemChance;
   const fightSeconds = pack.startedAt ? state.time - pack.startedAt : 0;
   logEvent('pack', {
@@ -255,6 +265,7 @@ function rewardPack(pack: Pack, lastEnemy: EliteEnemy) {
     spawnDrop({ kind: 'item', item: makeItem(pack.dropsRareItems) }, x, y);
   }
   spawnDrop({ kind: 'heal', amount: pack.kind === 'blue' ? 8 : 20 }, x, y);
+  pullAllDrops();
   if (pack.gate) {
     if (pack.startedAt) {
       state.gateFightSeconds.push(fightSeconds);
@@ -303,6 +314,7 @@ export function damageHero(baseDamage: number, source: string, attacker?: Enemy)
     if (!hero.hasDodgedHit) {
       hero.hasDodgedHit = true;
       addToTally(state.attacksDodged, source);
+      rewardPerfectDodge();
     }
     return false;
   }
@@ -311,7 +323,9 @@ export function damageHero(baseDamage: number, source: string, attacker?: Enemy)
   }
 
   const damage = reduceDamage(baseDamage, attacker);
-  hero.health -= damage;
+  const absorbed = Math.min(state.shield, damage);
+  state.shield -= absorbed;
+  hero.health -= damage - absorbed;
   hero.invulnerableSeconds = SECONDS_BETWEEN_HITS;
   addToTally(state.damageTaken, source, damage);
   addToTally(state.hitsTaken, source);
@@ -323,6 +337,7 @@ export function damageHero(baseDamage: number, source: string, attacker?: Enemy)
   if (hero.health <= 0 && state.secondWinds > 0) {
     useSecondWind();
   }
+  turnHourglass();
   if (hero.health <= 0) {
     hero.health = 0;
     finishRun('died');

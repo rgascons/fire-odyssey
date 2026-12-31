@@ -21,6 +21,7 @@ import {
   enemyDamageScale,
   enemyHealthScale,
   hasRouteEffect,
+  keepsakeStrength,
   state,
 } from '../game/state.ts';
 import { cellCenter } from '../world/grid.ts';
@@ -147,7 +148,8 @@ export function describePack({ yellowKind = undefined, kind }: Pack, verb: strin
 
 /** Creates a pack of blue elites, or a yellow elite with a few grunts. */
 export function spawnPack(kind: EliteKind, x: number, y: number, options: PackOptions = {}): Pack {
-  const extraModifiers = hasRouteEffect('zeal') ? 1 : 0;
+  const isWanted = keepsakeStrength('wantedPoster') > 0;
+  const extraModifiers = Number(hasRouteEffect('zeal')) + Number(isWanted);
   const modifierCount = Math.min(MAX_MODIFIERS, (options.modifierCount ?? 1) + extraModifiers);
   const { yellowElites } = HORDE_MIXES[currentMonsters()];
   const yellowKind =
@@ -163,7 +165,7 @@ export function spawnPack(kind: EliteKind, x: number, y: number, options: PackOp
     gate: options.gate,
     goldMultiplier: options.goldMultiplier,
     source: packSource(options),
-    dropsRareItems: kind === 'yellow' || Boolean(options.dropsRareItems),
+    dropsRareItems: kind === 'yellow' || isWanted || Boolean(options.dropsRareItems),
     alwaysDropsItem: options.alwaysDropsItem,
   };
   if (!yellowKind) {

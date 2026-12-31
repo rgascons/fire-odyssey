@@ -1,16 +1,25 @@
 /**
- * The bank: gold brought back from the last run, and the permanent upgrades and classes it bought.
+ * The bank: gold brought back from the last run, the permanent upgrades and classes it bought, and
+ * tickets with the keepsakes they unlocked.
  *
  * It is stored in one document, `save/bank`. The stored copy is never written before it has been
  * read, so a page that cannot reach its store can never replace a player's progress.
  */
-import type { Bank, ClassId, Item, UpgradeId } from '../types/index.ts';
+import type { Bank, ClassId, Item, KeepsakeId, UpgradeId } from '../types/index.ts';
 import { entriesOf, keysOf } from '../core/utils.ts';
 import { CLASSES } from '../data/classes.ts';
 import { AFFIXES, ITEM_SLOTS, SPECIAL_EFFECTS } from '../data/items.ts';
+import {
+  KEEPSAKES,
+  KEEPSAKES_PER_RUN,
+  keepsakeRankPrice,
+  MAX_KEEPSAKE_RANK,
+} from '../data/keepsakes.ts';
 import { UPGRADES, upgradeRankPrice } from '../data/upgrades.ts';
+import { STATION_NAMES } from '../data/waves.ts';
 import { state } from '../game/state.ts';
 import { refreshClassChoice } from '../ui/classes.ts';
+import { refreshKeepsakeScreen } from '../ui/keepsakes.ts';
 import { openStartScreen } from '../ui/start.ts';
 import { openUpgradeScreen } from '../ui/upgrades.ts';
 import { store } from './store.ts';
@@ -42,6 +51,22 @@ const STORED_CLASS_NAMES: Record<ClassId, string> = {
   canary: 'canary',
 };
 
+/** The names keepsakes have in stored documents. Never change these either. */
+const STORED_KEEPSAKE_NAMES: Record<KeepsakeId, string> = {
+  stowaway: 'ghost',
+  loadedDice: 'dice',
+  perfectTiming: 'watch',
+  sixthFinger: 'finger',
+  crackedBell: 'bell',
+  lodestone: 'magnet',
+  redWhistle: 'whistle',
+  hourglass: 'glass',
+  ramsHorn: 'horn',
+  fatPurse: 'purse',
+  wantedPoster: 'poster',
+  woolBlanket: 'blanket',
+};
+
 /** The bank as it is stored. */
 interface StoredBank {
   gold: number;
@@ -51,6 +76,12 @@ interface StoredBank {
   classes?: string[];
   /** The highest act beaten. Missing in saves from before version 18. */
   acts?: number;
+  /** Stations of the train that each class reached, by stored name. Missing until the first. */
+  tix?: Record<string, number>;
+  /** Keepsake ranks, by stored name. Missing until the first. */
+  keep?: Record<string, number>;
+  /** The keepsakes that come along, by stored name. Missing if there are none. */
+  bag?: string[];
   /** The item kept for the next run. Its names are the ones in types/ids.ts. */
   kept?: Partial<Item>;
   /** Id of the last payment collected. */
@@ -67,7 +98,15 @@ interface StoredPayment {
 
 /** The bank of someone who has never played. */
 export function createEmptyBank(): Bank {
-  return { gold: 0, upgrades: {}, unlockedClasses: [], actsBeaten: 0 };
+  return {
+    gold: 0,
+    upgrades: {},
+    unlockedClasses: [],
+    actsBeaten: 0,
+    stationsReached: {},
+    keepsakes: {},
+    packedKeepsakes: [],
+  };
 }
 
 export let bank: Bank = createEmptyBank();
@@ -104,7 +143,11 @@ export function canBuyUpgrade(id: UpgradeId) {
 
 /** Whether there is anything at all the player could buy right now. */
 export function canBuyAnything() {
-  return keysOf(UPGRADES).some(canBuyUpgrade) || keysOf(CLASSES).some(canUnlockClass);
+  return (
+    keysOf(UPGRADES).some(canBuyUpgrade) ||
+    keysOf(CLASSES).some(canUnlockClass) ||
+    keysOf(KEEPSAKES).some(canImproveKeepsake)
+  );
 }
 
 /**
@@ -152,6 +195,59 @@ export function recordActWin(act: number) {
   return true;
 }
 
+// ---------- tickets and keepsakes ----------
+
+/** Notes that a class reached a station of the train. Returns whether that is new. */
+export function recordStation(id: ClassId, station: number) {
+  if (station <= (bank.stationsReached[id] ?? 0)) {
+    return false;
+  }
+  bank.stationsReached[id] = station;
+  void saveBank();
+  return true;
+}
+
+/** Tickets that have not been used yet. Every keepsake took one. */
+export function ticketsLeft() {
+  const earned = Object.values(bank.stationsReached).reduce((sum, count) => sum + count, 0);
+  return Math.max(0, earned - keysOf(bank.keepsakes).length);
+}
+
+/** Whether the player could unlock a keepsake right now. */
+export function canUnlockKeepsake(id: KeepsakeId) {
+  return canSpendGold() && !bank.keepsakes[id] && ticketsLeft() > 0;
+}
+
+/** Uses a ticket on a keepsake, for good. If there is room, it comes along right away. */
+export function unlockKeepsake(id: KeepsakeId) {
+  if (!canUnlockKeepsake(id)) {
+    return;
+  }
+  bank.keepsakes[id] = 1;
+  if (bank.packedKeepsakes.length < KEEPSAKES_PER_RUN) {
+    bank.packedKeepsakes.push(id);
+  }
+  void saveBank();
+}
+
+/** Whether the player could improve a keepsake right now. */
+export function canImproveKeepsake(id: KeepsakeId) {
+  const rank = bank.keepsakes[id];
+  const canGrow = rank !== undefined && rank < MAX_KEEPSAKE_RANK;
+  return canSpendGold() && canGrow && bank.gold >= keepsakeRankPrice(rank + 1);
+}
+
+/** Buys the next rank of a keepsake. */
+export function improveKeepsake(id: KeepsakeId) {
+  if (!canImproveKeepsake(id)) {
+    return;
+  }
+  const rank = bank.keepsakes[id]! + 1;
+  bank.gold -= keepsakeRankPrice(rank);
+  bank.keepsakes[id] = rank;
+  void saveBank();
+}
+
 function toNumber(value: unknown) {
   return Number(value) || 0;
 }
@@ -176,6 +272,42 @@ function readStoredItem(stored: Partial<Item> | undefined): Item | undefined {
   };
 }
 
+function mergeStoredKeepsakes({ tix, keep, bag }: Partial<StoredBank>) {
+  for (const id of keysOf(CLASSES)) {
+    const storedCount = Math.min(STATION_NAMES.length, toNumber(tix?.[STORED_CLASS_NAMES[id]]));
+    const count = Math.max(bank.stationsReached[id] ?? 0, storedCount);
+    if (count > 0) {
+      bank.stationsReached[id] = count;
+    }
+  }
+  for (const id of keysOf(KEEPSAKES)) {
+    const name = STORED_KEEPSAKE_NAMES[id];
+    const storedRank = Math.min(MAX_KEEPSAKE_RANK, toNumber(keep?.[name]));
+    const rank = Math.max(bank.keepsakes[id] ?? 0, storedRank);
+    if (rank > 0) {
+      bank.keepsakes[id] = rank;
+    }
+    const hasRoom = bank.packedKeepsakes.length < KEEPSAKES_PER_RUN;
+    if (rank > 0 && hasRoom && bag?.includes(name) && !bank.packedKeepsakes.includes(id)) {
+      bank.packedKeepsakes.push(id);
+    }
+  }
+}
+
+/** The tickets and keepsakes as they are stored. Nothing for players who have none. */
+function toStoredKeepsakes(): Pick<StoredBank, 'tix' | 'keep' | 'bag'> {
+  const { stationsReached, keepsakes, packedKeepsakes } = bank;
+  const tix = entriesOf(stationsReached).map(([id, count]) => [STORED_CLASS_NAMES[id], count]);
+  const keep = entriesOf(keepsakes).map(([id, rank]) => [STORED_KEEPSAKE_NAMES[id], rank]);
+  return {
+    ...(tix.length > 0 && { tix: Object.fromEntries(tix) }),
+    ...(keep.length > 0 && { keep: Object.fromEntries(keep) }),
+    ...(packedKeepsakes.length > 0 && {
+      bag: packedKeepsakes.map((id) => STORED_KEEPSAKE_NAMES[id]),
+    }),
+  };
+}
+
 /** Adds what is stored to anything already earned on this page. */
 function mergeStoredBank(stored: Partial<StoredBank>, payment: Partial<StoredPayment>) {
   bank.gold += toNumber(stored.gold);
@@ -192,6 +324,7 @@ function mergeStoredBank(stored: Partial<StoredBank>, payment: Partial<StoredPay
     }
   }
   bank.actsBeaten = Math.max(bank.actsBeaten, toNumber(stored.acts));
+  mergeStoredKeepsakes(stored);
   bank.keptItem ??= readStoredItem(stored.kept);
   bank.lastPaymentId = String(stored.got ?? '');
   if (payment.id && payment.id !== bank.lastPaymentId) {
@@ -210,6 +343,7 @@ function toStoredBank(): StoredBank {
     up: ranks,
     classes: bank.unlockedClasses.map((id) => STORED_CLASS_NAMES[id]),
     acts: bank.actsBeaten,
+    ...toStoredKeepsakes(),
     ...(bank.keptItem && { kept: bank.keptItem }),
     got: bank.lastPaymentId ?? '',
     at: Date.now(),
@@ -224,6 +358,8 @@ function refreshOpenScreen() {
     openUpgradeScreen();
   } else if (state.openScreen === 'classes') {
     refreshClassChoice();
+  } else if (state.openScreen === 'keepsakes') {
+    refreshKeepsakeScreen();
   }
 }
 

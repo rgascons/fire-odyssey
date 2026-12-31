@@ -5,6 +5,7 @@ import { isPracticeRun, state } from '../game/state.ts';
 import { openDialog } from './dialog.ts';
 import { openHelpScreen } from './help.ts';
 import { buttonHtml, keyHint, wornItemsHtml } from './html.ts';
+import { broughtKeepsakesHtml } from './keepsakes.ts';
 import { recipePanelHtml } from './recipes.ts';
 import { statPanelHtml } from './stats.ts';
 
@@ -35,6 +36,7 @@ export function openPauseScreen() {
     ${statPanelHtml()}
     <h3>Items</h3>
     ${hasItems ? `<div class="cards">${wornItemsHtml()}</div>` : '<p>You have no items yet. Elites drop them.</p>'}
+    ${broughtKeepsakesHtml()}
     ${recipePanelHtml()}`,
     {
       g: resume,

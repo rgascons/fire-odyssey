@@ -8,7 +8,7 @@ import { BOONS, CURSES } from '../data/routes.ts';
 import { WAVES } from '../data/waves.ts';
 import { bossHealthShare, isBossFightActive, isBossProtected } from '../enemies/boss.ts';
 import { hasEvolved } from '../game/evolutions.ts';
-import { freePowerSlots } from '../game/power-pool.ts';
+import { freePowerSlots, powerLimit } from '../game/power-pool.ts';
 import { countWaveEnemies, rideProgress } from '../game/ride.ts';
 import { bossFights, bossOf, currentAct, currentStageName, state } from '../game/state.ts';
 import type { BossFight, Gate, PowerId, SlotId } from '../types/index.ts';
@@ -57,7 +57,10 @@ export function updateHud() {
   const { hero, totals } = state;
   getElement('#xp-bar i').style.width = toPercent(state.xp / state.xpNeeded);
   getElement('.health-bar i').style.width = toPercent(hero.health / totals.maxHealth);
-  getElement('.health-bar b').textContent = `${Math.ceil(hero.health)} / ${totals.maxHealth}`;
+  const shield = Math.floor(state.shield);
+  getElement('.health-bar').classList.toggle('has-shield', shield > 0);
+  getElement('.health-bar b').textContent =
+    `${Math.ceil(hero.health)}${shield > 0 ? ` + ${shield}` : ''} / ${totals.maxHealth}`;
   getElement('#stage-info').innerHTML = stageHtml();
   getElement('#run-info').innerHTML =
     `${formatTime(state.time)}<br><span class="gold">${state.gold} gold</span>`;
@@ -119,8 +122,7 @@ function slotIconHtml(slot: SlotId) {
 
 /** Redraws the row of powers and items. Call this when any of them changes. */
 export function updateLoadoutBar() {
-  const { powerLimit } = currentAct();
-  const freeSlots = powerLimit ? freePowerSlots() : 0;
+  const freeSlots = powerLimit() < Infinity ? freePowerSlots() : 0;
   getElement('#power-icons').innerHTML =
     joinHtml(entriesOf(state.powers), powerIconHtml) +
     '<div class="icon free"></div>'.repeat(freeSlots);

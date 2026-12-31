@@ -62,6 +62,20 @@ export type UpgradeId =
   | 'xp'
   | 'headStart'
   | 'secondWind';
+/** Permanent passives, unlocked with tickets. See data/keepsakes.ts. */
+export type KeepsakeId =
+  | 'stowaway'
+  | 'loadedDice'
+  | 'perfectTiming'
+  | 'sixthFinger'
+  | 'crackedBell'
+  | 'lodestone'
+  | 'redWhistle'
+  | 'hourglass'
+  | 'ramsHorn'
+  | 'fatPurse'
+  | 'wantedPoster'
+  | 'woolBlanket';
 /** Everything that adds to the player's totals, wherever it comes from. */
 export type BonusId = AffixId | 'regeneration' | 'xp' | 'dodge';
 

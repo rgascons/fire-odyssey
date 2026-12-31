@@ -2,12 +2,13 @@
  * Powder kegs: the player leaves them behind, and they blow up when a monster touches them. With
  * Chain blast, fire sets them off as well, and every blast leaves more of it.
  */
-import type { Keg } from '../types/index.ts';
+import type { Keg, Position } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot, randomBetween, TAU } from '../core/utils.ts';
 import { canBeHit, explode } from './combat.ts';
 import { emitParticles } from './effects.ts';
 import { state } from './state.ts';
+import { strongestRank } from './stowaway.ts';
 
 export const KEG_COLOR = '#ffb04a';
 /** Seconds before a keg can go off, so that it is not wasted on whoever is right there. */
@@ -36,11 +37,11 @@ function maxKegs(rank: number) {
   return 4 + rank;
 }
 
-/** Leaves kegs behind the player. Returns false if there is no monster anywhere near. */
-export function dropKegs(rank: number) {
+/** Leaves kegs behind whoever stands there. Returns false if there is no monster anywhere near. */
+export function dropKegs(rank: number, from: Position) {
   const { hero } = state;
   const isNeeded = state.enemies.some(
-    (enemy) => canBeHit(enemy) && hypot(enemy.x - hero.x, enemy.y - hero.y) < MONSTER_DISTANCE,
+    (enemy) => canBeHit(enemy) && hypot(enemy.x - from.x, enemy.y - from.y) < MONSTER_DISTANCE,
   );
   if (!isNeeded) {
     return false;
@@ -51,13 +52,13 @@ export function dropKegs(rank: number) {
     // the first lands right behind the player, and the others to the side
     const spread = index === 0 ? 0 : 55;
     state.kegs.push({
-      x: hero.x - (hero.velocityX / speed) * 18 + randomBetween(-spread, spread),
-      y: hero.y - (hero.velocityY / speed) * 18 + randomBetween(-spread, spread),
+      x: from.x - (hero.velocityX / speed) * 18 + randomBetween(-spread, spread),
+      y: from.y - (hero.velocityY / speed) * 18 + randomBetween(-spread, spread),
       armingSeconds: ARMING_SECONDS,
       secondsLeft: KEG_SECONDS,
     });
   }
-  state.kegs = state.kegs.slice(-maxKegs(rank));
+  state.kegs = state.kegs.slice(-maxKegs(strongestRank('kegs')));
   return true;
 }
 
@@ -66,7 +67,7 @@ export function updateKegs(deltaSeconds: number) {
   if (state.kegs.length === 0) {
     return;
   }
-  const rank = state.powers.kegs ?? 1;
+  const rank = strongestRank('kegs') || 1;
   const radius = blastRadius(rank);
   for (const keg of state.kegs) {
     keg.secondsLeft -= deltaSeconds;

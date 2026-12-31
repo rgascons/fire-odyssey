@@ -5,8 +5,8 @@ import { capitalize, keysOf } from '../core/utils.ts';
 import { describeItem, ITEM_SLOTS } from '../data/items.ts';
 import { POWERS } from '../data/powers.ts';
 import { evolutionHint } from '../game/evolutions.ts';
-import { freePowerSlots } from '../game/power-pool.ts';
-import { currentAct, state } from '../game/state.ts';
+import { freePowerSlots, powerLimit } from '../game/power-pool.ts';
+import { state } from '../game/state.ts';
 
 interface ButtonOptions {
   /** A quieter button, for anything but the main action. */
@@ -88,13 +88,13 @@ export function powerCardContentHtml(id: PowerId, rankCaption = nextRankCaption(
 
 /** How many powers the player carries, in acts that have a limit. */
 export function powerLimitText() {
-  const { powerLimit } = currentAct();
-  if (!powerLimit) {
+  const limit = powerLimit();
+  if (limit === Infinity) {
     return '';
   }
   return freePowerSlots() > 0
-    ? `You carry ${keysOf(state.powers).length} of ${powerLimit} powers.`
-    : `You carry ${powerLimit} powers, which is the most you can, so only those are offered.`;
+    ? `You carry ${keysOf(state.powers).length} of ${limit} powers.`
+    : `You carry ${limit} powers, which is the most you can, so only those are offered.`;
 }
 
 function nextRankCaption(id: PowerId) {

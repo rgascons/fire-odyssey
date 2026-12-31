@@ -17,6 +17,7 @@ import { keepsRunLogs } from '../save/store.ts';
 import { openNewRun } from './acts.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, itemCardHtml, joinHtml, keyHint } from './html.ts';
+import { openKeepsakeScreen } from './keepsakes.ts';
 import { openUpgradeScreen } from './upgrades.ts';
 
 const TITLES: Record<RunResult, string> = {
@@ -129,6 +130,20 @@ function rewardHtml(result: RunResult) {
     </div>`;
 }
 
+/** The tickets of this run, and where to use them. */
+function ticketsHtml() {
+  const { ticketsEarned } = state;
+  if (ticketsEarned === 0) {
+    return '';
+  }
+  return `
+    <div class="card evolution reward">
+      <strong>${ticketsEarned === 1 ? 'You found a ticket' : `You found ${ticketsEarned} tickets`}</strong>
+      <div>Each unlocks a keepsake for good. Three of them come along on every run.</div>
+      ${buttonHtml('k', `Choose a keepsake${keyHint('K')}`)}
+    </div>`;
+}
+
 function spendingText() {
   return bank.gold > 0
     ? `You have ${bank.gold} to spend. What is left when your next run begins is lost.`
@@ -175,18 +190,25 @@ export function openResultScreen(
 ) {
   const showsTuning = isPracticeEnabled();
   const items = keepableItems();
-  const actions: Actions = { u: openUpgradeScreen, g: openUpgradeScreen, r: openNewRun };
+  const reopen = () => openResultScreen(result, goldKept, goldLost, saving);
+  const actions: Actions = {
+    u: openUpgradeScreen,
+    g: openUpgradeScreen,
+    r: openNewRun,
+    ...(state.ticketsEarned > 0 && { k: () => openKeepsakeScreen(reopen) }),
+  };
   items.forEach((item, index) => {
     actions[index + 1] = () => {
       keepItem(item);
       sounds.item();
-      openResultScreen(result, goldKept, goldLost, saving);
+      reopen();
     };
   });
   openDialog(
     `<h1>${state.ride && result === 'won' ? 'You made it' : TITLES[result]}</h1>
     <p>${describeEnding(result)} ${goldHtml(result, goldKept, goldLost)}</p>
     ${rewardHtml(result)}
+    ${ticketsHtml()}
     ${keepItemHtml(items)}
     ${factsHtml(goldKept)}
     ${showsTuning ? tuningHtml() : ''}

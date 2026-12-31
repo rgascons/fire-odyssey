@@ -142,6 +142,17 @@ export interface Upgrade {
   description: string;
 }
 
+export interface Keepsake {
+  name: string;
+  /** SVG. */
+  icon: string;
+  /** How strong it is at each rank. What that means is up to the keepsake. */
+  strengths: [number, number, number];
+  describe: (strength: number, rank: number) => string;
+  /** Only what this rank changes, for someone who knows the rest. */
+  describeRank: (strength: number, rank: number) => string;
+}
+
 export interface Modifier {
   name: string;
   color: string;

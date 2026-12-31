@@ -3,7 +3,7 @@
  * burning wake and the lantern work all the time. The powers of act 2 are in kegs.ts, pickaxes.ts
  * and lantern.ts.
  */
-import type { Enemy, Point, PowerId } from '../types/index.ts';
+import type { Enemy, Point, Position, PowerId } from '../types/index.ts';
 import { playTone } from '../core/sound.ts';
 import { hypot, keysOf, pickRandom, random, randomBetween, TAU } from '../core/utils.ts';
 import { canBeHit, damageEnemy, explode } from './combat.ts';
@@ -13,6 +13,7 @@ import { dropKegs, updateKegs } from './kegs.ts';
 import { updateLantern, updateWisps } from './lantern.ts';
 import { throwPickaxes, updatePickaxes } from './pickaxes.ts';
 import { state } from './state.ts';
+import { updateStowaway } from './stowaway.ts';
 
 /** Map units per second. */
 export const BOLT_SPEED = 560;
@@ -27,8 +28,8 @@ const DESPERATE_HEALTH = 0.4;
 interface PowerCast {
   /** Seconds between casts at the given rank. */
   cooldown: (rank: number) => number;
-  /** Fires the power. Returns false if there was nothing to aim at. */
-  cast: (rank: number) => boolean;
+  /** Fires the power from a place. Returns false if there was nothing to aim at. */
+  cast: (rank: number, from: Position) => boolean;
 }
 
 const POWER_CASTS: Partial<Record<PowerId, PowerCast>> = {
@@ -64,10 +65,9 @@ export function findNearestEnemies(
 
 // ---------- powers that fire now and then ----------
 
-function castBolts(rank: number) {
-  const { hero } = state;
+function castBolts(rank: number, from: Position) {
   const count = 1 + Math.floor(rank / 3);
-  const targets = findNearestEnemies(hero.x, hero.y, BOLT_RANGE, count);
+  const targets = findNearestEnemies(from.x, from.y, BOLT_RANGE, count);
   if (targets.length === 0) {
     return false;
   }
@@ -75,10 +75,10 @@ function castBolts(rank: number) {
     const target = targets[index % targets.length];
     // with fewer enemies than bolts, the extra ones spread out a little
     const spread = index >= targets.length ? randomBetween(-0.3, 0.3) : 0;
-    const angle = Math.atan2(target.y - hero.y, target.x - hero.x) + spread;
+    const angle = Math.atan2(target.y - from.y, target.x - from.x) + spread;
     state.shots.push({
-      x: hero.x,
-      y: hero.y,
+      x: from.x,
+      y: from.y,
       velocityX: Math.cos(angle) * BOLT_SPEED,
       velocityY: Math.sin(angle) * BOLT_SPEED,
       secondsLeft: 1,
@@ -92,28 +92,27 @@ function castBolts(rank: number) {
   return true;
 }
 
-function castFrostPulse(rank: number) {
-  const { hero } = state;
+function castFrostPulse(rank: number, from: Position) {
   const radius = (125 + 14 * rank) * state.totals.area;
-  const targets = findNearestEnemies(hero.x, hero.y, radius);
+  const targets = findNearestEnemies(from.x, from.y, radius);
   if (targets.length === 0) {
     return false;
   }
-  emitRing(hero.x, hero.y, radius, 0.4, '#9be8ff');
+  emitRing(from.x, from.y, radius, 0.4, '#9be8ff');
   for (const target of targets) {
     target.slowSeconds = 2.2;
     if (state.evolutions.frost) {
       freezeEnemy(target);
     }
     // at rank 1 this is enough to kill any grunt early on the first map
-    damageEnemy(target, 16 + 3.2 * rank, { source: 'frost', origin: hero });
+    damageEnemy(target, 16 + 3.2 * rank, { source: 'frost', origin: from });
   }
   return true;
 }
 
-function castChainLightning(rank: number) {
+function castChainLightning(rank: number, from: Position) {
   const struck = new Set<Enemy>();
-  const points: Point[] = [[state.hero.x, state.hero.y]];
+  const points: Point[] = [[from.x, from.y]];
   let reach = CHAIN_FIRST_REACH;
   for (let jump = 0; jump < 2 + rank; jump++) {
     const [x, y] = points.at(-1)!;
@@ -133,9 +132,8 @@ function castChainLightning(rank: number) {
   return true;
 }
 
-function castBells(rank: number) {
-  const { hero } = state;
-  const targets = findNearestEnemies(hero.x, hero.y, BELL_RANGE, 40);
+function castBells(rank: number, from: Position) {
+  const targets = findNearestEnemies(from.x, from.y, BELL_RANGE, 40);
   if (targets.length === 0) {
     return false;
   }
@@ -181,6 +179,20 @@ function desperateFactor() {
   return grit && isDesperate ? 1 / (1 + grit) : 1;
 }
 
+/** What the pauses between casts are multiplied by: the shorter, the faster the powers. */
+export function rechargeFactor() {
+  return state.totals.cooldown / (1 + state.frenzy);
+}
+
+/**
+ * Fires a power that fires now and then, for anyone standing at the given place. Returns the
+ * seconds until the next time.
+ */
+export function castPower(id: PowerId, rank: number, from: Position) {
+  const power = POWER_CASTS[id]!;
+  return power.cast(rank, from) ? power.cooldown(rank) * rechargeFactor() : RETRY_SECONDS;
+}
+
 function castReadyPowers(deltaSeconds: number) {
   for (const id of keysOf(POWER_CASTS)) {
     const rank = state.powers[id];
@@ -193,40 +205,38 @@ function castReadyPowers(deltaSeconds: number) {
     if (cooldown > 0) {
       continue;
     }
-    if (!power.cast(rank)) {
+    if (!power.cast(rank, state.hero)) {
       state.powerCooldowns[id] = RETRY_SECONDS;
       continue;
     }
-    state.powerCooldowns[id] = power.cooldown(rank) * state.totals.cooldown * desperateFactor();
+    state.powerCooldowns[id] = power.cooldown(rank) * rechargeFactor() * desperateFactor();
     if (state.totals.echo && random() < state.totals.echo) {
-      state.delayedActions.push({ secondsLeft: 0.2, run: () => power.cast(rank) });
+      state.delayedActions.push({ secondsLeft: 0.2, run: () => power.cast(rank, state.hero) });
     }
   }
 }
 
 // ---------- powers that are always there ----------
 
-/** The scythes circle the player, and cut enemies and orbs in their way. */
-function updateScythes(rank: number, deltaSeconds: number) {
-  const { hero, totals } = state;
+/** Scythes circle whoever has them, and cut enemies and orbs in their way. */
+export function updateScythes(rank: number, center: Position) {
+  const { totals } = state;
   const isEvolved = state.evolutions.scythes;
   const count = 1 + Math.floor((rank + 1) / 2);
   const radius = (78 + 5 * rank) * totals.area * (isEvolved ? 1.25 : 1);
   const hitDistance = isEvolved ? 40 : 24;
   const damage = (9 + 5 * rank) * (isEvolved ? 1.4 : 1);
 
-  state.scytheAngle += deltaSeconds * 2.7;
-  state.scythes = [];
   for (let index = 0; index < count; index++) {
     const angle = state.scytheAngle + (index * TAU) / count;
-    const x = hero.x + Math.cos(angle) * radius;
-    const y = hero.y + Math.sin(angle) * radius;
+    const x = center.x + Math.cos(angle) * radius;
+    const y = center.y + Math.sin(angle) * radius;
     state.scythes.push([x, y, angle]);
     cutOrbs(x, y, hitDistance + 10);
     for (const enemy of state.enemies) {
       const isDue = canBeHit(enemy) && enemy.nextScytheHitAt < state.time;
       if (isDue && hypot(enemy.x - x, enemy.y - y) < enemy.radius + hitDistance) {
-        enemy.nextScytheHitAt = state.time + 0.42 * totals.cooldown;
+        enemy.nextScytheHitAt = state.time + 0.42 * rechargeFactor();
         damageEnemy(enemy, damage, {
           source: 'scythes',
           origin: { x, y },
@@ -261,7 +271,7 @@ function updateSmoke(rank: number, deltaSeconds: number) {
   }
   const { hero } = state;
   const damage = 4 + (rank + Math.floor(rank / 2)) * 2.3;
-  state.smokeCooldown = 0.4 * state.totals.cooldown;
+  state.smokeCooldown = 0.4 * rechargeFactor();
   state.enemiesInSmoke = 0;
   for (const enemy of state.enemies) {
     const distance = hypot(enemy.x - hero.x, enemy.y - hero.y);
@@ -304,11 +314,14 @@ function updateStride(damage: number) {
 
 /** Runs all of the player's powers for one tick. */
 export function updatePowers(deltaSeconds: number) {
-  const { powers, evolutions, totals } = state;
+  const { powers, evolutions, totals, hero } = state;
   castReadyPowers(deltaSeconds);
+  state.scytheAngle += deltaSeconds * 2.7;
+  state.scythes = [];
   if (powers.scythes) {
-    updateScythes(powers.scythes, deltaSeconds);
+    updateScythes(powers.scythes, hero);
   }
+  updateStowaway(deltaSeconds);
   if (powers.smoke) {
     updateSmoke(powers.smoke, deltaSeconds);
   }

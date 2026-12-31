@@ -18,6 +18,7 @@ import { cancelTwists, hangBeam, startBend, updateTwists } from '../world/twists
 import { sendMonsters, sendRival } from './boarding.ts';
 import { isFinaleWon } from './finale.ts';
 import { healWithText } from './healing.ts';
+import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { startMagnet, updateMagnet } from './magnet.ts';
 import { createStationBuild, useBuild } from './practice.ts';
 import { createStageCounters, finishRun, startRun, summarizeStage } from './run.ts';
@@ -67,6 +68,7 @@ function createRide(): Ride {
 export function startRide(classId?: ClassId) {
   startRun(classId, RIDE_ACT);
   state.record.startedFrom = 'train';
+  bringKeepsakes(packedKeepsakes(true));
   state.ride = createRide();
   state.route = { tile: 'train' };
   state.map = createTrainMap();

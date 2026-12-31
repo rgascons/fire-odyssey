@@ -5,7 +5,7 @@ import { BOONS } from '../data/routes.ts';
 import { STATS } from '../data/stats.ts';
 import { UPGRADES } from '../data/upgrades.ts';
 import { TUNING } from '../tuning.ts';
-import { state } from './state.ts';
+import { keepsakeStrength, state } from './state.ts';
 
 /** Percent. */
 export const BASE_CRITICAL_CHANCE = 4;
@@ -55,14 +55,15 @@ export function recalculateTotals() {
   for (const item of Object.values(state.items)) {
     effects[item.effect] = item.strength;
   }
+  const crackedBell = keepsakeStrength('crackedBell');
   const totals: Totals = {
-    damage: 1 + sums.damage / 100,
+    damage: (1 + sums.damage / 100) * (1 + crackedBell),
     cooldown: 1 / (1 + sums.cooldown / 100),
     area: 1 + sums.area / 100,
     speed: 1 + sums.speed / 100,
     gold: 1 + sums.gold / 100,
     xp: 1 + sums.xp / 100,
-    maxHealth: TUNING.playerHealth + sums.health,
+    maxHealth: Math.round((TUNING.playerHealth + sums.health) * (crackedBell ? 0.5 : 1)),
     criticalChance: sums.critical / 100,
     armor: sums.armor,
     regeneration: TUNING.playerRegeneration + sums.regeneration,

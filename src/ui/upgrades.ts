@@ -16,6 +16,7 @@ import { hasLookedForStore, store } from '../save/store.ts';
 import { openNewRun } from './acts.ts';
 import { acceptInputAfter, openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint } from './html.ts';
+import { hasKeepsakes, openKeepsakeScreen } from './keepsakes.ts';
 import { openStartScreen } from './start.ts';
 
 /** Shorter than usual, so several ranks can be bought quickly. */
@@ -64,7 +65,12 @@ function upgradeCardHtml(id: UpgradeId, key: string, canBuy: boolean) {
 
 /** Where gold from the last run is spent on permanent upgrades. */
 export function openUpgradeScreen() {
-  const actions: Actions = { g: openNewRun, x: openStartScreen, p: openStartScreen };
+  const actions: Actions = {
+    g: openNewRun,
+    x: openStartScreen,
+    p: openStartScreen,
+    ...(hasKeepsakes() && { k: () => openKeepsakeScreen(openUpgradeScreen) }),
+  };
   const upgradeIds = keysOf(UPGRADES);
   upgradeIds.forEach((id, index) => {
     if (canBuyUpgrade(id)) {
@@ -82,6 +88,7 @@ export function openUpgradeScreen() {
       ${joinHtml(upgradeIds, (id, index) => upgradeCardHtml(id, keyFor(index), canBuyUpgrade(id)))}
     </div>
     ${buttonHtml('g', `Start a run${keyHint('Enter')}`)}
+    ${hasKeepsakes() ? buttonHtml('k', `Improve keepsakes${keyHint('K')}`, { isSecondary: true }) : ''}
     ${buttonHtml('x', `Back${keyHint('X')}`, { isSecondary: true })}`,
     actions,
   );

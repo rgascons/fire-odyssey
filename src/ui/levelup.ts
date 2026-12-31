@@ -9,14 +9,16 @@ import { evolve, readyEvolutions } from '../game/evolutions.ts';
 import { healingMultiplier, healWithText } from '../game/healing.ts';
 import { pickPowersToOffer } from '../game/power-pool.ts';
 import { startingPickCount } from '../game/run.ts';
-import { state } from '../game/state.ts';
+import { keepsakeStrength, state } from '../game/state.ts';
 import { recalculateTotals } from '../game/totals.ts';
 import { logEvent, secondsSince } from '../save/log.ts';
 import { TUNING } from '../tuning.ts';
 import { openDialog } from './dialog.ts';
 import {
+  buttonHtml,
   cardKeysText,
   joinHtml,
+  keyHint,
   paragraphHtml,
   powerCardContentHtml,
   powerLimitText,
@@ -34,6 +36,7 @@ const HEAL_WHEN_MAXED = 20;
 export function openLevelUp() {
   state.pendingLevelUps--;
   sounds.level();
+  refillRerolls();
   const level = state.level - state.pendingLevelUps;
   if (level % 2 === 0) {
     openPowerChoice(level);
@@ -44,20 +47,57 @@ export function openLevelUp() {
 
 /** Opens the choice of a power to begin the run with. */
 export function openStartingPick() {
+  refillRerolls();
   sounds.level();
   openPowerChoice(state.level, { title: startingPickTitle(), isStartingPick: true });
 }
 
 /** Opens the choice of a power for clearing a wave. */
 export function openBonusPick() {
+  refillRerolls();
   sounds.level();
   openPowerChoice(state.level, { title: 'Wave cleared. Choose a power' });
 }
 
+// ---------- other choices ----------
+
+const REROLL_KEY = 'r';
+
+/** Loaded dice: every choice can be exchanged a few times. */
+function refillRerolls() {
+  state.rerollsLeft = keepsakeStrength('loadedDice');
+}
+
+/** The action that asks for other choices, or nothing if the dice are used up. */
+function rerollActions(level: number, offered: string[], reopen: () => void): Actions {
+  if (state.rerollsLeft < 1) {
+    return {};
+  }
+  return {
+    [REROLL_KEY]: () => {
+      state.rerollsLeft--;
+      logEvent('reroll', { level, offered });
+      sounds.gem(0.7);
+      reopen();
+    },
+  };
+}
+
+function rerollButtonHtml() {
+  const { rerollsLeft } = state;
+  if (rerollsLeft < 1) {
+    return '';
+  }
+  const count = rerollsLeft > 1 ? `, ${rerollsLeft} left` : '';
+  return buttonHtml(REROLL_KEY, `Roll the dice again${count}${keyHint('R')}`, {
+    isSecondary: true,
+  });
+}
+
 // ---------- stats ----------
 
-function pickStatChoices(): StatId[] {
-  const available = keysOf(STATS).filter((id) => !STATS[id].isRare);
+function pickStatChoices(avoided: StatId[]): StatId[] {
+  const available = keysOf(STATS).filter((id) => !STATS[id].isRare && !avoided.includes(id));
   const choices = Array.from({ length: CHOICE_COUNT }, () => takeRandom(available));
   if (state.totals.maxDodges < TUNING.maxDodges && random() < TUNING.secondDodgeChance) {
     choices[Math.floor(random() * CHOICE_COUNT)] = 'dodge';
@@ -93,10 +133,10 @@ function statCardHtml(id: StatId, key: number) {
     </button>`;
 }
 
-function openStatChoice(level: number) {
+function openStatChoice(level: number, avoided: StatId[] = []) {
   const openedAt = performance.now();
-  const choices = pickStatChoices();
-  const actions: Actions = {};
+  const choices = pickStatChoices(avoided);
+  const actions = rerollActions(level, choices, () => openStatChoice(level, choices));
   choices.forEach((id, index) => {
     actions[index + 1] = () => {
       takeStat(id);
@@ -113,6 +153,7 @@ function openStatChoice(level: number) {
     <div class="cards stat-cards">
       ${joinHtml(choices, (id, index) => statCardHtml(id, index + 1))}
     </div>
+    ${rerollButtonHtml()}
     ${paragraphHtml(cardKeysText(choices.length))}`,
     actions,
   );
@@ -127,9 +168,9 @@ interface PowerChoices {
 }
 
 /** A power that is ready to evolve always takes one of the places. */
-function pickPowerChoices(isStartingPick: boolean): PowerChoices {
+function pickPowerChoices(isStartingPick: boolean, avoided: PowerId[]): PowerChoices {
   const evolutions = isStartingPick ? [] : readyEvolutions().slice(0, MAX_EVOLUTION_CHOICES);
-  return { evolutions, powers: pickPowersToOffer(CHOICE_COUNT - evolutions.length) };
+  return { evolutions, powers: pickPowersToOffer(CHOICE_COUNT - evolutions.length, avoided) };
 }
 
 function evolutionCardHtml(id: EvolutionId, key: number) {
@@ -170,21 +211,25 @@ interface PowerChoiceOptions {
   title?: string;
   /** Before the first map there is nothing to evolve or to heal yet. */
   isStartingPick?: boolean;
+  /** What the player has just turned down. It only comes back if there is nothing else. */
+  avoided?: PowerId[];
 }
 
 function openPowerChoice(
   level: number,
-  { title = `Level ${level}`, isStartingPick = false }: PowerChoiceOptions = {},
+  { title = `Level ${level}`, isStartingPick = false, avoided = [] }: PowerChoiceOptions = {},
 ) {
   const openedAt = performance.now();
-  const { evolutions, powers } = pickPowerChoices(isStartingPick);
+  const { evolutions, powers } = pickPowerChoices(isStartingPick, avoided);
   const choices = [...evolutions.map((id) => `evolution:${id}`), ...powers];
   if (choices.length === 0) {
     state.hero.health = Math.min(state.totals.maxHealth, state.hero.health + HEAL_WHEN_MAXED);
     return;
   }
 
-  const actions: Actions = {};
+  const actions = rerollActions(level, choices, () =>
+    openPowerChoice(level, { title, isStartingPick, avoided: powers }),
+  );
   evolutions.forEach((id, index) => {
     actions[index + 1] = () => {
       evolve(id);
@@ -230,6 +275,7 @@ function openPowerChoice(
       ${joinHtml(powers, (id, index) => powerCardHtml(id, firstPowerKey + index))}
     </div>
     ${canHeal ? healCardHtml(healAmount) : ''}
+    ${rerollButtonHtml()}
     ${paragraphHtml(powerLimitText(), cardKeysText(canHeal ? Number(HEAL_KEY) : choices.length))}`,
     actions,
   );

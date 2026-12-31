@@ -14,6 +14,7 @@ import { updateGoals } from '../world/goals.ts';
 import { updateFirePatches, updateTelegraphs } from '../world/hazards.ts';
 import { updateStreams } from '../world/streams.ts';
 import { updateHero } from './hero.ts';
+import { timeShareFor, updateKeepsakes } from './keepsakes.ts';
 import { updateDrops } from './loot.ts';
 import { updatePowers } from './powers.ts';
 import { updateOrbs, updateShots } from './projectiles.ts';
@@ -101,12 +102,13 @@ export function updateGame(deltaSeconds: number) {
   state.time += deltaSeconds;
   recordSample(deltaSeconds);
   updateHero(deltaSeconds);
+  updateKeepsakes(deltaSeconds);
   if (state.map.isCamp) {
     updateCamp();
     return;
   }
   for (const update of state.ride ? RIDE_UPDATES : MAP_UPDATES) {
-    update(deltaSeconds);
+    update(deltaSeconds * timeShareFor(update));
     if (state.isOver) {
       return;
     }

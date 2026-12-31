@@ -12,6 +12,7 @@ import type {
   Point,
   Shield,
   Shrine,
+  Stowaway,
 } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { clamp, ISO_SCALE_X, ISO_SCALE_Y, TAU } from '../core/utils.ts';
@@ -260,6 +261,17 @@ function drawHero(now: number) {
   });
 }
 
+/** The ghost who came along uninvited, floating a little above the ground. */
+function drawStowaway(now: number, { classId, x, y, facing }: Stowaway) {
+  context.globalAlpha = 0.45 + 0.1 * Math.sin(now / 400);
+  drawSprite(getSprite(classId), x, y, {
+    height: 9 + 4 * Math.sin(now / 330),
+    scale: HERO_SCALE * 0.88,
+    isFlipped: facing < 0,
+  });
+  context.globalAlpha = 1;
+}
+
 /** Shows the player through a boss who stands in front of them. */
 function drawHeroBehindBoss({ boss, isWon }: BossFight) {
   const { hero } = state;
@@ -488,6 +500,10 @@ function collectDrawables(now: number): Drawable[] {
     add(drop.x, drop.y, () => drawDrop(drop, now));
   }
   add(hero.x, hero.y, () => drawHero(now));
+  const { stowaway } = state;
+  if (stowaway) {
+    add(stowaway.x, stowaway.y, () => drawStowaway(now, stowaway));
+  }
   for (const keg of state.kegs) {
     add(keg.x, keg.y, () => drawSprite(getSprite('keg'), keg.x, keg.y));
   }

@@ -26,7 +26,7 @@ npm run measure              # lists what can be measured, such as classes, maps
 npm run simulate -- 40 '{"mine": {"classId": "ringer", "act": 2}}'   # bots with your own setup
 ```
 
-Add `?practice` to the address to start at a boss, at the camp or on the train.
+Add `?practice` to the address, and choose Cheats on the start screen to start at a boss, at the camp or on the train.
 
 ## Before you call something done
 

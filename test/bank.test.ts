@@ -191,6 +191,7 @@ describe('loading and saving', () => {
     const { store, documents } = createMemoryStore();
     setStore(store);
     replaceBank({
+      ...createEmptyBank(),
       gold: 7,
       upgrades: { damage: 2, secondWind: 1 },
       unlockedClasses: ['reaper'],

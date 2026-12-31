@@ -26,17 +26,22 @@ On a website nothing is sent anywhere. Players keep their progress as long as th
 }
 ```
 
-| Field     | What it is                                                                              |
-| --------- | --------------------------------------------------------------------------------------- |
-| `gold`    | Gold that can still be spent. It becomes 0 when a full run begins                       |
-| `up`      | The rank of each permanent upgrade, by its stored name                                  |
-| `classes` | The classes that were unlocked, by stored name. Missing in saves from before version 17 |
-| `acts`    | The highest act whose boss was defeated. Missing in saves from before version 18        |
-| `kept`    | The item kept for the next run, if there is one                                         |
-| `got`     | The id of the last payment collected from `save/owed`                                   |
-| `at`      | When it was saved, in milliseconds                                                      |
+| Field     | What it is                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `gold`    | Gold that can still be spent. It becomes 0 when a full run begins                          |
+| `up`      | The rank of each permanent upgrade, by its stored name                                     |
+| `classes` | The classes that were unlocked, by stored name. Missing in saves from before version 17    |
+| `acts`    | The highest act whose boss was defeated. Missing in saves from before version 18           |
+| `tix`     | How many stations of the train each class has reached, by stored name. Missing without any |
+| `keep`    | The rank of each keepsake, by stored name. Missing without any                             |
+| `bag`     | The keepsakes that come along on the next run, by stored name. Missing without any         |
+| `kept`    | The item kept for the next run, if there is one                                            |
+| `got`     | The id of the last payment collected from `save/owed`                                      |
+| `at`      | When it was saved, in milliseconds                                                         |
 
-**These names never change.** Players' progress is stored under them. The code uses longer names, and `STORED_UPGRADE_NAMES` and `STORED_CLASS_NAMES` in [`src/save/bank.ts`](../src/save/bank.ts) translate between the two.
+**These names never change.** Players' progress is stored under them. The code uses longer names, and `STORED_UPGRADE_NAMES`, `STORED_CLASS_NAMES` and `STORED_KEEPSAKE_NAMES` in [`src/save/bank.ts`](../src/save/bank.ts) translate between the two.
+
+Unused tickets are not stored. They are worked out: one for every station in `tix`, minus one for every keepsake in `keep`.
 
 A kept item is stored just as the game uses it, so the ids of slots, bonuses and item effects in [`src/types/ids.ts`](../src/types/ids.ts) can never change either. An item the game does not recognize is left out.
 

@@ -3,7 +3,7 @@ import type { EvolutionId, PowerId } from '../types/index.ts';
 import { keysOf, random, takeRandom } from '../core/utils.ts';
 import { EVOLUTIONS } from '../data/evolutions.ts';
 import { MAX_POWER_RANK, POWERS } from '../data/powers.ts';
-import { currentAct, state } from './state.ts';
+import { currentAct, keepsakeStrength, state } from './state.ts';
 
 /** All powers of an act. Some only appear from a later act on. */
 export function powersOfAct(act: number): PowerId[] {
@@ -18,10 +18,15 @@ export function evolutionsOfAct(act: number): EvolutionId[] {
   );
 }
 
+/** How many powers the player can carry. Any number in acts without a limit. */
+export function powerLimit() {
+  const { powerLimit: limit = Infinity } = currentAct();
+  return limit + keepsakeStrength('sixthFinger');
+}
+
 /** How many more powers the player can carry. */
 export function freePowerSlots() {
-  const { powerLimit = Infinity } = currentAct();
-  return Math.max(0, powerLimit - keysOf(state.powers).length);
+  return Math.max(0, powerLimit() - keysOf(state.powers).length);
 }
 
 /**
@@ -60,18 +65,27 @@ function matchingPowers(): PowerId[] {
 /**
  * Picks powers to offer. Where players can only carry a few, one that makes a pair is always among
  * them until they have one: otherwise bad luck could fill their slots and rule out any evolution.
+ * Those to avoid only come if there are not enough others.
  */
-export function pickPowersToOffer(count: number): PowerId[] {
-  const available = offerablePowers();
+export function pickPowersToOffer(count: number, avoided: PowerId[] = []): PowerId[] {
+  const everything = offerablePowers();
+  const available = everything.filter((id) => !avoided.includes(id));
+  const leftovers = everything.filter((id) => avoided.includes(id));
   const picks: PowerId[] = [];
-  const matches = matchingPowers().filter((id) => available.includes(id));
+  const allMatches = matchingPowers().filter((id) => everything.includes(id));
+  const newMatches = allMatches.filter((id) => available.includes(id));
+  const matches = newMatches.length > 0 ? newMatches : allMatches;
   if (currentAct().powerLimit && matches.length > 0) {
     const match = takeRandom(matches);
-    available.splice(available.indexOf(match), 1);
+    for (const list of [available, leftovers]) {
+      if (list.includes(match)) {
+        list.splice(list.indexOf(match), 1);
+      }
+    }
     picks.push(match);
   }
-  while (picks.length < count && available.length > 0) {
-    picks.push(takeRandom(available));
+  while (picks.length < count && available.length + leftovers.length > 0) {
+    picks.push(takeRandom(available.length > 0 ? available : leftovers));
   }
   // so that the matching one is not always the first card
   return picks.sort(() => random() - 0.5);

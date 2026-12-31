@@ -40,6 +40,29 @@ Those from the mines can only be bought once act 2 is open. Their powers do not 
 
 A class is bought with gold, once, and stays unlocked for good.
 
+## Keepsakes
+
+Keepsakes are permanent passives that change a rule instead of raising a number. They belong to the player, not to a class, and three of them come along on every run.
+
+**Tickets** unlock them, one each. Every class finds one ticket at each of the three stations of [the last train](#the-last-train), once, and keeps it even if the ride goes wrong afterwards. There are always more tickets than needed: four classes that ride to the last station have enough for all twelve. Practice earns no tickets, and the train is only for practice so far, so nobody can find any yet. In practice every keepsake is free to try: choose them under Cheats on the start screen.
+
+**Gold** improves them twice, for 1,200 and 3,500.
+
+| Keepsake       | What it changes                                                                                          | At rank 1, 2 and 3                                |
+| -------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Stowaway       | The ghost of another class follows the player and fights with its own power                              | It gains a rank every 6, 4 or 3 levels            |
+| Loaded dice    | Every choice of a power or a stat can be exchanged                                                       | Once, twice or 3 times                            |
+| Perfect timing | A dodge through an attack makes every power ready at once                                                | Every 6, 4 or 2 seconds                           |
+| Sixth finger   | From act 2 on, the player can carry one more power                                                       | Evolving takes rank 6; rank 5 again; and a second |
+| Cracked bell   | Far more damage, but half the health                                                                     | 75%, 90% or 110% more                             |
+| Lodestone      | When the last of an elite pack falls, everything on the ground flies to the player, and its XP grows     | 10%, 25% or 40% more XP                           |
+| Red whistle    | Every kill makes powers recharge 1% faster, until there is none for 2 seconds                            | Up to 25%, 35% or 45%                             |
+| Hourglass      | A hit that leaves the player below 40% health almost stops monsters for 3 seconds                        | Every 40, 30 or 20 seconds                        |
+| Ram's horn     | A dodge throws aside, stuns and hurts everyone in its way                                                | 24, 36 or 52 damage, scaled to the point in a run |
+| Fat purse      | The gold the player carries adds damage, up to 75%                                                       | 1% for every 80, 60 or 40 gold                    |
+| Wanted poster  | Every elite pack has one more modifier, but drops more items, all yellow                                 | 2.5, 3 or 4 times as often                        |
+| Wool blanket   | Healing that is not needed becomes a shield, which is lost before health. The camp's pool does not count | Up to 20%, 30% or 40% of the player's health      |
+
 ## On a map
 
 - **The path** winds from the start to the exit. The arrow points to the next goal.
@@ -163,7 +186,7 @@ His fight has three phases as well. He has three attacks:
 
 ## The last train
 
-A ride through waves of monsters instead of maps. It has eleven waves and then both bosses at once, and so far only practice has it: open the game with `?practice`. There it can also begin at either station, or right at the bosses. It begins at level 1 with your permanent upgrades, and has the powers, items and limit of five of act 2.
+A ride through waves of monsters instead of maps. It has eleven waves and then both bosses at once, and so far only practice has it: open the game with `?practice`, and choose Cheats. There it can also begin at either station, or right at the bosses. It begins at level 1 with your permanent upgrades, and has the powers, items and limit of five of act 2.
 
 - **Waves** end when every monster is gone. Then the player is a magnet for about two seconds: everything on the ground flies to them, nothing can hurt them, and menus wait until it is over. Each wave gives a power to choose and 15% of your health.
 - **Monsters** climb up at the edges, where dust shows them coming. Nobody can dig here, so there are no diggers.

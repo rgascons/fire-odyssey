@@ -7,6 +7,7 @@
 import '../fake-browser.ts';
 import type { BossFight } from '../../src/types/index.ts';
 import type { BotOptions } from './options.ts';
+import { keysOf } from '../../src/core/utils.ts';
 
 // the game needs the fake page, so it can only be loaded after that
 await import('../../src/main.ts');
@@ -17,6 +18,7 @@ const { updateEffects } = await import('../../src/game/effects.ts');
 const { readyEvolutions } = await import('../../src/game/evolutions.ts');
 const { createBustedBuild, createSampleBuild, startPractice } =
   await import('../../src/game/practice.ts');
+const { bringKeepsakes, practiceBag } = await import('../../src/game/keepsakes.ts');
 const { isBossFightActive } = await import('../../src/enemies/boss.ts');
 const { startRide, startRideAtStation } = await import('../../src/game/ride.ts');
 const { startRun } = await import('../../src/game/run.ts');
@@ -40,8 +42,10 @@ function startBotRun(options: BotOptions) {
   replaceBank({
     ...createEmptyBank(),
     upgrades: { ...options.upgrades },
+    keepsakes: { ...options.keepsakes },
     actsBeaten: options.canEvolve === false ? 0 : EVOLUTION_UNLOCK_ACT,
   });
+  practiceBag.splice(0, Infinity, ...keysOf(options.keepsakes ?? {}));
   if (options.ridesTrain) {
     if (options.startsAtStation) {
       startRideAtStation(options.classId, options.startsAtStation);
@@ -55,6 +59,7 @@ function startBotRun(options: BotOptions) {
     startPractice(build, options.startsAtBoss, options.act);
   } else {
     startRun(options.classId, options.act);
+    bringKeepsakes({ ...options.keepsakes });
   }
   const { state } = game;
   if (options.powers) {

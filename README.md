@@ -23,7 +23,7 @@ Then open <http://localhost:8791>.
 | P or Escape                           | Pause                                                            |
 | M                                     | Turn the sound off or on                                         |
 
-To practice without playing a whole run, open <http://localhost:8791/?practice>.
+To practice without playing a whole run, open <http://localhost:8791/?practice> and choose Cheats.
 
 Gold you bring back from a run buys permanent upgrades. Your progress and a log of each run are kept as files in `saves/`, which git ignores. Copy that folder to back them up, or delete it to start over.
 
@@ -80,7 +80,7 @@ npm run check    # everything that has to pass before a change is merged
 | `src/world/`    | Building maps, finding the way, gates, shrines, fire and the camp   |
 | `src/draw/`     | Everything on the canvas                                            |
 | `src/ui/`       | Menus and everything around the canvas, styled by `css/style.css`   |
-| `src/save/`     | Gold, permanent upgrades and run logs                               |
+| `src/save/`     | Gold, upgrades, keepsakes and run logs                              |
 | `src/types/`    | What every object in the game is made of                            |
 | `tools/`        | The local server, the build, the bot, and what it measures          |
 | `android/`      | The Android app that shows the game                                 |

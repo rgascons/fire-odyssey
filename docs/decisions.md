@@ -63,10 +63,18 @@ Add a line when something is decided, and change it when the decision changes. "
 - **Only full runs unlock anything.**
 - **A new class never means repeating a grind.** Whatever is unlocked counts for all classes.
 
+## Keepsakes
+
+- **They change rules instead of raising numbers.** Upgrades run out around the end of act 2, and more of the same would be dull.
+- **Three at a time.** Choosing is half of the fun, and a player with all of them must not be able to use them all.
+- **Tickets unlock them, and gold improves them.** Each class earns one ticket per station of the train, once, so there is nothing to farm. There are always more tickets than needed: any four classes that reach the last station unlock the first twelve.
+- **A ticket is safe once it is found.** Losing the ride afterwards does not take it away, so a bad ending is still a step forward.
+- **Some of them have a price,** like half the health. Those may be worse for careless players, and better for good ones.
+- **In practice they are all free,** like classes.
+
 ## Decided, but not built yet
 
-- **Keepsakes:** permanent passives that change the rules instead of raising numbers. A player brings three into a run. Upgrades run out around the end of act 2, and more of the same would be dull.
-- **Tickets unlock keepsakes, and gold improves them.** Each class earns one ticket per station of the train, once, so there is nothing to farm. There are always more tickets than needed: any four classes that finish the train unlock the first twelve keepsakes.
+- **The train leaves practice.** It opens after the Foreman, and from then on its stations give tickets.
 - **Two difficulties.** The harder one opens after act 4.
 
 ## Still open

@@ -15,6 +15,7 @@ import { openPauseScreen } from '../src/ui/pause.ts';
 import { openResultScreen } from '../src/ui/result.ts';
 import { openRouteChoice } from '../src/ui/routes.ts';
 import { openShop } from '../src/ui/shop.ts';
+import { openCheatScreen } from '../src/ui/cheats.ts';
 import { openStartScreen } from '../src/ui/start.ts';
 import { openUpgradeScreen } from '../src/ui/upgrades.ts';
 
@@ -33,6 +34,7 @@ function wearItems() {
 const SCREENS: Record<string, () => void> = {
   start: openStartScreen,
   help: () => openHelpScreen(openStartScreen),
+  cheats: openCheatScreen,
   acts: openNewRun,
   classes: () => openClassChoice(() => {}, { isFullRun: true }),
   upgrades: openUpgradeScreen,

@@ -1,6 +1,6 @@
 /** What is saved, and where to. */
-import type { Item, Pace, Powers, Route, Stats, Upgrades } from './run.ts';
-import type { ClassId, Tally } from './ids.ts';
+import type { Item, Keepsakes, Pace, Powers, Route, Stats, Upgrades } from './run.ts';
+import type { ClassId, KeepsakeId, Tally } from './ids.ts';
 
 export type RunResult = 'won' | 'died' | 'quit';
 
@@ -12,6 +12,12 @@ export interface Bank {
   unlockedClasses: ClassId[];
   /** The highest act whose boss was defeated in a full run, or 0. Bosses unlock new things. */
   actsBeaten: number;
+  /** How many stations of the last train each class has reached. Each was worth a ticket. */
+  stationsReached: Partial<Record<ClassId, number>>;
+  /** The keepsakes that were unlocked, with their ranks. */
+  keepsakes: Keepsakes;
+  /** The ones that come along on the next full run. */
+  packedKeepsakes: KeepsakeId[];
   /** What the next full run begins with. */
   keptItem?: Item;
   /** The last extra payment collected, so that none is collected twice. */
@@ -67,6 +73,7 @@ export interface RunRecord {
   samples: number[][];
   maps: MapRecord[];
   upgrades?: Upgrades;
+  keepsakes?: Keepsakes;
   result?: RunResult;
   goldKept?: number;
   killedBy?: string;

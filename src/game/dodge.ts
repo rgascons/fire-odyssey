@@ -5,6 +5,7 @@ import { hypot, ISO_SCALE_X, ISO_SCALE_Y } from '../core/utils.ts';
 import { TUNING } from '../tuning.ts';
 import { explode } from './combat.ts';
 import { emitParticles } from './effects.ts';
+import { ramEnemies } from './keepsakes.ts';
 import { hasRouteEffect, input, state } from './state.ts';
 
 /** Presses shorter than this count as standing still. */
@@ -59,6 +60,7 @@ export function startDodge() {
     startCooldown();
   }
   hero.hasDodgedHit = false;
+  state.rammedEnemies.clear();
   hero.slowSeconds = 0;
   state.dodgeCount++;
   if (state.totals.collapsing) {
@@ -113,6 +115,7 @@ export function moveDodgingHero(deltaSeconds: number) {
   hero.dashSeconds -= deltaSeconds;
   hero.x += hero.dashX * TUNING.dodgeSpeed * deltaSeconds;
   hero.y += hero.dashY * TUNING.dodgeSpeed * deltaSeconds;
+  ramEnemies();
   state.effects.push({
     kind: 'ghost',
     x: hero.x,

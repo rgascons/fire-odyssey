@@ -11,6 +11,7 @@ How we find out whether the game is too hard, too easy or dull, what we aim for,
 | The two bosses                                                   | [`src/data/boss.ts`](../src/data/boss.ts)                                                                                   |
 | Length of an act, and how strong its monsters are at the start   | [`src/data/acts.ts`](../src/data/acts.ts)                                                                                   |
 | Waves of the train                                               | [`src/data/waves.ts`](../src/data/waves.ts)                                                                                 |
+| Keepsakes and their prices                                       | [`src/data/keepsakes.ts`](../src/data/keepsakes.ts)                                                                         |
 | Prices of upgrades and classes                                   | [`src/data/upgrades.ts`](../src/data/upgrades.ts), [`src/data/classes.ts`](../src/data/classes.ts)                          |
 | Powers and item effects                                          | [`src/data/powers.ts`](../src/data/powers.ts), [`src/data/items.ts`](../src/data/items.ts), and [`src/game/`](../src/game/) |
 
@@ -18,14 +19,15 @@ How we find out whether the game is too hard, too easy or dull, what we aim for,
 
 `npm run measure` lists the measurements. Each lets bots play for about a minute, on all processor threads but two:
 
-| After changing                      | Run                             | Look at                                                    |
-| ----------------------------------- | ------------------------------- | ---------------------------------------------------------- |
-| Monsters, elites, maps or levels    | `npm run measure -- maps 90`    | Where bots lose, what hurts them, and the pace             |
-| A class                             | `npm run measure -- classes`    | A class that is far below the others                       |
-| A boss, or anything the player does | `npm run measure -- bosses`     | Wins without upgrades, and how long the lamp is out        |
-| A power or an evolution             | `npm run measure -- powers`     | Damage per second. An evolution should beat its two powers |
-| An item effect                      | `npm run measure -- effects`    | Damage, health lost and gold, compared with "none"         |
-| What level-ups or the store offer   | `npm run measure -- evolutions` | How many runs evolve something                             |
+| After changing                      | Run                                | Look at                                                    |
+| ----------------------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| Monsters, elites, maps or levels    | `npm run measure -- maps 90`       | Where bots lose, what hurts them, and the pace             |
+| A class                             | `npm run measure -- classes`       | A class that is far below the others                       |
+| A boss, or anything the player does | `npm run measure -- bosses`        | Wins without upgrades, and how long the lamp is out        |
+| A power or an evolution             | `npm run measure -- powers`        | Damage per second. An evolution should beat its two powers |
+| An item effect                      | `npm run measure -- effects`       | Damage, health lost and gold, compared with "none"         |
+| A keepsake                          | `npm run measure -- keepsakes 300` | Rides won, compared with "none". It needs five minutes     |
+| What level-ups or the store offer   | `npm run measure -- evolutions`    | How many runs evolve something                             |
 
 Measure **before and after** a change, and compare the two. For a question of your own, give `npm run simulate` a setup. All options are in [`tools/bot/options.ts`](../tools/bot/options.ts):
 
@@ -182,6 +184,23 @@ Bots cross over at once and blow up the cannon in 97% to 99% of its visits, so i
 Wave 5 is meant to be a breather after the fourth. **Bots see in the dark,** so waves with tunnels (5, 6, 8 and 11) are harder for people than this says.
 
 A person with many upgrades won the first two rides on record, when there were four waves, and lost about as much health in each wave as bots without help. Before every other wave gave an item, they wore 1 to 3 after the fourth.
+
+### Keepsakes
+
+Whole rides on 2026-12-26 with many upgrades, no help, and one keepsake at rank 1: 35 to 50 rides each, so give or take 8 points. Without a keepsake bots won 40% of 159.
+
+| Keepsake       | Rides won | Keepsake     | Rides won |
+| -------------- | --------- | ------------ | --------- |
+| Red whistle    | 57%       | Hourglass    | 44%       |
+| Stowaway       | 57%       | Loaded dice  | 44%       |
+| Fat purse      | 57%       | Wool blanket | 44%       |
+| Wanted poster  | 54%       | Lodestone    | 43%       |
+| Ram's horn     | 53%       | Cracked bell | 40%       |
+| Perfect timing | 51%       | Sixth finger | 37%       |
+
+- **Bots do not understand three of them.** They never roll the Loaded dice, do not plan six powers for the Sixth finger, and dodge too badly for the Cracked bell. People should get more out of those.
+- **Three at their highest rank are very strong together:** Stowaway, Red whistle and Fat purse won 36 of 36 rides, and Cracked bell, Hourglass and Wool blanket 68% of 37. That takes three tickets and 14,100 gold. Act 3 has to be hard enough for it.
+- The Fat purse is stronger on the train than elsewhere, because there is no store to spend the gold in.
 
 ### Yellow elites
 

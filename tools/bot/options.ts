@@ -1,5 +1,5 @@
 /** The settings of the bot. */
-import type { ClassId, Powers, Upgrades } from '../../src/types/index.ts';
+import type { ClassId, Keepsakes, Powers, Upgrades } from '../../src/types/index.ts';
 
 /** How the bot starts, and how well it plays. Everything is optional. */
 export interface BotOptions {
@@ -18,6 +18,8 @@ export interface BotOptions {
   /** Permanent upgrades, and powers to start with. */
   upgrades?: Upgrades;
   powers?: Powers;
+  /** Keepsakes to bring, with their ranks. */
+  keepsakes?: Keepsakes;
   /** Set to false to play like someone who has not beaten the first boss yet. */
   canEvolve?: boolean;
 

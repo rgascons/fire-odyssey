@@ -2,7 +2,7 @@
 
 Start by adding the new name to its list in [`src/types/ids.ts`](../src/types/ids.ts). Then run `npm run typecheck`: it points at most of the places that have to know about it. The rest is listed here.
 
-Try things out by opening <http://localhost:8791/?practice>: the start screen then has buttons to ride the last train, or to start at the camp or at either boss, with an ordinary build or a busted one, and every class is free there. Practice earns and unlocks nothing. Run `npm run simulate` before and after if balance could change.
+Try things out by opening <http://localhost:8791/?practice>: the start screen then has a list of cheats, to ride the last train, or to start at the camp or at either boss, with an ordinary build or a busted one, and every class is free there. Practice earns and unlocks nothing. Run `npm run simulate` before and after if balance could change.
 
 ## A power
 
@@ -83,6 +83,16 @@ If the length changes, players reach the boss with a different build, so tune hi
 Keep its last rank below what one won run brings back, because players cannot save up.
 
 The upgrade screen has keys for ten upgrades, which are all in use. An eleventh needs a new way to choose it with the keyboard.
+
+## A keepsake
+
+1. Add its id to `KeepsakeId`.
+2. Describe it in [`src/data/keepsakes.ts`](../src/data/keepsakes.ts), with its strength at each of the three ranks.
+3. Make it work, in [`src/game/keepsakes.ts`](../src/game/keepsakes.ts) or where the rule is that it changes. `keepsakeStrength` gives its strength, or 0 without it.
+4. Give it a stored name in `STORED_KEEPSAKE_NAMES` in [`src/save/bank.ts`](../src/save/bank.ts). It [can never change](saves.md).
+5. Compare it with the others: `npm run measure -- keepsakes 300`.
+
+It should change how someone plays, not only how strong they are. With more keepsakes, check that there are still more tickets than needed.
 
 ## A boss attack
 

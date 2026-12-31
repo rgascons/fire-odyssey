@@ -4,6 +4,7 @@ import type {
   BossAttackId,
   BossId,
   Circle,
+  ClassId,
   EliteKind,
   HordeKind,
   ModifierId,
@@ -377,6 +378,15 @@ export interface Pickaxe extends Position {
 }
 
 /** A cloud that hunts on its own. */
+/** The ghost of another class, who came along uninvited. */
+export interface Stowaway extends Position {
+  classId: ClassId;
+  /** -1 when it looks to the left. */
+  facing: number;
+  /** Seconds until it uses its power again. */
+  cooldown: number;
+}
+
 export interface Wisp extends Position {
   hitCooldown: number;
 }

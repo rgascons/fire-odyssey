@@ -10,6 +10,7 @@ import type { Measurement } from './measure/measurement.ts';
 import { bosses } from './measure/bosses.ts';
 import { classes } from './measure/classes.ts';
 import { evolutions } from './measure/evolutions.ts';
+import { keepsakes } from './measure/keepsakes.ts';
 import { maps } from './measure/maps.ts';
 import { played } from './measure/played.ts';
 import { effects, powers } from './measure/powers.ts';
@@ -19,6 +20,7 @@ const DEFAULT_SECONDS = 50;
 const MEASUREMENTS: Record<string, Measurement> = {
   maps,
   classes,
+  keepsakes,
   bosses,
   powers,
   effects,

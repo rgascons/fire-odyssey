@@ -767,13 +767,12 @@ describe('a ride', () => {
     assert.equal(game.state.ride, null, 'the next run is an ordinary one');
   });
 
-  test('begins from the practice buttons, with any class', (context) => {
+  test('begins from the cheats, with any class', (context) => {
     Object.assign(globalThis, { location: { search: '?practice' } });
     context.after(() => Reflect.deleteProperty(globalThis, 'location'));
     startTestRun();
     openStartScreen();
-    assert.match(dialogElement.innerHTML, /Ride the last train, 12 waves/);
-    for (const key of ['t', '7']) {
+    for (const key of ['c', 'ride', '7']) {
       acceptInputAfter(-1);
       chooseAction(key);
     }
