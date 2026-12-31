@@ -40,6 +40,8 @@ What is known about the world is in [The story](story.md).
 
 ## The last train
 
+- **It is a run like any other.** It counts, pays and can be lost, and nothing about it has to be learned again. Finishing it is stored, because act 3 will open with it.
+- **It pays about as much as the mines.** Its many elites once dropped over twice the gold per minute, and then nobody would have had a reason to go anywhere else.
 - **Every other wave gives an item for certain, and not every wave.** With only luck, a ride could end with a single item. The maintainer chose the careful amount, so that finding more is still exciting.
 - **It stops where the player has to choose.** The calm way helps those who are hurt, and the wild way pays with powers, so both are right at times.
 - **The second train is a place, not a delivery.** At first it came several times a wave, dropped its monsters and left, and did not add much. Now it comes once, stays, and gives a reason to cross over.
@@ -85,7 +87,6 @@ What is known about the world is in [The story](story.md).
 
 ## Decided, but not built yet
 
-- **The train leaves practice.** It opens after the Foreman, and from then on its stations give tickets.
 - **Two difficulties.** The harder one opens after act 5, the last one.
 
 ## Still open

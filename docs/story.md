@@ -17,7 +17,7 @@ Every fire has gone out but one. The last flame came down from the sky to the pl
 | --------- | ------------------------------------------------ | ------------------------- |
 | 1         | The Drowned Causeway, where the flame comes down | Built                     |
 | 2         | The Bellmetal Mines under it                     | Built                     |
-| Between   | The last train, up into the snow                 | Built, only in practice   |
+| Between   | The last train, up into the snow                 | Built                     |
 | 3         | The frozen sea, at the foot of the mountain      | Decided, not designed yet |
 | 4         | Mount Galleon                                    | An idea                   |
 | 5, finale | The Lamplighter's Tomb                           | An idea                   |

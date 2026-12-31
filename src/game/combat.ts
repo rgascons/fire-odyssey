@@ -214,7 +214,8 @@ function explodeCorpse(enemy: Enemy, damage: number) {
 
 function dropGold({ x, y }: Enemy, multiplier: number) {
   const base = randomBetween(3, 6) * (1 + runProgress());
-  const amount = Math.round(base * state.totals.gold * multiplier);
+  const rideShare = state.ride ? TUNING.rideGoldShare : 1;
+  const amount = Math.round(base * state.totals.gold * multiplier * rideShare);
   spawnDrop({ kind: 'gold', amount }, x, y);
 }
 

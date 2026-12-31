@@ -1,10 +1,12 @@
 /**
- * The waves of the last train, and the ways between its stations. For now only practice has them.
+ * The waves of the last train, and the ways between its stations.
  */
 import type { Stretch, StretchId, Wave } from '../types/index.ts';
 
 /** The act whose monsters are aboard, and whose powers and items can be found. */
 export const RIDE_ACT = 2;
+/** The train leaves once the boss of this act has been defeated. */
+export const RIDE_UNLOCK_ACT = 2;
 
 export const WAVES: Wave[] = [
   {

@@ -21,12 +21,12 @@ function readRuns() {
     .filter(({ maps }) => maps?.length > 0);
 }
 
-function describeRun({ startedAt, startedFrom, act, classId, result, maps }: RunRecord) {
+function describeRun({ startedAt, startedFrom, act, classId, result, maps, isRide }: RunRecord) {
   return {
     date: startedAt ? new Date(startedAt).toISOString().slice(0, 10) : '',
     from: startedFrom,
     // the first versions had one act and one class
-    act: act ?? 1,
+    act: isRide || startedFrom === 'train' ? 'train' : (act ?? 1),
     class: classId ?? 'lamplighter',
     result: result ?? 'left',
     maps: maps.length,

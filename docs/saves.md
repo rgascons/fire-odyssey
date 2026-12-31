@@ -35,6 +35,7 @@ On a website nothing is sent anywhere. Players keep their progress as long as th
 | `tix`     | How many stations of the train each class has reached, by stored name. Missing without any |
 | `keep`    | The rank of each keepsake, by stored name. Missing without any                             |
 | `bag`     | The keepsakes that come along on the next run, by stored name. Missing without any         |
+| `rode`    | `true` once the last train has reached the end of its line. Missing until then             |
 | `flame`   | `true` once the player has read the opening. Missing until then                            |
 | `kept`    | The item kept for the next run, if there is one                                            |
 | `got`     | The id of the last payment collected from `save/owed`                                      |

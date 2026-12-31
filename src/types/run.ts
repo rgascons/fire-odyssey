@@ -234,6 +234,8 @@ export interface RunState {
   bossCrashes: number;
   /** Whether this run was the first to beat its act. */
   isFirstActWin: boolean;
+  /** Whether this ride was the first to reach the end of the line. */
+  isFirstRideWin: boolean;
 
   // ---------- where monsters come from ----------
   /** Monsters of this zone that have not appeared yet. */

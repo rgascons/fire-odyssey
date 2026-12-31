@@ -6,7 +6,7 @@ import { isAndroidApp, isPracticeEnabled, isTouchScreen } from '../core/flags.ts
 import { EVOLUTION_RANK } from '../data/evolutions.ts';
 import { KEEPSAKES_PER_RUN } from '../data/keepsakes.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
-import { bank } from '../save/bank.ts';
+import { bank, isRideUnlocked } from '../save/bank.ts';
 import { keepsRunLogs, store } from '../save/store.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint } from './html.ts';
@@ -29,6 +29,13 @@ function controlsText() {
 function evolutionText() {
   return areEvolutionsUnlocked()
     ? `A power at rank ${EVOLUTION_RANK} can evolve if you own its partner. Pause to see the recipes.`
+    : '';
+}
+
+/** Empty until the train takes the player along. */
+function trainText() {
+  return isRideUnlocked()
+    ? 'Clear a wave to get a power and some health back. Every other wave gives an item, and every station a choice.'
     : '';
 }
 
@@ -61,6 +68,7 @@ export function openHelpScreen(goBack: () => void) {
       'The way',
       'Cross four maps, each harder than the last, with a camp on the way and a boss at the end.',
     ],
+    ['The last train', trainText()],
     ['Powers', 'Your attacks. Level up to get new ones, or to make them stronger.'],
     ['Evolutions', evolutionText()],
     ['Keepsakes', keepsakeText()],

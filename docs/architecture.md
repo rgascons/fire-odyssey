@@ -58,7 +58,7 @@ Then a grid is laid over it. Several times a second, [`src/world/paths.ts`](../s
 
 ## The last train
 
-A ride is a run with `state.ride` set, and `state.stage` counts its waves. [`src/game/update.ts`](../src/game/update.ts) then uses a shorter list of updates, where [`src/game/ride.ts`](../src/game/ride.ts) replaces zones, gates and the exit.
+A ride is a run with `state.ride` set, and `state.stage` counts its waves. `startFullRide` begins one that counts, and `startRide` one for practice. [`src/game/update.ts`](../src/game/update.ts) then uses a shorter list of updates, where [`src/game/ride.ts`](../src/game/ride.ts) replaces zones, gates and the exit.
 
 The train never moves. [`src/world/train.ts`](../src/world/train.ts) builds the wagons from capsules, like any other ground, and moves the scenery past them. How monsters get aboard is in [`src/game/boarding.ts`](../src/game/boarding.ts), and stations are in [`src/game/station.ts`](../src/game/station.ts). Bends and beams are in [`src/world/twists.ts`](../src/world/twists.ts), tunnels in `tunnel.ts`, the second train in `rival-train.ts` and the fire in `burning-wagon.ts` beside it. The second train adds its deck and planks to the ground of the map while it is docked, and lays the grid anew, so walking and finding the way work on it like anywhere else. The fire takes the last wagon out of the ground in the same way, so ask `trainRear` where the train ends. The loot that flies to the player after a wave is in [`src/game/magnet.ts`](../src/game/magnet.ts).
 

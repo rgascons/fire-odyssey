@@ -548,6 +548,7 @@ test('stored names are all different', async () => {
     got: '',
     tix: { ringer: 2, delver: 99, nobody: 4 },
     flame: true,
+    rode: true,
     keep: { dice: 2, glass: 7, unknown: 3 },
     bag: ['dice', 'unknown', 'horn'],
   };
@@ -555,6 +556,7 @@ test('stored names are all different', async () => {
   const { bank } = bankModule;
   assert.deepEqual(bank.stationsReached, { ringer: 2, delver: 3 }, 'no more than there are');
   assert.equal(bank.hasSeenOpening, true);
+  assert.equal(bank.hasFinishedRide, true);
   assert.deepEqual(bank.keepsakes, { loadedDice: 2, hourglass: 3 });
   assert.deepEqual(bank.packedKeepsakes, ['loadedDice'], 'the horn is not theirs');
 

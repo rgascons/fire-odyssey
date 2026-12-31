@@ -1,12 +1,13 @@
 /**
  * The last train: a ride through waves of monsters. It is a run like any other, but on a single
- * map, and `state.stage` counts its waves. For now it is only for practice.
+ * map, and `state.stage` counts its waves. It leaves once the Foreman has been defeated.
  */
 import type { ClassId, Ride, TwistId, Wave } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { average, randomBetween } from '../core/utils.ts';
 import { bossHealthShare } from '../enemies/boss.ts';
 import { RIDE_ACT, STATION_NAMES, STRETCHES, WAVES } from '../data/waves.ts';
+import { recordRideWin } from '../save/bank.ts';
 import { recordMap } from '../save/log.ts';
 import { showMessage, updateLoadoutBar, updateProgressBar } from '../ui/hud.ts';
 import { updatePathfinding } from '../world/paths.ts';
@@ -21,8 +22,8 @@ import { healWithText } from './healing.ts';
 import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { startMagnet, updateMagnet } from './magnet.ts';
 import { createStationBuild, useBuild } from './practice.ts';
-import { createStageCounters, finishRun, startRun, summarizeStage } from './run.ts';
-import { bossFights, rideOnTrain, state } from './state.ts';
+import { createStageCounters, finishRun, makeItCount, startRun, summarizeStage } from './run.ts';
+import { bossFights, isPracticeRun, rideOnTrain, state } from './state.ts';
 import { approachStation, isStopping, updateStation } from './station.ts';
 
 const SECONDS_BEFORE_FIRST_WAVE = 2.5;
@@ -64,11 +65,10 @@ function createRide(): Ride {
   };
 }
 
-/** Starts a ride with a new character at level 1, as an ordinary run does. */
-export function startRide(classId?: ClassId) {
+/** Puts a new character at level 1 on the train, as an ordinary run would on its first map. */
+function boardTrain(classId?: ClassId) {
   startRun(classId, RIDE_ACT);
-  state.record.startedFrom = 'train';
-  bringKeepsakes(packedKeepsakes(true));
+  state.record.isRide = true;
   state.ride = createRide();
   state.route = { tile: 'train' };
   state.map = createTrainMap();
@@ -79,7 +79,20 @@ export function startRide(classId?: ClassId) {
   showMessage('The last train', 'Do not miss it');
 }
 
-/** Starts a ride at one of its stations, counted from 1, with a build as it would be there. */
+/** Starts a ride that counts. */
+export function startFullRide(classId: ClassId) {
+  boardTrain(classId);
+  makeItCount();
+}
+
+/** Starts a ride for practice. */
+export function startRide(classId?: ClassId) {
+  boardTrain(classId);
+  state.record.startedFrom = 'train';
+  bringKeepsakes(packedKeepsakes(true));
+}
+
+/** Starts a ride for practice at one of its stations, counted from 1, with a build as it would be there. */
 export function startRideAtStation(classId?: ClassId, station = 1) {
   startRide(classId);
   useBuild(createStationBuild(classId, station));
@@ -213,6 +226,7 @@ function finishWave(ride: Ride) {
   recordMap();
   summarizeStage();
   if (state.stage === WAVES.length - 1) {
+    state.isFirstRideWin = !isPracticeRun() && recordRideWin();
     finishRun('won');
     return;
   }

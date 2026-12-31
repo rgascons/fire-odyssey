@@ -60,7 +60,12 @@ export const TUNING = {
   /** How far into an act a wave counts as, in maps. The waves count from 0. */
   waveProgress: (wave: number) =>
     Math.min(wave, 3) * 0.8 + clamp(wave - 3, 0, 4) * 0.6 + Math.max(0, wave - 7) * 0.8,
-  /** The same for the bosses at its end, whose own health is fixed. */
+  /**
+   * Elites aboard drop this share of the gold they would elsewhere. There are many of them in a
+   * short time, and the train should pay about as much as the mines.
+   */
+  rideGoldShare: 0.62,
+  /** The progress of the bosses at its end, whose own health is fixed. */
   finaleProgress: 4.2,
 
   // ---------- monsters' attacks ----------

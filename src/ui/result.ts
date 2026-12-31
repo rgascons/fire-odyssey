@@ -104,11 +104,28 @@ function rewardHtml(result: RunResult) {
     return `<p>Practice does not unlock anything. Defeat ${BELLRINGER.nameInText} in a full run, and your
       powers can evolve.</p>`;
   }
+  if (state.isFirstRideWin) {
+    return `
+    <div class="card evolution reward">
+      <strong>The end of the line</strong>
+      <div>
+        Ahead of you the sea is frozen, and beyond it stands Mount Galleon. That part of the way is
+        still being built.
+      </div>
+    </div>`;
+  }
   if (!state.isFirstActWin) {
     return '';
   }
   if (state.act === ITEM_KEEPING_ACT) {
     return `
+    <div class="card evolution reward">
+      <strong>New: the last train</strong>
+      <div>
+        It is waiting for you, and climbs out of the mines. Every class finds a ticket at each of its
+        stations.
+      </div>
+    </div>
     <div class="card evolution reward">
       <strong>New: you can keep an item</strong>
       <div>

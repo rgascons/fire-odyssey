@@ -185,6 +185,8 @@ Wave 5 is meant to be a breather after the fourth. **Bots see in the dark,** so 
 
 A person with many upgrades won the first two rides on record, when there were four waves, and lost about as much health in each wave as bots without help. Before every other wave gave an item, they wore 1 to 3 after the fourth.
 
+**What it pays,** on 2026-12-31 with many upgrades and the usual help: a won ride brings back about 6,000 gold in 11 minutes. A won run through the mines brings back about 5,000 in 15, after 1,600 spent at the camp. Before `rideGoldShare`, a ride brought 9,000.
+
 ### Keepsakes
 
 Whole rides on 2026-12-26 with many upgrades, no help, and one keepsake at rank 1: 35 to 50 rides each, so give or take 8 points. Without a keepsake bots won 40% of 159.
@@ -200,7 +202,7 @@ Whole rides on 2026-12-26 with many upgrades, no help, and one keepsake at rank 
 
 - **Bots do not understand three of them.** They never roll the Loaded dice, do not plan six powers for the Sixth finger, and dodge too badly for the Cracked bell. People should get more out of those.
 - **Three at their highest rank are very strong together:** Stowaway, Red whistle and Fat purse won 36 of 36 rides, and Cracked bell, Hourglass and Wool blanket 68% of 37. That takes three tickets and 14,100 gold. Act 3 has to be hard enough for it.
-- The Fat purse is stronger on the train than elsewhere, because there is no store to spend the gold in.
+- The Fat purse is stronger on the train than elsewhere, because there is no store to spend the gold in. This was measured before elites aboard carried less gold, so it is weaker now.
 
 ### Yellow elites
 

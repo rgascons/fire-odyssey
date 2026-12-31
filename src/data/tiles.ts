@@ -153,7 +153,7 @@ export const TILESETS: Record<TileId, Tileset> = {
   },
   train: {
     name: 'The last train',
-    description: 'Flat wagons, and no way off',
+    description: 'It only goes up, into the snow. Waves of monsters, and no way off',
     floorPattern: 'planks',
     pathHalfWidth: 160,
     obstaclesPerCorner: 0,

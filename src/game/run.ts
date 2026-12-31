@@ -174,6 +174,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     gambleCount: 0,
     bossCrashes: 0,
     isFirstActWin: false,
+    isFirstRideWin: false,
 
     nextPackKind: 'blue',
     directorCooldown: 0,
@@ -223,21 +224,26 @@ export function startRun(classId: ClassId = DEFAULT_CLASS, act = 1) {
   enterStage(0);
 }
 
-/**
- * Starts a run that counts. It begins with the player's keepsakes and the item kept from the one
- * before, but gold that was not spent is lost.
- */
+/** Starts a run that counts. */
 export function startFullRun(classId: ClassId, act: number) {
   startRun(classId, act);
+  makeItCount();
+  if (act === 1) {
+    playOpening();
+  }
+}
+
+/**
+ * Turns a run that has just begun into one that counts. The player brings their keepsakes and the
+ * item kept from the run before, but gold that was not spent is lost.
+ */
+export function makeItCount() {
   bringKeepsakes(packedKeepsakes(false));
   if (bank.gold > 0) {
     logEvent('forfeit', { gold: bank.gold });
     forfeitGold();
   }
   wearKeptItem();
-  if (act === 1) {
-    playOpening();
-  }
 }
 
 /** Builds a stage and puts the player at its start. Without a route, the current one is kept. */

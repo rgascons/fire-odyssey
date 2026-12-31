@@ -18,6 +18,8 @@ export interface Bank {
   keepsakes: Keepsakes;
   /** The ones that come along on the next full run. */
   packedKeepsakes: KeepsakeId[];
+  /** Whether the last train has reached the end of its line in a full run. */
+  hasFinishedRide: boolean;
   /** Whether the player has read what the last flame is for. */
   hasSeenOpening: boolean;
   /** What the next full run begins with. */
@@ -64,7 +66,10 @@ export interface RunRecord {
   version: string;
   /** Milliseconds. */
   startedAt: number;
+  /** Only 'start' counts. All others are practice, and 'train' is a ride for practice. */
   startedFrom: 'start' | 'practice' | 'boss' | 'busted' | 'train';
+  /** Whether this was a ride on the last train. */
+  isRide?: boolean;
   act: number;
   classId: ClassId;
   events: LogEvent[];

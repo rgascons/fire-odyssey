@@ -1,33 +1,75 @@
-/** Choosing an act, for players who have more than one. */
-import type { Act, Actions, Item } from '../types/index.ts';
+/** Choosing where to go, for players who have more than one act. */
+import type { Act, Actions, Item, Tileset } from '../types/index.ts';
 import { ACTS } from '../data/acts.ts';
 import { describeEffect } from '../data/items.ts';
 import { TILESETS } from '../data/tiles.ts';
+import { RIDE_ACT, RIDE_UNLOCK_ACT } from '../data/waves.ts';
 import { floorPatternOf } from '../draw/tiles.ts';
+import { startFullRide } from '../game/ride.ts';
 import { startFullRun } from '../game/run.ts';
 import { state } from '../game/state.ts';
-import { bank, isActUnlocked } from '../save/bank.ts';
+import { bank, isActUnlocked, isRideUnlocked } from '../save/bank.ts';
 import { openClassChoice } from './classes.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint } from './html.ts';
 import { openStartScreen } from './start.ts';
 
-/** Suggested the next time. At first that is the newest act the player has. */
-let lastAct: number | null = null;
+/** Somewhere a run can go. The keys 1, 2 and so on choose them in order. */
+interface Destination {
+  /** Where it is on the way, such as "Act 1". */
+  place: string;
+  name: string;
+  description: string;
+  tileset: Tileset;
+  isUnlocked: boolean;
+  /** What to do to come here, shown until then. */
+  condition: string;
+  begin: () => void;
+}
 
-function actCardHtml({ name, description, tiles }: Act, number: number) {
-  const tileset = TILESETS[tiles[0]];
+/** Suggested the next time. At first that is the farthest the player can go. */
+let lastDestination: number | null = null;
+
+function actDestination({ name, description, tiles }: Act, index: number): Destination {
+  const act = index + 1;
+  return {
+    place: `Act ${act}`,
+    name,
+    description,
+    tileset: TILESETS[tiles[0]],
+    isUnlocked: isActUnlocked(act),
+    condition: `Beat act ${act - 1} to come here`,
+    begin: () => openClassChoice((id) => startFullRun(id, act), { act, isFullRun: true }),
+  };
+}
+
+/** Every act, and the last train right after the one that leads to it. */
+function listDestinations(): Destination[] {
+  const destinations = ACTS.map(actDestination);
+  destinations.splice(RIDE_UNLOCK_ACT, 0, {
+    place: `After act ${RIDE_UNLOCK_ACT}`,
+    name: TILESETS.train.name,
+    description: TILESETS.train.description,
+    tileset: TILESETS.train,
+    isUnlocked: isRideUnlocked(),
+    condition: `Beat act ${RIDE_UNLOCK_ACT} to catch it`,
+    begin: () => openClassChoice(startFullRide, { act: RIDE_ACT, isFullRun: true }),
+  });
+  return destinations;
+}
+
+function destinationCardHtml(destination: Destination, key: number) {
+  const { place, name, description, tileset, isUnlocked, condition } = destination;
   floorPatternOf(tileset); // painting the floor also makes its preview picture
   const background = tileset.previewUrl
     ? `url(${tileset.previewUrl}) 0 0/84px`
     : tileset.groutColor;
-  const isUnlocked = isActUnlocked(number);
   return `
-    <button class="card route" data-action="${number}" ${isUnlocked ? '' : 'disabled'}>
+    <button class="card route" data-action="${key}" ${isUnlocked ? '' : 'disabled'}>
       <i style="background:${background};border-color:${tileset.waterColors[0]}"></i>
-      <span>Act ${number}</span>
+      <span>${place}</span>
       <strong>${name}</strong>
-      <div>${isUnlocked ? description : `Beat act ${number - 1} to come here`}</div>
+      <div>${isUnlocked ? description : condition}</div>
     </button>`;
 }
 
@@ -35,37 +77,42 @@ function keptItemHtml(item: Item) {
   return `<p>You begin with the item you kept: <b class="gold">${item.name}</b>. ${describeEffect(item)}.</p>`;
 }
 
-function openActChoice() {
-  const chooseAct = (number: number) => {
-    lastAct = number;
-    openClassChoice((classId) => startFullRun(classId, number), { act: number, isFullRun: true });
+function openDestinationChoice() {
+  const destinations = listDestinations();
+  const choose = (index: number) => {
+    lastDestination = index;
+    destinations[index].begin();
   };
-  const newestAct = Math.min(ACTS.length, bank.actsBeaten + 1);
-  const suggestedAct = lastAct ?? newestAct;
+  const farthest = destinations.findLastIndex(({ isUnlocked }) => isUnlocked);
+  const suggested = Math.min(lastDestination ?? farthest, farthest);
   const actions: Actions = {
-    g: () => chooseAct(suggestedAct),
+    g: () => choose(suggested),
     x: openStartScreen,
     p: openStartScreen,
   };
-  for (let number = 1; number <= newestAct; number++) {
-    actions[number] = () => chooseAct(number);
-  }
+  destinations.forEach(({ isUnlocked }, index) => {
+    if (isUnlocked) {
+      actions[index + 1] = () => choose(index);
+    }
+  });
   openDialog(
     `<h2>Where to?</h2>
-    <div class="cards">${joinHtml(ACTS, (act, index) => actCardHtml(act, index + 1))}</div>
-    <p>Every run crosses one act, and starts again at level 1.</p>
+    <div class="cards">
+      ${joinHtml(destinations, (destination, index) => destinationCardHtml(destination, index + 1))}
+    </div>
+    <p>Every run starts again at level 1.</p>
     ${bank.keptItem ? keptItemHtml(bank.keptItem) : ''}
-    ${buttonHtml('g', `${ACTS[suggestedAct - 1].name}${keyHint('Enter')}`)}
+    ${buttonHtml('g', `${destinations[suggested].name}${keyHint('Enter')}`)}
     ${buttonHtml('x', `Back${keyHint('X')}`, { isSecondary: true })}`,
     actions,
   );
   state.openScreen = 'acts';
 }
 
-/** Begins a new run: with an act of the player's choice, if they have more than one, and a class. */
+/** Begins a new run: to a place of the player's choice, if they have more than one, and a class. */
 export function openNewRun() {
   if (isActUnlocked(2)) {
-    openActChoice();
+    openDestinationChoice();
   } else {
     openClassChoice((classId) => startFullRun(classId, 1), { isFullRun: true });
   }

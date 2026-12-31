@@ -4,7 +4,7 @@ This describes the rules. The exact numbers are in [`src/tuning.ts`](../src/tuni
 
 ## A run
 
-A run is one act. Defeating the boss of an act opens the next one, and the player then chooses where to go before every run. Every run starts at level 1.
+A run is one act. Defeating the boss of an act opens the next one, or after act 2 [the last train](#the-last-train), and the player then chooses where to go before every run. Every run starts at level 1.
 
 | Act | Name                 | Maps | Camp        | Boss                   |
 | --- | -------------------- | ---- | ----------- | ---------------------- |
@@ -46,7 +46,7 @@ A class is bought with gold, once, and stays unlocked for good.
 
 Keepsakes are permanent passives that change a rule instead of raising a number. They belong to the player, not to a class, and three of them come along on every run.
 
-**Tickets** unlock them, one each. Every class finds one ticket at each of the three stations of [the last train](#the-last-train), once, and keeps it even if the ride goes wrong afterwards. There are always more tickets than needed: four classes that ride to the last station have enough for all twelve. Practice earns no tickets, and the train is only for practice so far, so nobody can find any yet. In practice every keepsake is free to try: choose them under Cheats on the start screen.
+**Tickets** unlock them, one each. Every class finds one ticket at each of the three stations of [the last train](#the-last-train), once, and keeps it even if the ride goes wrong afterwards. There are always more tickets than needed: four classes that ride to the last station have enough for all twelve. Practice earns no tickets, but every keepsake is free to try there: choose them under Cheats on the start screen.
 
 **Gold** improves them twice, for 1,200 and 3,500.
 
@@ -188,7 +188,7 @@ His fight has three phases as well. He has three attacks:
 
 ## The last train
 
-A ride through waves of monsters instead of maps. It has eleven waves and then both bosses at once, and so far only practice has it: open the game with `?practice`, and choose Cheats. There it can also begin at either station, or right at the bosses. It begins at level 1 with your permanent upgrades, and has the powers, items and limit of five of act 2.
+A ride through waves of monsters instead of maps: eleven waves, and then both bosses at once. It leaves once the Foreman has been defeated, and stands next to the acts when the player chooses where to go. A ride is a run like any other. It begins at level 1 with permanent upgrades, keepsakes and a kept item, and has the powers, items and limit of five of act 2. A win brings back all of the gold and a loss half of it. Elites aboard carry less gold than elsewhere, so that a ride pays about as much as the mines. In practice, it can also begin at either station, or right at the bosses.
 
 - **Waves** end when every monster is gone. Then the player is a magnet for about two seconds: everything on the ground flies to them, nothing can hurt them, and menus wait until it is over. Each wave gives a power to choose and 15% of your health.
 - **Monsters** climb up at the edges, where dust shows them coming. Nobody can dig here, so there are no diggers.
@@ -223,6 +223,6 @@ Defeating the boss of an act for the first time unlocks something for good. Only
 | Act | Unlocks                                  |
 | --- | ---------------------------------------- |
 | 1   | Evolutions with their recipes, and act 2 |
-| 2   | Keeping an item                          |
+| 2   | Keeping an item, and the last train      |
 
 **Keeping an item:** after losing or giving up a full run, the player chooses one of the items they wore, and begins the next full run with it. An item that was kept once cannot be kept again. Whatever was kept is used up as soon as that run begins.

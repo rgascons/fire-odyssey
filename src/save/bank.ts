@@ -16,7 +16,7 @@ import {
   MAX_KEEPSAKE_RANK,
 } from '../data/keepsakes.ts';
 import { UPGRADES, upgradeRankPrice } from '../data/upgrades.ts';
-import { STATION_NAMES } from '../data/waves.ts';
+import { RIDE_UNLOCK_ACT, STATION_NAMES } from '../data/waves.ts';
 import { state } from '../game/state.ts';
 import { refreshClassChoice } from '../ui/classes.ts';
 import { refreshKeepsakeScreen } from '../ui/keepsakes.ts';
@@ -82,6 +82,8 @@ interface StoredBank {
   keep?: Record<string, number>;
   /** The keepsakes that come along, by stored name. Missing if there are none. */
   bag?: string[];
+  /** Whether the last train has reached the end of its line. Missing until then. */
+  rode?: boolean;
   /** Whether the player has read what the last flame is for. Missing until then. */
   flame?: boolean;
   /** The item kept for the next run. Its names are the ones in types/ids.ts. */
@@ -109,6 +111,7 @@ export function createEmptyBank(): Bank {
     keepsakes: {},
     packedKeepsakes: [],
     hasSeenOpening: false,
+    hasFinishedRide: false,
   };
 }
 
@@ -196,6 +199,19 @@ export function recordActWin(act: number) {
   bank.actsBeaten = act;
   void saveBank();
   return true;
+}
+
+/** Whether the last train takes the player along. */
+export function isRideUnlocked() {
+  return bank.actsBeaten >= RIDE_UNLOCK_ACT;
+}
+
+/** Notes that the last train reached the end of its line. Returns whether that is new. */
+export function recordRideWin() {
+  const isNew = !bank.hasFinishedRide;
+  bank.hasFinishedRide = true;
+  void saveBank();
+  return isNew;
 }
 
 // ---------- tickets and keepsakes ----------
@@ -335,6 +351,7 @@ function mergeStoredBank(stored: Partial<StoredBank>, payment: Partial<StoredPay
   bank.actsBeaten = Math.max(bank.actsBeaten, toNumber(stored.acts));
   mergeStoredKeepsakes(stored);
   bank.hasSeenOpening ||= Boolean(stored.flame);
+  bank.hasFinishedRide ||= Boolean(stored.rode);
   bank.keptItem ??= readStoredItem(stored.kept);
   bank.lastPaymentId = String(stored.got ?? '');
   if (payment.id && payment.id !== bank.lastPaymentId) {
@@ -355,6 +372,7 @@ function toStoredBank(): StoredBank {
     acts: bank.actsBeaten,
     ...toStoredKeepsakes(),
     ...(bank.hasSeenOpening && { flame: true }),
+    ...(bank.hasFinishedRide && { rode: true }),
     ...(bank.keptItem && { kept: bank.keptItem }),
     got: bank.lastPaymentId ?? '',
     at: Date.now(),

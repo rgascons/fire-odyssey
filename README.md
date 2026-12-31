@@ -1,6 +1,6 @@
 # Fire Odyssey
 
-An isometric, act-based horde roguelite for the browser. You carry the last flame through a drowned world, to the Lamplighter's Tomb within Mount Galleon. Your attacks fire on their own; where you stand and when you move is up to you. Choose one of seven classes, cross four ruined maps, fight through the elites at every gate, evolve your powers, and beat the Drowned Bellringer. Then go down into the mines, where the Foreman is waiting.
+An isometric, act-based horde roguelite for the browser. You carry the last flame through a drowned world, to the Lamplighter's Tomb within Mount Galleon. Your attacks fire on their own; where you stand and when you move is up to you. Choose one of seven classes, cross four ruined maps, fight through the elites at every gate, evolve your powers, and beat the Drowned Bellringer. Then go down into the mines, where the Foreman is waiting, and catch the last train out.
 
 Written in TypeScript and drawn on a plain canvas, with no libraries in the game itself.
 
