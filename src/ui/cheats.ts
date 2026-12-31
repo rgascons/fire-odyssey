@@ -4,7 +4,12 @@
  */
 import type { Actions, ClassId } from '../types/index.ts';
 import { RIDE_ACT, WAVES } from '../data/waves.ts';
-import { createBustedBuild, createSampleBuild, startPractice } from '../game/practice.ts';
+import {
+  createBustedBuild,
+  createSampleBuild,
+  startPractice,
+  startWithOpening,
+} from '../game/practice.ts';
 import { startRide, startRideAtStation } from '../game/ride.ts';
 import { openClassChoice } from './classes.ts';
 import { openDialog } from './dialog.ts';
@@ -38,6 +43,11 @@ const CHEAT_GROUPS: { title: string; cheats: Cheat[] }[] = [
   {
     title: 'Act 1',
     cheats: [
+      {
+        id: 'opening',
+        name: 'The beginning, with the flame',
+        open: practice(startWithOpening),
+      },
       {
         id: 'camp',
         name: 'The camp',

@@ -128,7 +128,7 @@ function drawFloatingTexts() {
   for (const floatingText of state.floatingTexts) {
     const { x, y, height, text, secondsLeft, isCritical, isHealing, isWeak } = floatingText;
     const [screenX, screenY] = toScreen(x, y, height + (0.6 - secondsLeft) * 50);
-    const plainColor = isWeak ? '#b5a184' : '#fff';
+    const plainColor = isWeak ? '#a894c4' : '#fff';
     const damageColor = isCritical ? '#ffd23f' : plainColor;
     context.globalAlpha = clamp(secondsLeft * 3, 0, 1);
     context.font = `800 ${isCritical ? 20 : 14}px ${FONT}`;

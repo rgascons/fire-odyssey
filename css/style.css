@@ -319,13 +319,13 @@ button:disabled {
   background: #e2502f;
 }
 
-/* While the lamp burns, hardly anything hurts him. */
+/* While the dark lamp burns, hardly anything hurts him. */
 #boss-bar .is-protected i {
-  background: #7d7466;
+  background: #5f3c96;
 }
 
 #boss-bar .is-protected b {
-  color: var(--yellow);
+  color: #c9a2ff;
 }
 
 #boss-bar div::before,
@@ -1208,4 +1208,49 @@ dd {
 .cheat:focus-visible {
   outline: 0;
   background: var(--line);
+}
+
+/* ---------- The story ---------- */
+
+.flame {
+  height: 76px;
+  animation: flicker 1.7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 16px #ffb04a99);
+}
+
+.story {
+  max-width: 460px;
+  margin-inline: auto;
+  font-size: 21px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(0.95, 1.05) skewX(-1.5deg);
+  }
+  70% {
+    transform: scale(1.03, 0.97) skewX(1.5deg);
+  }
+}
+
+@media (max-height: 480px) {
+  .flame {
+    height: 44px;
+  }
+}
+
+/* nothing on screen but the flame while it comes down */
+#hud {
+  transition: opacity 0.5s;
+}
+
+#hud.is-hidden {
+  opacity: 0;
 }

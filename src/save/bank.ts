@@ -82,6 +82,8 @@ interface StoredBank {
   keep?: Record<string, number>;
   /** The keepsakes that come along, by stored name. Missing if there are none. */
   bag?: string[];
+  /** Whether the player has read what the last flame is for. Missing until then. */
+  flame?: boolean;
   /** The item kept for the next run. Its names are the ones in types/ids.ts. */
   kept?: Partial<Item>;
   /** Id of the last payment collected. */
@@ -106,6 +108,7 @@ export function createEmptyBank(): Bank {
     stationsReached: {},
     keepsakes: {},
     packedKeepsakes: [],
+    hasSeenOpening: false,
   };
 }
 
@@ -248,6 +251,12 @@ export function improveKeepsake(id: KeepsakeId) {
   void saveBank();
 }
 
+/** Notes that the player has read the opening, so that later runs begin sooner. */
+export function rememberOpening() {
+  bank.hasSeenOpening = true;
+  void saveBank();
+}
+
 function toNumber(value: unknown) {
   return Number(value) || 0;
 }
@@ -325,6 +334,7 @@ function mergeStoredBank(stored: Partial<StoredBank>, payment: Partial<StoredPay
   }
   bank.actsBeaten = Math.max(bank.actsBeaten, toNumber(stored.acts));
   mergeStoredKeepsakes(stored);
+  bank.hasSeenOpening ||= Boolean(stored.flame);
   bank.keptItem ??= readStoredItem(stored.kept);
   bank.lastPaymentId = String(stored.got ?? '');
   if (payment.id && payment.id !== bank.lastPaymentId) {
@@ -344,6 +354,7 @@ function toStoredBank(): StoredBank {
     classes: bank.unlockedClasses.map((id) => STORED_CLASS_NAMES[id]),
     acts: bank.actsBeaten,
     ...toStoredKeepsakes(),
+    ...(bank.hasSeenOpening && { flame: true }),
     ...(bank.keptItem && { kept: bank.keptItem }),
     got: bank.lastPaymentId ?? '',
     at: Date.now(),

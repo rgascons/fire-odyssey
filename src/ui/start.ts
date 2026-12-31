@@ -9,6 +9,7 @@ import { openDialog } from './dialog.ts';
 import { openHelpScreen } from './help.ts';
 import { buttonHtml, keyHint, paragraphHtml } from './html.ts';
 import { hasKeepsakes, openKeepsakeScreen } from './keepsakes.ts';
+import { FLAME_ICON } from './story.ts';
 import { bankStatusText, openUpgradeScreen } from './upgrades.ts';
 
 /** Just enough to begin. The rest is on the help screen. */
@@ -32,7 +33,8 @@ export function openStartScreen() {
   const hasProgress =
     bank.gold > 0 || keysOf(bank.upgrades).length > 0 || bank.unlockedClasses.length > 0;
   openDialog(
-    `<h1>Causeway</h1>
+    `${FLAME_ICON}
+    <h1>Fire Odyssey</h1>
     ${introductionHtml()}
     ${hasProgress ? `<p><b class="gold">${bank.gold} gold to spend</b></p>` : ''}
     ${paragraphHtml(bankStatusText())}

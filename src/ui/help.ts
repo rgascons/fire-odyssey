@@ -6,10 +6,18 @@ import { isAndroidApp, isPracticeEnabled, isTouchScreen } from '../core/flags.ts
 import { EVOLUTION_RANK } from '../data/evolutions.ts';
 import { KEEPSAKES_PER_RUN } from '../data/keepsakes.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
+import { bank } from '../save/bank.ts';
 import { keepsRunLogs, store } from '../save/store.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint } from './html.ts';
 import { hasKeepsakes } from './keepsakes.ts';
+
+/** Empty until the player has seen it come down. */
+function flameText() {
+  return bank.hasSeenOpening
+    ? 'It is the last one, and you carry it. Bring it to the Lamplighter’s Tomb within Mount Galleon.'
+    : '';
+}
 
 function controlsText() {
   return isTouchScreen()
@@ -44,6 +52,7 @@ function savingText() {
 /** Shows the rules. `goBack` opens the screen it came from. */
 export function openHelpScreen(goBack: () => void) {
   const allTopics: [title: string, text: string][] = [
+    ['The flame', flameText()],
     ['Controls', controlsText()],
     ['Dodging', 'Nothing can hurt you while you do. Ready again in 2.5 seconds.'],
     ['Gates', 'Kill the elites at a gate to open it and gain a level.'],

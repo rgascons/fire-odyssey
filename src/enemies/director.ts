@@ -69,6 +69,6 @@ function sendPack(kind: EliteKind, price: number) {
   state.secondsSincePack = 0;
   const pack = spawnPack(kind, ...spawnPoint, { modifierCount: modifierCountFor(kind) });
   sounds[kind]();
-  showMessage(describePack(pack, 'hunt', 'you'));
+  showMessage(describePack(pack, 'want', 'your flame'));
   state.nextPackKind = random() < BLUE_CHANCE ? 'blue' : 'yellow';
 }

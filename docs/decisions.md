@@ -11,6 +11,17 @@ Add a line when something is decided, and change it when the decision changes. "
 - **Two things set it apart from other horde survivors:** maps to travel through instead of one arena, and packs of elites that carry the loot.
 - **Everything is original.** Other games may inspire an idea, but names, places and characters are our own.
 
+## The story
+
+- **The game is called Fire Odyssey.** Causeway was only the name of the first act's floor. "Fire Quest" came first, but there already are games called FireQuest.
+- **The player carries the last flame,** to the Lamplighter's Tomb within Mount Galleon. Names and places had atmosphere before, but nothing held them together, and everything read as generic.
+- **The flame comes down at the beginning of act 1,** in a short scene. It is quick on later runs, because players begin act 1 many times.
+
+- **The lamps of the mines cast darkness.** The Foreman's was yellow, like a fire, but only the player carries fire. Purple also tells his lamp apart from everything that burns, and the lampkeepers show the color before he does.
+- **Names of stats stay plain,** while places, curses and boons belong to the world. Players read stats in a hurry.
+
+What is known about the world is in [The story](story.md).
+
 ## Acts and maps
 
 - **An act has a map between its camp and its boss.** Healing right before the boss would be a free pass.
@@ -19,7 +30,7 @@ Add a line when something is decided, and change it when the decision changes. "
 - **A new act brings visible change.** The classes from the mines have bodies of their own, because "we're in a new act and that should mean something".
 - **New powers and item effects begin with their act.** Act 1 keeps its own seven powers, so it stays as it is while the game grows.
 - **Between acts 2 and 3 comes the last train,** a short ride with waves of monsters. It is a change of pace, and it brings the next kind of upgrade before act 3 needs it.
-- **Act 3 is in the mountains.**
+- **Act 4 is Mount Galleon, and act 5 the Lamplighter's Tomb within it,** where the story ends. Act 3 is the frozen sea at its foot, with ships stranded in the ice, which also explains the name of the mountain.
 
 ## Elites
 
@@ -75,7 +86,7 @@ Add a line when something is decided, and change it when the decision changes. "
 ## Decided, but not built yet
 
 - **The train leaves practice.** It opens after the Foreman, and from then on its stations give tickets.
-- **Two difficulties.** The harder one opens after act 4.
+- **Two difficulties.** The harder one opens after act 5, the last one.
 
 ## Still open
 

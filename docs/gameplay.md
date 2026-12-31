@@ -8,8 +8,10 @@ A run is one act. Defeating the boss of an act opens the next one, and the playe
 
 | Act | Name                 | Maps | Camp        | Boss                   |
 | --- | -------------------- | ---- | ----------- | ---------------------- |
-| 1   | The drowned causeway | 4    | After map 3 | The Drowned Bellringer |
-| 2   | The mines            | 4    | After map 2 | The Foreman            |
+| 1   | The Drowned Causeway | 4    | After map 3 | The Drowned Bellringer |
+| 2   | The Bellmetal Mines  | 4    | After map 2 | The Foreman            |
+
+Act 1 begins with the last flame coming down to the player. A dodge skips it. The first time, a few words follow that say where to bring it. In practice they always do.
 
 This is act 1:
 
@@ -72,12 +74,12 @@ Keepsakes are permanent passives that change a rule instead of raising a number.
 
 Every place plays differently. These are the ones in the mines:
 
-| Place              | What makes it different                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| The old workings   | Narrow tunnels between wide caverns                                                                              |
-| The flooded shaft  | Thin walkways with sharp turns, and little room to dodge                                                         |
-| The crystal cavern | Wide halls where crystals stop orbs. Ambushes come from behind about as often as from ahead                      |
-| The smelter        | Channels across the path fill with molten metal on a rhythm. They glow before they do, and burn monsters as well |
+| Place         | What makes it different                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The First Dig | Narrow tunnels between wide caverns                                                                              |
+| Shaft Nine    | Thin walkways with sharp turns, and little room to dodge                                                         |
+| The Choir     | Wide halls where crystals stop orbs. Ambushes come from behind about as often as from ahead                      |
+| The Smelter   | Channels across the path fill with molten metal on a rhythm. They glow before they do, and burn monsters as well |
 
 ## Getting stronger
 
@@ -143,7 +145,7 @@ The mines have four more, which ask for more than a good dodge:
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Digger         | Tunnels towards the player, where nothing can hit it, and bursts out of the ground                                              |
 | Shieldbearer   | Blocks every hit from the front. It turns slowly, and its shield breaks after enough hits                                       |
-| Lampkeeper     | Stays behind the others, who take about a third of the damage while they are in its light                                       |
+| Lampkeeper     | Stays behind the others, who take about a third of the damage in the darkness of its lamp                                       |
 | Powder carrier | Leaps at the player and blows up where it lands, which hurts monsters as well. If it is killed first, there is only a small pop |
 
 Smoke, fire and bells that land right on a shieldbearer get past its shield.
@@ -178,7 +180,7 @@ His fight has three phases as well. He has three attacks:
 - **Charge:** a run across the arena. If a hole lies in his way, he falls in. He is stunned and takes more damage, and the hole is gone afterwards.
 - **Rocks:** rocks fall on marked spots all over the arena, and he starts his next attack while they are still falling.
 
-**His lamp** has to go out before anything really hurts him: while it burns, he takes 1% of the damage, and his health bar is grey. Everyone else in its light takes about a third, as with a lampkeeper. It goes out for a few seconds if he falls into a hole, or if powder goes off in its light.
+**His lamp** has to go out before anything really hurts him: while it burns, he takes 1% of the damage, and his health bar is purple. It casts a purple darkness, and everyone else in it takes about a third, as with a lampkeeper. It goes out for a few seconds if he falls into a hole, or if powder goes off in its light.
 
 **Ironclads** are powder carriers in iron plates. Attacks pass right through them, and only their own blast kills them, so all that matters is where the player stands when one leaps. While the lamp burns there is always one on its way. It comes from behind him, so that its way to the player leads through the light.
 

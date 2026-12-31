@@ -6,19 +6,19 @@ import type { Act } from '../types/index.ts';
 
 export const ACTS: Act[] = [
   {
-    name: 'The drowned causeway',
-    description: 'Ruins in the water, and the bell ringer who drowned there',
+    name: 'The Drowned Causeway',
+    description: 'The sea took the road, the church, and the man who rang its bell',
     tiles: ['causeway', 'church', 'foundry', 'salt', 'orchard'],
     monsters: 'drowned',
     mapCount: 4,
     mapsBeforeCamp: 3,
     boss: 'bellringer',
     startProgress: 0,
-    lingerWarning: 'The drowned are rising. Move on',
+    lingerWarning: 'The drowned have seen your light. Move on',
   },
   {
-    name: 'The mines',
-    description: 'Tunnels under the causeway, where the metal for the bells was dug',
+    name: 'The Bellmetal Mines',
+    description: 'They dug for bells down here, until their lamps turned dark',
     tiles: ['mine', 'shaft', 'cavern', 'smelter'],
     monsters: 'miners',
     mapCount: 4,
@@ -26,7 +26,7 @@ export const ACTS: Act[] = [
     boss: 'foreman',
     powerLimit: 5,
     startProgress: 0.2,
-    lingerWarning: 'Something stirs in the dark behind you. Move on',
+    lingerWarning: 'Something in the dark has smelled smoke. Move on',
   },
 ];
 

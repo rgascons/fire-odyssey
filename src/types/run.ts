@@ -143,6 +143,15 @@ export interface MapSummary {
   averageGateFight: number;
 }
 
+/** The last flame on its way down to the player, at the beginning of act 1. */
+export interface Opening {
+  /** Seconds since it began, and how many of them the flame falls. */
+  age: number;
+  fallSeconds: number;
+  /** Whether the player reads what the flame is for afterwards. */
+  hasWords: boolean;
+}
+
 /** The whole current run. */
 export interface RunState {
   /** Seconds played. */
@@ -153,6 +162,8 @@ export interface RunState {
   map: GameMap;
   /** Only on the last train. */
   ride: Ride | null;
+  /** While it plays, nothing else moves. */
+  opening: Opening | null;
 
   // ---------- dialogs ----------
   /** Actions of the open dialog. The game stands still while there is one. */

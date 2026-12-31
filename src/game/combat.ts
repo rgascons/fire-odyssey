@@ -396,5 +396,5 @@ function useSecondWind() {
   });
   celebrateSecondWind(hero.x, hero.y);
   sounds.secondWind();
-  showMessage('Second wind!', 'You died, and got back up with half your health');
+  showMessage('Second wind!', 'You died, but the flame did not. Get up, with half your health');
 }

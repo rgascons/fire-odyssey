@@ -6,6 +6,7 @@ import { TUNING } from '../tuning.ts';
 import { explode } from './combat.ts';
 import { emitParticles } from './effects.ts';
 import { ramEnemies } from './keepsakes.ts';
+import { skipOpening } from './opening.ts';
 import { hasRouteEffect, input, state } from './state.ts';
 
 /** Presses shorter than this count as standing still. */
@@ -45,6 +46,10 @@ function dodgeDirection(): Position {
 
 /** Dodges if one is ready. Returns whether it did. */
 export function startDodge() {
+  if (state.opening && !state.dialogActions) {
+    skipOpening();
+    return false;
+  }
   const { hero } = state;
   const isBusy = state.dialogActions !== null || state.isOver || hero.dashSeconds > 0;
   if (isBusy || hero.dodgesReady < 1) {

@@ -18,6 +18,8 @@ export interface Bank {
   keepsakes: Keepsakes;
   /** The ones that come along on the next full run. */
   packedKeepsakes: KeepsakeId[];
+  /** Whether the player has read what the last flame is for. */
+  hasSeenOpening: boolean;
   /** What the next full run begins with. */
   keptItem?: Item;
   /** The last extra payment collected, so that none is collected twice. */

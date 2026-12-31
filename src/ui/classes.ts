@@ -119,7 +119,7 @@ export function refreshClassChoice() {
 
   const hasLockedClasses = classIds.some((id) => !isPlayable(id));
   openDialog(
-    `<h2>Who are you this time?</h2>
+    `<h2>Who carries it this time?</h2>
     ${unspentGoldHtml()}
     ${hasLockedClasses && !losesGold ? `<p><b class="gold">${bank.gold} gold.</b> ${bankStatusText()}</p>` : ''}
     ${packedKeepsakesHtml(isPractice)}

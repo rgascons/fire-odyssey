@@ -87,7 +87,7 @@ describe('the help screen', () => {
   });
 
   for (const [name, open, title] of [
-    ['start', openStartScreen, /<h1>Causeway/],
+    ['start', openStartScreen, /<h1>Fire Odyssey/],
     ['pause', openPauseScreen, /<h2>Paused/],
   ] as const) {
     test(`leads back to the ${name} screen`, () => {

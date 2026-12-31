@@ -21,6 +21,7 @@ import { updatePathfinding } from '../world/paths.ts';
 import { wearKeptItem } from './keeping.ts';
 import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { collectDrop } from './loot.ts';
+import { playOpening } from './opening.ts';
 import {
   currentAct,
   currentBoss,
@@ -132,6 +133,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     ...createStageState(0, 0, 1, 0),
     map: null!,
     ride: null,
+    opening: null,
     totals: null!,
     time: 0,
     hero: createHero(),
@@ -233,6 +235,9 @@ export function startFullRun(classId: ClassId, act: number) {
     forfeitGold();
   }
   wearKeptItem();
+  if (act === 1) {
+    playOpening();
+  }
 }
 
 /** Builds a stage and puts the player at its start. Without a route, the current one is kept. */
@@ -299,7 +304,8 @@ function postGateGuards() {
   });
 }
 
-function announceStage() {
+/** Shows where the player is, with what is special about it. */
+export function announceStage() {
   const { tile, curse, boon } = state.route;
   const effects = curse && boon ? `${CURSES[curse].name}, ${BOONS[boon].name.toLowerCase()}` : '';
   showMessage(TILESETS[tile].name, effects);

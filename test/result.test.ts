@@ -17,7 +17,7 @@ test('an ordinary run ends with what matters to the player', () => {
   run.gold = 300;
   finishRun('died');
   const html = dialogElement.innerHTML;
-  assert.match(html, /You fell/);
+  assert.match(html, /The flame leaves you/);
   assert.match(html, /150 gold brought back/);
   assert.match(html, /Final level/);
   assert.doesNotMatch(html, TUNING_NUMBERS);

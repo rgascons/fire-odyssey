@@ -133,7 +133,7 @@ describe('tickets', () => {
     choose('k');
     assert.match(dialogElement.innerHTML, /1 ticket, /);
     choose('g');
-    assert.match(dialogElement.innerHTML, /You fell/);
+    assert.match(dialogElement.innerHTML, /The flame leaves you/);
   });
 });
 
@@ -547,12 +547,14 @@ test('stored names are all different', async () => {
     up: {},
     got: '',
     tix: { ringer: 2, delver: 99, nobody: 4 },
+    flame: true,
     keep: { dice: 2, glass: 7, unknown: 3 },
     bag: ['dice', 'unknown', 'horn'],
   };
   await bankModule.loadBank();
   const { bank } = bankModule;
   assert.deepEqual(bank.stationsReached, { ringer: 2, delver: 3 }, 'no more than there are');
+  assert.equal(bank.hasSeenOpening, true);
   assert.deepEqual(bank.keepsakes, { loadedDice: 2, hourglass: 3 });
   assert.deepEqual(bank.packedKeepsakes, ['loadedDice'], 'the horn is not theirs');
 

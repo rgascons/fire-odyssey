@@ -1,6 +1,6 @@
-# Working on Causeway
+# Working on Fire Odyssey
 
-Causeway is an isometric roguelite with acts, hordes and elites, in strict TypeScript without libraries. Read this first. It says where things are, and how the maintainer likes to work.
+Fire Odyssey, which was called Causeway until its story was written, is an isometric roguelite with acts, hordes and elites, in strict TypeScript without libraries. Read this first. It says where things are, and how the maintainer likes to work.
 
 ## Where to look
 
@@ -8,6 +8,7 @@ Causeway is an isometric roguelite with acts, hordes and elites, in strict TypeS
 | --------------------------------------------- | ------------------------------------------------ |
 | How does the game work, by the rules?         | [docs/gameplay.md](docs/gameplay.md)             |
 | Why is it this way? What is planned?          | [docs/decisions.md](docs/decisions.md)           |
+| What is the story? How are things named?      | [docs/story.md](docs/story.md)                   |
 | Is it too hard or too easy? How do I measure? | [docs/balance.md](docs/balance.md)               |
 | How does the code fit together?               | [docs/architecture.md](docs/architecture.md)     |
 | How do I add a monster, power, class or act?  | [docs/adding-content.md](docs/adding-content.md) |

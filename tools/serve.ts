@@ -11,4 +11,4 @@ const DEFAULT_SAVES_FOLDER = path.join(import.meta.dirname, '..', 'saves');
 
 const savesFolder = path.resolve(process.env.SAVES || DEFAULT_SAVES_FOLDER);
 const { port } = await startServer(Number(process.env.PORT) || DEFAULT_PORT, savesFolder);
-console.log(`Causeway: http://localhost:${port}\nSaving to ${savesFolder}`);
+console.log(`Fire Odyssey: http://localhost:${port}\nSaving to ${savesFolder}`);

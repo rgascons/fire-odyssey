@@ -16,6 +16,7 @@ import { updateStreams } from '../world/streams.ts';
 import { updateHero } from './hero.ts';
 import { timeShareFor, updateKeepsakes } from './keepsakes.ts';
 import { updateDrops } from './loot.ts';
+import { updateOpening } from './opening.ts';
 import { updatePowers } from './powers.ts';
 import { updateOrbs, updateShots } from './projectiles.ts';
 import { updateRide } from './ride.ts';
@@ -96,7 +97,14 @@ function runDelayedActions(deltaSeconds: number) {
 
 /** Moves the game one tick ahead. Does nothing while a dialog is open or after the run. */
 export function updateGame(deltaSeconds: number) {
-  if (state.isOver || state.dialogActions || openPendingChoice()) {
+  if (state.isOver || state.dialogActions) {
+    return;
+  }
+  if (state.opening) {
+    updateOpening(deltaSeconds);
+    return;
+  }
+  if (openPendingChoice()) {
     return;
   }
   state.time += deltaSeconds;

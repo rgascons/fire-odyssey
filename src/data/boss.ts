@@ -103,9 +103,9 @@ export const FOREMAN = {
   lampOffAfterFall: 7,
 
   colors: ['#ffb04a', '#8a735c'] as [string, string],
-  hint: 'Let the ironclads blow up in his light to put out his lamp',
+  hint: 'His lamp casts darkness. Let ironclads blow up in it to put it out',
   phaseTexts: ['The floor gives way', 'The last shift'] as [string, string],
-  farewell: 'The drill falls silent',
+  farewell: 'The dark lamp goes out',
 };
 
 /** Out of the ground, where a hole stays behind. */

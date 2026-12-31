@@ -81,11 +81,11 @@ export const SPRITE_PAINTERS = {
     context.lineTo(-13, -56);
     context.lineTo(-22, -56);
     context.stroke();
-    context.fillStyle = '#ffd98a66';
+    context.fillStyle = '#a45cff77';
     context.beginPath();
     context.arc(-23, -44, 14, 0, TAU);
     context.fill();
-    drawPrism(context, -23, -38, 6, 12, '#ffd23f', 0.8);
+    drawPrism(context, -23, -38, 6, 12, '#1c0838', 0.8);
     drawPrism(context, -23, -50, 7, 3, '#4a3a2a', 0.5);
   },
   powderCarrier(context: SpriteContext, color: string) {
@@ -182,7 +182,7 @@ export const SPRITE_PAINTERS = {
     // the pole his lamp hangs from
     drawPrism(context, 0, -40, 3, 58, '#3b2a22');
     drawPrism(context, 0, -100, 11, 5, '#4a3a2a', 0.8);
-    drawPrism(context, 0, -104, 8, 15, '#6b5a34', 0.9);
+    drawPrism(context, 0, -104, 8, 15, '#3a3048', 0.9);
     drawPrism(context, 0, -119, 10, 5, '#4a3a2a', 0.4);
     drawPrism(context, 0, 0, 27, 38, color, 0.95);
     drawPrism(context, 28, -8, 9, 32, shadeColor(color, -0.12), 1.1);

@@ -30,7 +30,7 @@ import {
   walkTowardsHero,
 } from './boss-moves.ts';
 import { tunnelToBurst } from './digger.ts';
-import { LAMPLIGHT_RADIUS } from './lamplight.ts';
+import { LAMP_COLOR, LAMPLIGHT_RADIUS } from './lamplight.ts';
 import { fillHole, findHoles, HOLE_RADIUS, leaveTrap, openHole, shrinkGround } from './holes.ts';
 
 const CHARGE_SPEED = 780;
@@ -46,7 +46,6 @@ const COLLAPSE_SECONDS = 3;
 const HERO_MARGIN = 16;
 const SECONDS_WITHOUT_CARRIER = 1.5;
 const DIRT_COLOR = '#8a735c';
-const LAMP_COLOR = '#ffd23f';
 
 type ForemanAttack = 'burrow' | 'charge' | 'rocks';
 

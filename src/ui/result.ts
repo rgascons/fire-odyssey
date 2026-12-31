@@ -21,9 +21,9 @@ import { openKeepsakeScreen } from './keepsakes.ts';
 import { openUpgradeScreen } from './upgrades.ts';
 
 const TITLES: Record<RunResult, string> = {
-  won: 'You beat the act',
-  died: 'You fell',
-  quit: 'Run ended',
+  won: 'You carried it through',
+  died: 'The flame leaves you',
+  quit: 'You turned back',
 };
 
 /** The rows of the table that compares the maps of this run, for tuning. */

@@ -4,8 +4,8 @@ import { keysOf } from '../core/utils.ts';
 
 export const TILESETS: Record<TileId, Tileset> = {
   causeway: {
-    name: 'The causeway',
-    description: 'Open stone with gentle bends',
+    name: 'Pilgrims’ Road',
+    description: 'Open stone with gentle bends. They all walked one way',
     floorPattern: 'slab',
     pathHalfWidth: 195,
     obstaclesPerCorner: 3,
@@ -19,8 +19,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#4d6660',
   },
   church: {
-    name: 'The sunken church',
-    description: 'Rows of columns that stop orbs',
+    name: 'Saint Ember’s',
+    description: 'A drowned church. Its rows of columns still stop orbs',
     floorPattern: 'check',
     pathHalfWidth: 200,
     obstaclesPerCorner: 1,
@@ -35,8 +35,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#5b6478',
   },
   foundry: {
-    name: 'The bell foundry',
-    description: 'Narrow walkways over molten bronze',
+    name: 'The Bell Foundry',
+    description: 'Narrow walkways over bronze that never cooled',
     floorPattern: 'plate',
     pathHalfWidth: 152,
     obstaclesPerCorner: 2,
@@ -50,8 +50,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#3f434c',
   },
   salt: {
-    name: 'The salt flats',
-    description: 'Wide and bare, nowhere to hide',
+    name: 'Widow’s Flats',
+    description: 'Wide and bare. Everyone can see your light',
     floorPattern: 'hex',
     pathHalfWidth: 262,
     obstaclesPerCorner: 1,
@@ -65,8 +65,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#8a6a78',
   },
   orchard: {
-    name: 'The red orchard',
-    description: 'A winding path of sharp turns',
+    name: 'The Red Orchard',
+    description: 'A winding path of sharp turns. Leave the fruit alone',
     floorPattern: 'leaf',
     pathHalfWidth: 195,
     bendRange: [0.92, 1.2],
@@ -81,7 +81,7 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#5a4a30',
   },
   mine: {
-    name: 'The old workings',
+    name: 'The First Dig',
     description: 'Narrow tunnels between wide caverns',
     floorPattern: 'rubble',
     pathHalfWidth: 172,
@@ -99,8 +99,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#5a4a3a',
   },
   shaft: {
-    name: 'The flooded shaft',
-    description: 'Thin walkways with sharp turns, and little room to dodge',
+    name: 'Shaft Nine',
+    description: 'Flooded in one night. Thin walkways, sharp turns, little room to dodge',
     floorPattern: 'planks',
     pathHalfWidth: 150,
     bendRange: [0.92, 1.2],
@@ -116,8 +116,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#5a4a3a',
   },
   cavern: {
-    name: 'The crystal cavern',
-    description: 'Wide halls where crystals stop orbs, and ambushes come from everywhere',
+    name: 'The Choir',
+    description: 'Crystals that hum, and stop orbs. Ambushes come from everywhere',
     floorPattern: 'rubble',
     pathHalfWidth: 248,
     obstaclesPerCorner: 5,
@@ -135,8 +135,8 @@ export const TILESETS: Record<TileId, Tileset> = {
     archColor: '#4d5078',
   },
   smelter: {
-    name: 'The smelter',
-    description: 'Molten metal runs across the way, and burns monsters too',
+    name: 'The Smelter',
+    description: 'Nobody feeds it, and still it runs. Molten metal burns monsters too',
     floorPattern: 'plate',
     pathHalfWidth: 190,
     obstaclesPerCorner: 2,
@@ -185,7 +185,7 @@ export const TILESETS: Record<TileId, Tileset> = {
   },
   camp: {
     name: 'A quiet place',
-    description: 'A fire, a pool and a store',
+    description: 'A pool, a store, and nobody after your flame',
     floorPattern: 'slab',
     pathHalfWidth: 195,
     obstaclesPerCorner: 0,

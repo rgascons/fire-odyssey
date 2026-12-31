@@ -1,9 +1,14 @@
-/** Lampkeepers stay behind the others, who take far less damage in the light of their lamps. */
+/**
+ * Lampkeepers stay behind the others, who take far less damage in the light of their lamps. That
+ * light is a purple darkness, as is that of the Foreman's lamp. Only the player carries real fire.
+ */
 import type { Enemy } from '../types/index.ts';
 import { hypot } from '../core/utils.ts';
 import { state } from '../game/state.ts';
 
 export const LAMPLIGHT_RADIUS = 185;
+/** What these lamps give off is dark. This is the color of its edge, and of everything about it. */
+export const LAMP_COLOR = '#a45cff';
 /** The share of damage that still gets through to monsters in the light. */
 const LAMPLIGHT_DAMAGE_SHARE = 0.35;
 /** The Foreman has to lose his lamp before anything really hurts him. */

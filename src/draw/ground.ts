@@ -15,7 +15,6 @@ import { clamp, TAU } from '../core/utils.ts';
 import { MODIFIERS } from '../data/modifiers.ts';
 import { TILESETS } from '../data/tiles.ts';
 import { isExitOpen } from '../enemies/boss.ts';
-import { isLitLamp, LAMPLIGHT_RADIUS } from '../enemies/lamplight.ts';
 import { POWDER_COLOR } from '../enemies/powder.ts';
 import { PLATE_COLOR } from '../game/combat.ts';
 import { reaperPullRadius } from '../game/evolutions.ts';
@@ -36,6 +35,7 @@ import {
   drawWagonFire,
 } from './beside-train.ts';
 import { drawBossGround } from './boss.ts';
+import { drawLampDarkness } from './lamps.ts';
 import { drawDisc, strokeArc, strokeLine, traceSlice } from './shapes.ts';
 import { drawSprite, getSprite } from './sprites.ts';
 import { drawTurntable, isAtSummit } from './summit.ts';
@@ -356,7 +356,7 @@ function drawSmoke(now: number) {
   }
 }
 
-/** The player's light is white, so that nobody takes it for a lampkeeper's. */
+/** The player's light is white, the opposite of what a lampkeeper gives off. */
 function drawLantern(now: number) {
   if (!state.powers.lantern) {
     return;
@@ -421,15 +421,6 @@ function drawLeapWarnings() {
         warningKindOf(kind),
       );
     }
-  }
-}
-
-/** The light of each lampkeeper: everything in it is hard to hurt. */
-function drawLamplight(now: number) {
-  for (const lamp of state.enemies.filter(isLitLamp)) {
-    const radius = LAMPLIGHT_RADIUS + Math.sin(now / 260 + lamp.x) * 4;
-    drawDisc(lamp.x, lamp.y, radius, '#ffd23f26', '#ffd98aaa', 4);
-    drawDisc(lamp.x, lamp.y, radius * 0.55, '#ffd23f1c');
   }
 }
 
@@ -532,7 +523,7 @@ function drawDodgeGhosts() {
 export function drawGround(now: number) {
   drawPath(now);
   drawPlaces(now);
-  drawLamplight(now);
+  drawLampDarkness(now);
   drawLantern(now);
   drawSmoke(now);
   drawWisps(now);

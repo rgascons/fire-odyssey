@@ -140,7 +140,7 @@ function packHealthScale(options: PackOptions) {
   return options.healthLevel * 1.35 * (hasRouteEffect('tough') ? 1.3 : 1);
 }
 
-/** What to tell the player about a pack, such as "A Hauler hunts you". */
+/** What to tell the player about a pack, such as "A Hauler wants your flame". */
 export function describePack({ yellowKind = undefined, kind }: Pack, verb: string, rest: string) {
   const { name, isPlural } = PACK_NAMES[yellowKind ?? (kind as 'blue')];
   return `${name} ${verb}${isPlural ? '' : 's'} ${rest}`;

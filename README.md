@@ -1,6 +1,6 @@
-# Causeway
+# Fire Odyssey
 
-An isometric, act-based horde roguelite for the browser. Your attacks fire on their own; where you stand and when you move is up to you. Choose one of seven classes, cross four ruined maps, fight through the elites at every gate, evolve your powers, and beat the Drowned Bellringer. Then go down into the mines, where the Foreman is waiting.
+An isometric, act-based horde roguelite for the browser. You carry the last flame through a drowned world, to the Lamplighter's Tomb within Mount Galleon. Your attacks fire on their own; where you stand and when you move is up to you. Choose one of seven classes, cross four ruined maps, fight through the elites at every gate, evolve your powers, and beat the Drowned Bellringer. Then go down into the mines, where the Foreman is waiting.
 
 Written in TypeScript and drawn on a plain canvas, with no libraries in the game itself.
 
@@ -34,7 +34,7 @@ Gold you bring back from a run buys permanent upgrades. Your progress and a log 
 ```html
 <iframe
   src="/causeway/"
-  title="Causeway"
+  title="Fire Odyssey"
   width="960"
   height="600"
   allow="autoplay; fullscreen"
@@ -89,6 +89,7 @@ npm run check    # everything that has to pass before a change is merged
 ### Documentation
 
 - [Architecture](docs/architecture.md): how the parts fit together, and what happens in one frame
+- [The story](docs/story.md): what the world is about, and how things are named
 - [Adding content](docs/adding-content.md): new powers, evolutions, items, monsters, maps and more
 - [Balance](docs/balance.md): how we measure the difficulty, what we aim for, and the last results
 - [Decisions](docs/decisions.md): why the game is the way it is, and what is planned

@@ -55,6 +55,7 @@ function stageHtml() {
 /** Refreshes everything that changes all the time. */
 export function updateHud() {
   const { hero, totals } = state;
+  getElement('#hud').classList.toggle('is-hidden', state.opening !== null);
   getElement('#xp-bar i').style.width = toPercent(state.xp / state.xpNeeded);
   getElement('.health-bar i').style.width = toPercent(hero.health / totals.maxHealth);
   const shield = Math.floor(state.shield);

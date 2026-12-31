@@ -3,29 +3,33 @@ import type { Boon, BoonId, Curse, CurseId } from '../types/index.ts';
 
 export const CURSES: Record<CurseId, Curse> = {
   swift: { name: 'Restless dead', description: 'Monsters move 20% faster' },
-  tough: { name: 'Thick hides', description: 'Monsters have 30% more health' },
+  tough: { name: 'Grave clothes', description: 'Monsters have 30% more health' },
   frail: { name: 'Open wounds', description: 'You take 25% more damage' },
-  wither: { name: 'Withering', description: 'All healing is halved' },
-  night: { name: 'Nightfall', description: 'You only see what is close to you' },
-  zeal: { name: 'Zealous elites', description: 'Every elite has one more modifier' },
+  wither: { name: 'Bad air', description: 'All healing is halved' },
+  night: { name: 'Low flame', description: 'You only see what is close to you' },
+  zeal: { name: 'Old grudges', description: 'Every elite has one more modifier' },
   heavy: { name: 'Leaden feet', description: 'Your dodge takes 60% longer to recharge' },
   choir: { name: 'Dark choir', description: 'Far more acolytes, casting twice as often' },
 };
 
 export const BOONS: Record<BoonId, Boon> = {
-  wrath: { name: 'Wrath', description: '+30% damage', bonuses: { damage: 30 } },
-  tempo: { name: 'Fervour', description: 'Powers recharge 25% faster', bonuses: { cooldown: 25 } },
-  vast: { name: 'Vastness', description: '+35% power size', bonuses: { area: 35 } },
-  wings: { name: 'Swift feet', description: '+15% move speed', bonuses: { speed: 15 } },
-  gilt: { name: 'Gilded path', description: 'Double gold', bonuses: { gold: 100 } },
-  wise: { name: 'Old wisdom', description: '+50% XP', bonuses: { xp: 50 } },
+  wrath: { name: 'Bright flame', description: '+30% damage', bonuses: { damage: 30 } },
+  tempo: {
+    name: 'Dry kindling',
+    description: 'Powers recharge 25% faster',
+    bonuses: { cooldown: 25 },
+  },
+  vast: { name: 'Long shadows', description: '+35% power size', bonuses: { area: 35 } },
+  wings: { name: 'Tailwind', description: '+15% move speed', bonuses: { speed: 15 } },
+  gilt: { name: 'Open graves', description: 'Double gold', bonuses: { gold: 100 } },
+  wise: { name: 'Old stories', description: '+50% XP', bonuses: { xp: 50 } },
   balm: {
-    name: 'Balm',
+    name: 'Warm hands',
     description: 'Recover 1.5 health per second',
     bonuses: { regeneration: 1.5 },
   },
-  luck: { name: 'Fat purses', description: 'Elites drop items twice as often' },
-  light: { name: 'Weightless', description: 'Your dodge recharges twice as fast' },
+  luck: { name: 'Heavy pockets', description: 'Elites drop items twice as often' },
+  light: { name: 'Light steps', description: 'Your dodge recharges twice as fast' },
 };
 
 /** Boons that would simply cancel a curse, and are never offered together with it. */

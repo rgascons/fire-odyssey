@@ -8,7 +8,7 @@ import type { ClassId, HeroClass } from '../types/index.ts';
 export const CLASSES: Record<ClassId, HeroClass> = {
   lamplighter: {
     name: 'Lamplighter',
-    description: 'Keeps the last flame on the causeway, and is not afraid to throw it.',
+    description: 'Lit every lamp on the causeway, until there was nothing left to light them with.',
     startingPower: 'bolt',
     price: 0,
   },

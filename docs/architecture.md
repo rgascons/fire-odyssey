@@ -1,6 +1,6 @@
 # Architecture
 
-Causeway is a single page. Modules import each other directly, there is no framework, and the current run is one plain object that everything reads and changes.
+Fire Odyssey is a single page. Modules import each other directly, there is no framework, and the current run is one plain object that everything reads and changes.
 
 ## The main loop
 

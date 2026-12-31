@@ -284,7 +284,7 @@ function endLastFight(fight: BossFight) {
     bossGate.isOpen = true;
   }
   if (fight.partner) {
-    showMessage('Silence at last');
+    showMessage('Silence at last', 'The flame still burns');
     return;
   }
   // practice does not count: the reward is for crossing the whole act

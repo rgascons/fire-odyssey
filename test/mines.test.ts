@@ -34,11 +34,11 @@ describe('choosing an act', () => {
   test('is only offered once the first boss has been defeated', () => {
     startTestRun({ actsBeaten: 0 });
     openNewRun();
-    assert.match(dialogElement.innerHTML, /Who are you this time/);
+    assert.match(dialogElement.innerHTML, /Who carries it this time/);
 
     startTestRun({ actsBeaten: 1 });
     openNewRun();
-    assert.match(dialogElement.innerHTML, /The mines/);
+    assert.match(dialogElement.innerHTML, /The Bellmetal Mines/);
   });
 
   test('starts a run there', () => {

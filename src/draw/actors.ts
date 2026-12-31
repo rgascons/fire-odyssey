@@ -22,6 +22,7 @@ import { isHanging } from '../enemies/hauler.ts';
 import { isLitLamp } from '../enemies/lamplight.ts';
 import { bossFights, bossOf, state } from '../game/state.ts';
 import { drawPrism } from './blocks.ts';
+import { drawBossLamp } from './lamps.ts';
 import { drawAt, fillCircle, fillPolygon, strokeLine } from './shapes.ts';
 import { BOSS_COLORS, drawSprite, getSprite, MONSTER_COLORS } from './sprites.ts';
 import { isOnScreen, toScreen, zoom } from './view.ts';
@@ -197,7 +198,7 @@ function drawMonsterBody(enemy: Enemy, now: number) {
     stretch: monsterStretch(enemy),
   });
   if (enemy.isBoss && isLitLamp(enemy)) {
-    drawBossLamp(enemy, now);
+    drawBossLamp(enemy, monsterHeight(enemy), now);
   }
   if (enemy.frozenUntil > state.time) {
     context.globalAlpha = 0.6;
@@ -211,15 +212,6 @@ function drawMonsterBody(enemy: Enemy, now: number) {
   if (enemy.slowSeconds > 0 || enemy.burnSeconds > 0) {
     drawTint(enemy, enemy.burnSeconds > 0 ? '#ff7a3d' : FROST_COLOR);
   }
-}
-
-/** The glow of the lamp on the Foreman's back. Without it, the lamp is dark. */
-function drawBossLamp(boss: Enemy, now: number) {
-  const [x, y] = toScreen(boss.x, boss.y, monsterHeight(boss) + 110 * boss.scale);
-  const flicker = 1 + Math.sin(now / 90) * 0.06;
-  fillCircle(x, y, 34 * zoom * flicker, '#ffd23f44');
-  fillCircle(x, y, 20 * zoom * flicker, '#ffe28a99');
-  fillCircle(x, y, 10 * zoom, '#fff6d8');
 }
 
 function drawStunStars(enemy: Enemy, now: number) {

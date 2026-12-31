@@ -22,6 +22,7 @@ import { progressAt, updatePathfinding } from '../world/paths.ts';
 import { readyEvolutions } from './evolutions.ts';
 import { makeItem } from './items.ts';
 import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
+import { playOpening } from './opening.ts';
 import { evolutionsOfAct, powersOfAct } from './power-pool.ts';
 import { enterStage, startRun } from './run.ts';
 import { currentAct, state } from './state.ts';
@@ -172,6 +173,14 @@ export function startPractice(build: Build, atBoss = false, actNumber = 1) {
   } else {
     enterStage(campStageOf(act));
   }
+}
+
+/** Starts act 1 at its very beginning, with the whole opening. */
+export function startWithOpening(classId: ClassId) {
+  startRun(classId);
+  bringKeepsakes(packedKeepsakes(true));
+  state.record.startedFrom = 'practice';
+  playOpening(true);
 }
 
 /** Empties the last map and puts the player right outside the arena. */

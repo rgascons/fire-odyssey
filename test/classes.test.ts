@@ -226,7 +226,7 @@ describe('practice', () => {
     pressKey('b');
     assert.match(dialogElement.innerHTML, /<h2>Cheats/, 'its entries have no keys');
     pressKey('bellringer');
-    assert.match(dialogElement.innerHTML, /Who are you this time/);
+    assert.match(dialogElement.innerHTML, /Who carries it this time/);
     pressKey('x');
     assert.match(dialogElement.innerHTML, /<h2>Cheats/, 'back to where it came from');
     pressKey('g');

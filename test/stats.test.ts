@@ -72,7 +72,7 @@ test('a second wind slows the game down for a moment, and tells the player what 
   const run = startTestRun({ upgrades: { secondWind: 1 } });
   assert.equal(toGameSeconds(0.1), 0.1, 'normal speed');
   damageHero(9999, 'test');
-  assert.match(getElement('#message').innerHTML, /You died, and got back up/);
+  assert.match(getElement('#message').innerHTML, /You died, but the flame did not/);
 
   let realSeconds = 0;
   while (toGameSeconds(0.1) < 0.1) {
