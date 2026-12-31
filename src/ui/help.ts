@@ -1,10 +1,15 @@
-/** How to play, for whoever asks. It opens from the start screen and the pause screen. */
-import { isAndroidApp, isTouchScreen } from '../core/flags.ts';
+/**
+ * How to play, for whoever asks. It opens from the start screen and the pause screen. Every system
+ * that players meet belongs here. Those they have to unlock stay out of it until then.
+ */
+import { isAndroidApp, isPracticeEnabled, isTouchScreen } from '../core/flags.ts';
 import { EVOLUTION_RANK } from '../data/evolutions.ts';
+import { KEEPSAKES_PER_RUN } from '../data/keepsakes.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
 import { keepsRunLogs, store } from '../save/store.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint } from './html.ts';
+import { hasKeepsakes } from './keepsakes.ts';
 
 function controlsText() {
   return isTouchScreen()
@@ -16,6 +21,13 @@ function controlsText() {
 function evolutionText() {
   return areEvolutionsUnlocked()
     ? `A power at rank ${EVOLUTION_RANK} can evolve if you own its partner. Pause to see the recipes.`
+    : '';
+}
+
+/** Empty until the first ticket, for the same reason. In practice they are there from the start. */
+function keepsakeText() {
+  return hasKeepsakes() || isPracticeEnabled()
+    ? `Passives that bend the rules. Bring ${KEEPSAKES_PER_RUN} on every run. Each class finds a ticket at every station of the last train, a ticket unlocks one, and gold improves it.`
     : '';
 }
 
@@ -42,6 +54,7 @@ export function openHelpScreen(goBack: () => void) {
     ],
     ['Powers', 'Your attacks. Level up to get new ones, or to make them stronger.'],
     ['Evolutions', evolutionText()],
+    ['Keepsakes', keepsakeText()],
     [
       'Gold',
       'Buys permanent upgrades and classes. You lose half if you die, and the rest if you do not spend it before your next run.',

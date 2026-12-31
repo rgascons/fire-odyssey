@@ -38,6 +38,7 @@ import { recalculateTotals } from '../src/game/totals.ts';
 import { TICK_SECONDS, updateGame } from '../src/game/update.ts';
 import { acceptInputAfter, chooseAction, dialogElement } from '../src/ui/dialog.ts';
 import { openClassChoice } from '../src/ui/classes.ts';
+import { openHelpScreen } from '../src/ui/help.ts';
 import { openKeepsakeScreen } from '../src/ui/keepsakes.ts';
 import { openLevelUp } from '../src/ui/levelup.ts';
 import { openPauseScreen } from '../src/ui/pause.ts';
@@ -148,6 +149,21 @@ describe('the shelf', () => {
     bankModule.bank.stationsReached = { ringer: 1 };
     openStartScreen();
     assert.match(dialogElement.innerHTML, /Keepsakes, 1 ticket to use/);
+  });
+
+  test('is explained under How to play, but not before the first ticket', (context) => {
+    startTestRun();
+    replaceBank(createEmptyBank());
+    const openHelp = () => {
+      openHelpScreen(openStartScreen);
+      return dialogElement.innerHTML;
+    };
+    assert.doesNotMatch(openHelp(), /Keepsakes/);
+    bankModule.bank.stationsReached = { ringer: 1 };
+    assert.match(openHelp(), /<dt>Keepsakes/);
+    replaceBank(createEmptyBank());
+    setAddress(context, '?practice');
+    assert.match(openHelp(), /<dt>Keepsakes/, 'in practice they are all there to try');
   });
 
   test('unlocks, improves and packs, and a fourth has to wait', () => {

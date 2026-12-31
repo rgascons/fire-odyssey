@@ -34,7 +34,8 @@ Add `?practice` to the address, and choose Cheats on the start screen to start a
 2. If the difficulty could change, measure before and after, and say what you found in plain words.
 3. Run `npm run check`.
 4. Without being asked, update what your change makes out of date: `docs/`, `CHANGELOG.md`, the design doc if you can open it, and the results in `docs/balance.md`.
-5. If something was decided, add it to `docs/decisions.md` with its reason.
+5. If players meet something new, such as a system, a currency or a control, explain it in a line on the How to play screen, [`src/ui/help.ts`](src/ui/help.ts). If it has to be unlocked, show that line only from then on.
+6. If something was decided, add it to `docs/decisions.md` with its reason.
 
 ## Working with the maintainer
 

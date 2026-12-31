@@ -4,6 +4,12 @@ Start by adding the new name to its list in [`src/types/ids.ts`](../src/types/id
 
 Try things out by opening <http://localhost:8791/?practice>: the start screen then has a list of cheats, to ride the last train, or to start at the camp or at either boss, with an ordinary build or a busted one, and every class is free there. Practice earns and unlocks nothing. Run `npm run simulate` before and after if balance could change.
 
+## A new system
+
+Something players have not met before, such as keepsakes, needs a line on the How to play screen: [`src/ui/help.ts`](../src/ui/help.ts). Say in a sentence or two what it is, how to get it and what it is good for. If it has to be unlocked, leave the text empty until it is, so that it comes as a surprise, and add a test for both.
+
+A new power, monster or item is not a new system, and needs no line.
+
 ## A power
 
 1. Add its id to `PowerId`.
