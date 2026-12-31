@@ -130,7 +130,8 @@ describe('the ship graveyard', () => {
     assert.ok(ship.jumpSeconds > 0);
     assert.equal(run.enemies.length, 0);
     passTime(JUMP_SECONDS * 0.5);
-    assert.ok(run.enemies.length >= 14);
+    // whatever the player wears may have struck back at some of them already
+    assert.ok(run.enemies.length + run.kills >= 14);
     assert.equal(ship.hasCrew, false);
     run.enemies = [];
     passTime(1);
