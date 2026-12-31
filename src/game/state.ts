@@ -16,6 +16,7 @@ import type {
 } from '../types/index.ts';
 import { ACTS, mapIndexOf, stageName } from '../data/acts.ts';
 import { BOSSES } from '../data/boss.ts';
+import { TILESETS } from '../data/tiles.ts';
 import { KEEPSAKES } from '../data/keepsakes.ts';
 import { TUNING } from '../tuning.ts';
 
@@ -64,9 +65,15 @@ export function bossOf({ id }: BossFight): Boss {
   return BOSSES[id];
 }
 
-/** The boss of the act this run crosses. */
-export function currentBoss() {
-  return BOSSES[currentAct().boss];
+/** The boss of the act this run crosses, if it has one yet. */
+export function currentBoss(): Boss | undefined {
+  const { boss } = currentAct();
+  return boss && BOSSES[boss];
+}
+
+/** Whether the player is on the frozen sea, where their flame thaws things. */
+export function isInTheCold() {
+  return Boolean(TILESETS[state.route.tile].isFrozen);
 }
 
 /** The ride while the player is on the train, and null at the end of the line or in other runs. */
@@ -76,9 +83,6 @@ export function rideOnTrain() {
 
 /** Which monsters turn up where the player is. */
 export function currentMonsters(): HordeMixId {
-  if (state.glacier) {
-    return 'frozen';
-  }
   return state.ride ? 'boarders' : currentAct().monsters;
 }
 
@@ -109,15 +113,20 @@ export function runProgress() {
   return (state.ride || state.glacier ? 0 : state.bestProgress) + currentMapIndex();
 }
 
+/** How strong monsters are at the start of the act. The glacier begins softer than what follows. */
+function startProgress() {
+  return state.glacier ? TUNING.glacierStartProgress : currentAct().startProgress;
+}
+
 /** What enemy damage is multiplied by at this point in the run. */
 export function enemyDamageScale() {
-  const extra = state.glacier ? TUNING.glacierDamage : 1;
-  return extra * TUNING.enemyDamageScale(runProgress() + currentAct().startProgress);
+  const extra = isInTheCold() ? TUNING.coldDamage : 1;
+  return extra * TUNING.enemyDamageScale(runProgress() + startProgress());
 }
 
 /** What enemy health is multiplied by at a given point in the act. */
 export function healthScaleAt(progress: number) {
-  const scale = TUNING.enemyHealthScale(progress + currentAct().startProgress);
+  const scale = TUNING.enemyHealthScale(progress + startProgress());
   return scale * (hasRouteEffect('tough') ? 1.3 : 1);
 }
 

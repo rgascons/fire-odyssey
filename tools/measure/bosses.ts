@@ -51,9 +51,10 @@ export const bosses: Measurement = {
   description: 'How often bots beat each boss with an ordinary build, by their upgrades',
   async measure(seconds) {
     const reports: string[] = [];
-    for (const [index, { boss }] of ACTS.entries()) {
+    const acts = ACTS.filter(({ boss }) => boss);
+    for (const [index, { boss }] of acts.entries()) {
       const setups = setupsFor(index + 1);
-      const results = await playSetups('playRun', setups, seconds / ACTS.length);
+      const results = await playSetups('playRun', setups, seconds / acts.length);
       const rows = Object.entries(results).map(([name, runs]) =>
         describeFights(name, runs, boss === 'foreman'),
       );

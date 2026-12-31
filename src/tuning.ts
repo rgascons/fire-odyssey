@@ -67,8 +67,10 @@ export const TUNING = {
   // ---------- the glacier ----------
   /** How far into an act a chamber counts as, in maps. The first with a fight is 1. */
   glacierProgress: (chamber: number) => 0.2 + Math.max(0, chamber - 1) * 0.3,
-  /** How much harder monsters hit there. More danger, but no more health. */
-  glacierDamage: 1.15,
+  /** How strong monsters are there at first, compared to act 1. */
+  glacierStartProgress: 0.2,
+  /** How much harder monsters hit on the whole frozen sea. More danger, but no more health. */
+  coldDamage: 1.3,
 
   // ---------- the last train ----------
   /** How far into an act a wave counts as, in maps. The waves count from 0. */
@@ -99,6 +101,8 @@ export const TUNING = {
   guardHealthShare: 1,
   /** Elite packs that may roam in each zone, besides the guards. */
   roamingPacksPerZone: 2,
+  /** And on the frozen sea, where the player has cannons against them. */
+  roamingPacksInTheCold: 3,
   /** The spawn director saves up credits and spends them on roaming packs. */
   bluePackPrice: 30,
   yellowPackPrice: 44,

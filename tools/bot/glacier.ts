@@ -19,9 +19,24 @@ function chooseGate(glacier: Glacier): FrozenGate {
   return gate;
 }
 
+/** A cannon that is worth a visit, because it would hit more than this many monsters. */
+export function findLoadedCannon(monsterCount: number, maxDistance = Infinity) {
+  const awake = state.enemies.filter(({ ice, isAsleep }) => !ice && !isAsleep);
+  return state.map.cannons.find(
+    (cannon) =>
+      cannon.restSeconds === 0 &&
+      cannon.fuseSeconds <= 0 &&
+      distanceToHero(cannon) < maxDistance &&
+      awake
+        .filter((enemy) => isInLane(cannon, enemy))
+        .reduce((worth, { elite }) => worth + (elite === 'yellow' ? monsterCount : 1), 0) >
+        monsterCount,
+  );
+}
+
 /** Where to go during a fight: to the chest, to those who are frozen, or around in circles. */
 function pickPlace(glacier: Glacier): Goal {
-  const { chest, chambers, number, cannons } = glacier;
+  const { chest, chambers, number } = glacier;
   const chamber = chambers[number];
   if (chest) {
     const angle = state.time / 1.6;
@@ -48,13 +63,7 @@ function pickPlace(glacier: Glacier): Goal {
   if (frozen && awake.length < 9) {
     return frozen;
   }
-  // a cannon that has a few monsters in its lane is worth a visit
-  const loaded = cannons.find(
-    (cannon) =>
-      cannon.restSeconds === 0 &&
-      cannon.fuseSeconds <= 0 &&
-      awake.filter((enemy) => isInLane(cannon, enemy)).length > 7,
-  );
+  const loaded = findLoadedCannon(7);
   if (loaded) {
     return loaded;
   }

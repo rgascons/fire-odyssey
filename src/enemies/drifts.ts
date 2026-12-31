@@ -26,6 +26,8 @@ const MELT_SPEED = 3.2;
 /** The heap shakes for this long before the giant gets up. Melting it still helps. */
 export const RISING_SECONDS = 1.5;
 const MAX_HEAPS = 40;
+/** Snow that the player has left this far behind is gone. */
+const FORGET_DISTANCE = 1000;
 const MAX_GIANTS = 2;
 /** The share of its health that a giant loses in a second near the flame. */
 const GIANT_MELT_SHARE = 0.07;
@@ -58,7 +60,10 @@ export function updateSnow(deltaSeconds: number) {
   for (const heap of state.snowHeaps) {
     updateRising(heap, deltaSeconds);
   }
-  state.snowHeaps = state.snowHeaps.filter(({ snow }) => snow > 0);
+  const { hero } = state;
+  state.snowHeaps = state.snowHeaps.filter(
+    ({ x, y, snow }) => snow > 0 && hypot(x - hero.x, y - hero.y) < FORGET_DISTANCE,
+  );
   meltGiants(deltaSeconds);
 }
 

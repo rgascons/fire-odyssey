@@ -20,7 +20,7 @@ import { TUNING } from '../tuning.ts';
 import { updateHud, updateLoadoutBar, updateProgressBar } from '../ui/hud.ts';
 import { progressAt, updatePathfinding } from '../world/paths.ts';
 import { readyEvolutions } from './evolutions.ts';
-import { enterGlacier, skipToVanshee } from './glacier.ts';
+import { skipToVanshee } from './glacier.ts';
 import { makeItem } from './items.ts';
 import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { playOpening } from './opening.ts';
@@ -185,17 +185,42 @@ export function startWithOpening(classId: ClassId) {
   playOpening(true);
 }
 
-/**
- * Tries out the glacier, which is going to be the beginning of act 3. The player starts from nothing,
- * with the powers and most of the monsters of the mines, because act 3 has few of its own yet.
- */
+/** Starts act 3 at its beginning, with the glacier. It goes on as far as the act does so far. */
 export function startGlacierTrial(classId: ClassId) {
-  startRun(classId, 2);
+  startRun(classId, 3);
   bringKeepsakes(packedKeepsakes(true));
   state.record.startedFrom = 'glacier';
-  enterGlacier();
   updateLoadoutBar();
   updateHud(); // the first choice already covers it
+}
+
+/** What bots have after the glacier on average, and the share of their health that is left. */
+const AFTER_GLACIER_BUILD = {
+  level: 13,
+  ranks: 8,
+  items: 2,
+  stats: { damage: 2, health: 1, cooldown: 1, area: 1, armor: 1 },
+};
+const AFTER_GLACIER_HEALTH = 0.7;
+
+/** Starts at the first map after the glacier, with a build as it would be by then. */
+export function startGraveyardTrial(classId: ClassId) {
+  startRun(classId, 3);
+  bringKeepsakes(packedKeepsakes(true));
+  const { level, ranks, items, stats } = AFTER_GLACIER_BUILD;
+  useBuild({
+    classId,
+    level,
+    gold: 0,
+    powers: pickSamplePowers(classId, 3, ranks),
+    items: pickSampleItems(items, 3),
+    health: 999,
+    stats: { ...stats },
+  });
+  state.record.startedFrom = 'graveyard';
+  enterStage(1, { tile: 'graveyard' });
+  state.hero.health = state.totals.maxHealth * AFTER_GLACIER_HEALTH;
+  updateHud();
 }
 
 /** What a player has halfway through the glacier. */

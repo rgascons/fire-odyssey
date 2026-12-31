@@ -76,7 +76,7 @@ The map tests pick up new places by themselves, and check that the player can al
 
 ## An act
 
-Describe it in [`src/data/acts.ts`](../src/data/acts.ts): its places and monsters, how many maps there are, after which one the camp comes, and how strong monsters are at its start. It opens once the boss of the act before it is defeated. Compare it with the others: `npm run measure -- maps`. Every map needs a row in `GATE_GUARDS` in [`src/data/monsters.ts`](../src/data/monsters.ts).
+Describe it in [`src/data/acts.ts`](../src/data/acts.ts): its places and monsters, how many maps there are, after which one the camp comes, and how strong monsters are at its start. It opens once the boss of the act before it is defeated. While it is not finished, set `isInTesting`, and it can only be reached through the cheats; then it needs no boss yet. Compare it with the others: `npm run measure -- maps`. Every map needs a row in `GATE_GUARDS` in [`src/data/monsters.ts`](../src/data/monsters.ts).
 
 If the length changes, players reach the boss with a different build, so tune him again: `npm run measure -- bosses`. Adjust `createSampleBuild` in [`src/game/practice.ts`](../src/game/practice.ts) first, so that practice matches a real run.
 

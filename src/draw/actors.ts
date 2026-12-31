@@ -11,6 +11,7 @@ import type {
   Obstacle,
   Pickaxe,
   Point,
+  Position,
   Shield,
   Shrine,
   Stowaway,
@@ -24,7 +25,7 @@ import { isHanging } from '../enemies/hauler.ts';
 import { isLitLamp } from '../enemies/lamplight.ts';
 import { bossFights, bossOf, state } from '../game/state.ts';
 import { drawPrism } from './blocks.ts';
-import { drawIceBlock, glacierDrawables } from './glacier.ts';
+import { drawIceBlock, frozenDrawables, glacierDrawables, isBehind } from './glacier.ts';
 import { drawBossLamp } from './lamps.ts';
 import { drawAt, fillCircle, fillPolygon, strokeLine } from './shapes.ts';
 import { BOSS_COLORS, drawSprite, getSprite, MONSTER_COLORS } from './sprites.ts';
@@ -32,6 +33,8 @@ import { isOnScreen, toScreen, zoom } from './view.ts';
 import { DARK_TWIN_COLOR } from './yellows.ts';
 
 const HERO_SCALE = 1.12;
+/** Half a ship is much larger than anything else that stands on a path. */
+const HULL_SCALE = 1.7;
 /** Seconds of flight that the streak behind a drop shows. */
 const TAIL_SECONDS = 0.05;
 const FROST_COLOR = '#9be8ff';
@@ -360,11 +363,29 @@ function traceBlade() {
 
 // ---------- the map ----------
 
+function isAt(first: Position, second: Position) {
+  return first.x === second.x && first.y === second.y;
+}
+
 function drawObstacle(obstacle: Obstacle) {
+  const { map } = state;
   if (obstacle.kind === 'hole') {
     return; // these are drawn with the ground
   }
-  drawSprite(getSprite(obstacle.kind), obstacle.x, obstacle.y);
+  const { kind, x, y } = obstacle;
+  if (kind === 'bow' || kind === 'stern') {
+    // tall enough to hide the player
+    context.globalAlpha = isBehind(x, y) ? 0.5 : 1;
+    const isRattling = map.ships.some(
+      ({ bow, stern, jumpSeconds }) =>
+        jumpSeconds > 0 && (isAt(bow, obstacle) || isAt(stern, obstacle)),
+    );
+    const shake = isRattling ? Math.sin(state.time * 62) * 4 : 0;
+    drawSprite(getSprite(kind), x + shake, y - shake, { scale: HULL_SCALE });
+    context.globalAlpha = 1;
+    return;
+  }
+  drawSprite(getSprite(kind), x, y);
 }
 
 function drawScenery({ kind, x, y, scale }: Decoration) {
@@ -372,7 +393,10 @@ function drawScenery({ kind, x, y, scale }: Decoration) {
     return; // these lie flat, and are drawn with the ground
   }
   const color = kind === 'arch' ? TILESETS[state.route.tile].archColor : undefined;
-  drawSprite(getSprite(kind, { color }), x, y, { scale: scale * (kind === 'wreck' ? 1.9 : 1.15) });
+  const isWreck = kind === 'wreck';
+  context.globalAlpha = isWreck && isBehind(x, y) ? 0.45 : 1;
+  drawSprite(getSprite(kind, { color }), x, y, { scale: scale * (isWreck ? 1.9 : 1.15) });
+  context.globalAlpha = 1;
 }
 
 function gateColor(gate: Gate) {
@@ -497,10 +521,12 @@ function collectDrawables(now: number): Drawable[] {
   for (const enemy of state.enemies) {
     add(enemy.x, enemy.y, () => drawMonster(enemy, now));
   }
-  if (state.glacier) {
-    for (const { x, y, draw } of glacierDrawables(now, state.glacier)) {
-      add(x, y, draw);
-    }
+  const frozenThings = [
+    ...frozenDrawables(now),
+    ...(state.glacier ? glacierDrawables(now, state.glacier) : []),
+  ];
+  for (const { x, y, draw } of frozenThings) {
+    add(x, y, draw);
   }
   for (const obstacle of map.obstacles) {
     add(obstacle.x, obstacle.y, () => drawObstacle(obstacle));

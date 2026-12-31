@@ -1,4 +1,5 @@
 /** Maps and everything that is part of them. */
+import type { FrozenCannon } from './glacier.ts';
 import type { Circle, Point, Position } from './ids.ts';
 import type { Pack } from './entities.ts';
 
@@ -15,6 +16,9 @@ export type ObstacleKind =
   | 'ore'
   | 'hole'
   | 'geode'
+  | 'bow'
+  | 'stern'
+  | 'crate'
   | 'cannon';
 export type SceneryKind =
   | 'tree'
@@ -102,6 +106,15 @@ export interface Gate extends Position {
   guards?: Pack;
 }
 
+/** A ship that broke in two. Its middle is where the way leads through. */
+export interface Ship extends Position {
+  bow: Position;
+  stern: Position;
+  /** Whether somebody aboard has not seen the player yet, and until they jump down. */
+  hasCrew: boolean;
+  jumpSeconds: number;
+}
+
 export interface GameMap {
   /** The corners of the path, and how far along it each one is. */
   corners: Point[];
@@ -119,6 +132,10 @@ export interface GameMap {
   /** Only on the frozen sea: its sheets of ice, and where an Icebreaker broke them. */
   ice: Capsule[];
   iceSpots: IceSpot[];
+  /** Only there as well: ship's cannons that thaw near the flame. */
+  cannons: FrozenCannon[];
+  /** Only in the ship graveyard. */
+  ships: Ship[];
   decorations: Decoration[];
   /** Only on the last map. */
   arena?: Circle;

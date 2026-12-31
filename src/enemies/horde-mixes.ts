@@ -96,7 +96,13 @@ export const HORDE_MIXES: Record<HordeMixId, HordeMix> = {
   },
   /** The crews of the frozen sea. */
   frozen: {
-    pickWaiting: () => 'grunt',
+    pickWaiting: (roll) =>
+      pickByShare(roll, [
+        ['drift', 0.3],
+        ['runner', 0.14],
+        ['shieldbearer', 0.12],
+        ['brute', 0.08],
+      ]),
     pickAmbush: (roll, isLate) => {
       if (!isLate) {
         return pickByShare(roll, [
@@ -113,7 +119,10 @@ export const HORDE_MIXES: Record<HordeMixId, HordeMix> = {
         ['acolyte', 0.06],
       ]);
     },
-    companions: [],
+    companions: [
+      ['snuffer', 0.22],
+      ['acolyte', 0.12],
+    ],
     blueElites: (isLate) => (isLate ? ['grunt', 'runner', 'shieldbearer'] : ['grunt', 'runner']),
     yellowElites: ['brute', 'hauler', 'icebreaker'],
   },

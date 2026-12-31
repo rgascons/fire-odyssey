@@ -20,7 +20,7 @@ import { PLATE_COLOR } from '../game/combat.ts';
 import { reaperPullRadius } from '../game/evolutions.ts';
 import { lanternRadius, wispRadius } from '../game/lantern.ts';
 import { smokeRadius } from '../game/powers.ts';
-import { rideOnTrain, state } from '../game/state.ts';
+import { isInTheCold, rideOnTrain, state } from '../game/state.ts';
 import { SHRINE_CHARGE_SECONDS, SHRINE_RADIUS } from '../world/goals.ts';
 import { streamState } from '../world/streams.ts';
 import { RIVAL_GROUND, RIVAL_X } from '../world/rival-train.ts';
@@ -35,7 +35,7 @@ import {
   drawWagonFire,
 } from './beside-train.ts';
 import { drawBossGround } from './boss.ts';
-import { drawGlacierGround } from './glacier.ts';
+import { drawFrozenGround, drawGlacierGround } from './glacier.ts';
 import { drawIce } from './ice.ts';
 import { drawLampDarkness } from './lamps.ts';
 import { drawDisc, strokeArc, strokeLine, traceSlice } from './shapes.ts';
@@ -536,8 +536,11 @@ function drawDodgeGhosts() {
 export function drawGround(now: number) {
   drawPath(now);
   drawPlaces(now);
+  if (isInTheCold()) {
+    drawFrozenGround(now);
+  }
   if (state.glacier) {
-    drawGlacierGround(now, state.glacier);
+    drawGlacierGround(state.glacier);
   }
   drawLampDarkness(now);
   drawLantern(now);

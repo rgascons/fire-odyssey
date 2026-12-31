@@ -28,7 +28,23 @@ export const ACTS: Act[] = [
     startProgress: 0.2,
     lingerWarning: 'Something in the dark has smelled smoke. Move on',
   },
+  {
+    name: 'The Frozen Sea',
+    description: 'Every ship that went looking for fire stopped here',
+    tiles: ['graveyard'],
+    monsters: 'frozen',
+    mapCount: 3,
+    mapsBeforeCamp: 2,
+    opensWith: 'glacier',
+    isInTesting: true,
+    powerLimit: 5,
+    startProgress: 1,
+    lingerWarning: 'The cold has found you. Move on',
+  },
 ];
+
+/** The acts that players can go to. The others are only in the cheats. */
+export const OPEN_ACTS = ACTS.filter(({ isInTesting }) => !isInTesting);
 
 /** The stage of an act that is its camp. */
 export function campStageOf(act: Act) {

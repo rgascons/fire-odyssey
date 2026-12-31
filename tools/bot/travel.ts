@@ -5,6 +5,7 @@ import { startDodge } from '../../src/game/dodge.ts';
 import { state } from '../../src/game/state.ts';
 import { closestPointInCapsule, closestPointOnLine } from '../../src/world/geometry.ts';
 import { streamState } from '../../src/world/streams.ts';
+import { findLoadedCannon } from './glacier.ts';
 import type { BotOptions } from './options.ts';
 import { distanceToHero, steer } from './steering.ts';
 
@@ -242,7 +243,7 @@ class Threats {
 
 /** Moves toward the next goal on a map. */
 export function crossMap(options: BotOptions) {
-  moveTowards(chooseGoal(options), options);
+  moveTowards(findLoadedCannon(8, 280) ?? chooseGoal(options), options);
 }
 
 /** Moves toward a goal and away from danger, and dodges if it has to. */

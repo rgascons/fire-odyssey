@@ -223,15 +223,29 @@ About ten Snuffers come in a run. Half of them live longer than ten seconds, 63%
 
 An honest fight for a chest brings 125 monsters in the first chamber and about 250 in the last ones, and takes 22 seconds. That is where the limit for their XP comes from.
 
-**The Vanshee,** met in the fourth chamber with a build of level 9, about 90 fights each. They last about a minute, and she is lost to in her second and third phase, nearly always to her stream.
+**The Vanshee,** met in the fourth chamber with a build of level 9, about 75 fights each. They last about a minute, and she is lost to in her second and third phase, nearly always to her stream.
 
 | Bot                                    | Beat her |
 | -------------------------------------- | -------- |
-| Ringer, no help                        | 43%      |
-| Vanshee, no help                       | 84%      |
-| Ringer with the usual help (half back) | 89%      |
+| Ringer, no help                        | 39%      |
+| Vanshee, no help                       | 73%      |
+| Ringer with the usual help (half back) | 87%      |
 
 Bots know after a moment which echo is silent, and find her about once in 15 seconds. That is probably harder for people.
+
+### The Waiting Fleet
+
+On 2026-12-31, starting after the glacier with what bots have by then (level 13, 9 ranks of powers, 70% health), many upgrades and the usual help: 27 or 28 runs each, so give or take 9 points.
+
+| Bot    | Lost on map 2 | Lost on map 3 | Got to the end |
+| ------ | ------------- | ------------- | -------------- |
+| Ringer | 32%           | 42%           | 39%            |
+| Delver | 37%           | 41%           | 37%            |
+| Reaper | 61%           | 36%           | 25%            |
+
+A map takes about three minutes, with 3.3 to 5 kills a second and 9% to 18% of quiet time. Cannons do 7% to 10% of the damage, about twice as much as before they hurt elites. Burning elites do the most harm to bots.
+
+With stronger cannons and harder hits, bots with the usual help cross the glacier in 63% of 60 runs, as before (62% of 37).
 
 ### Yellow elites
 

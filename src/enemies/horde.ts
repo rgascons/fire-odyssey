@@ -12,8 +12,10 @@ import {
   currentMapIndex,
   hasRouteEffect,
   healthScaleAt,
+  isInTheCold,
   state,
 } from '../game/state.ts';
+import { freezeSolid } from '../game/thawing.ts';
 import { TUNING } from '../tuning.ts';
 import { showMessage } from '../ui/hud.ts';
 import { HORDE_MIXES } from './horde-mixes.ts';
@@ -32,9 +34,12 @@ const GROUP_SHARES: Partial<Record<HordeKind, number>> = {
   digger: 0.6,
   shieldbearer: 0.35,
   powderCarrier: 0.35,
+  snuffer: 0.12,
 };
 /** These come with grunts, who make up for the rest of the group. */
-const GROUPS_WITH_GRUNTS: HordeKind[] = ['shieldbearer', 'powderCarrier'];
+const GROUPS_WITH_GRUNTS: HordeKind[] = ['shieldbearer', 'powderCarrier', 'snuffer'];
+/** On the frozen sea, the share of the waiting groups that are locked in ice. */
+const FROZEN_SHARE = 0.4;
 /** The most of these that ambush the player together. */
 const MAX_AMBUSHERS: Partial<Record<HordeKind, number>> = {
   brute: 2,
@@ -42,6 +47,7 @@ const MAX_AMBUSHERS: Partial<Record<HordeKind, number>> = {
   shieldbearer: 2,
   powderCarrier: 3,
   digger: 4,
+  snuffer: 1,
 };
 /** Chance of each of the three acolytes that the Dark choir curse adds to a group. */
 const CHOIR_CHANCE = 0.6;
@@ -80,7 +86,9 @@ export function populateZone(zone: number) {
   const end = (map.gates[zone]?.distanceAlongPath ?? map.length) - 230;
   state.zone = zone;
   state.reserves = TUNING.ambushEnemies(overallZone(zone));
-  state.roamingPacksLeft = TUNING.roamingPacksPerZone;
+  state.roamingPacksLeft = isInTheCold()
+    ? TUNING.roamingPacksInTheCold
+    : TUNING.roamingPacksPerZone;
   state.lingerSeconds = 0;
 
   let remaining = TUNING.waitingEnemies(overallZone(zone));
@@ -106,9 +114,13 @@ function placeWaitingGroup(zone: number, distance: number, groupSize: number) {
   const x = pathX + randomBetween(-110, 110);
   const y = pathY + randomBetween(-110, 110);
   const healthScale = healthScaleAt(distance / state.map.length + currentMapIndex());
+  const isFrozen = isInTheCold() && random() < FROZEN_SHARE;
   const placeEnemy = (enemyKind: HordeKind) => {
     const enemy = spawnNear(enemyKind, x, y, 60, { isAsleep: true });
     setMaxHealth(enemy, MONSTERS[enemyKind].health * healthScale);
+    if (isFrozen) {
+      freezeSolid(enemy);
+    }
   };
 
   const count = Math.ceil(groupSize * (GROUP_SHARES[kind] ?? 1));

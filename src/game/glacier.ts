@@ -22,7 +22,7 @@ import { startFrozenBossFight } from '../enemies/boss.ts';
 import { HORDE_MIXES } from '../enemies/horde-mixes.ts';
 import { spawnNear, spawnPack } from '../enemies/spawn.ts';
 import { freeClass, isClassUnlocked } from '../save/bank.ts';
-import { logEvent, recordMap } from '../save/log.ts';
+import { logEvent } from '../save/log.ts';
 import { showMessage, updateProgressBar } from '../ui/hud.ts';
 import {
   createGlacierMap,
@@ -38,9 +38,9 @@ import { healWithText } from './healing.ts';
 import { makeItem } from './items.ts';
 import { gainLevel } from './levels.ts';
 import { spawnDrop } from './loot.ts';
-import { finishRun, summarizeStage } from './run.ts';
+import { completeStage } from './run.ts';
 import { isPracticeRun, runProgress, state } from './state.ts';
-import { freezeSolid, ICE_COLOR, thawChest, thawMonsters, updateCannons } from './thawing.ts';
+import { freezeSolid, ICE_COLOR, thawChest } from './thawing.ts';
 
 /** How many encounters there are, the last of which is always the Icebreaker. */
 const ENCOUNTER_COUNT = 6;
@@ -95,7 +95,6 @@ export function enterGlacier() {
     number: 0,
     chambers,
     gates: [],
-    cannons: [],
     chest: null,
     tunnel: null,
     encounter: null,
@@ -142,8 +141,6 @@ export function updateGlacier(deltaSeconds: number) {
   if (!glacier) {
     return;
   }
-  thawMonsters(deltaSeconds);
-  updateCannons(glacier, deltaSeconds);
   switch (glacier.phase) {
     case 'choosing':
       thawGates(glacier, deltaSeconds);
@@ -311,7 +308,7 @@ function furnishChamber(glacier: Glacier, chamber: Circle) {
       FROZEN_GROUP_SIZE,
     );
   }
-  glacier.cannons = Array.from({ length: cannonCount }, (_, index) => {
+  state.map.cannons = Array.from({ length: cannonCount }, (_, index) => {
     // on both sides, so that their lanes cross in the middle
     const side =
       FORWARD + (index % 2 ? 0 : Math.PI) + (index - 1) * 0.55 + randomBetween(-0.2, 0.2);
@@ -473,7 +470,7 @@ function openChest(glacier: Glacier) {
 function clearChamber(glacier: Glacier) {
   glacier.phase = 'resting';
   glacier.restSeconds = REST_SECONDS;
-  glacier.cannons = [];
+  state.map.cannons = [];
   glacier.chest = null;
   state.snowHeaps = [];
   state.orbs = [];
@@ -542,9 +539,7 @@ function rest(glacier: Glacier, deltaSeconds: number) {
   glacier.encounter = null;
   glacier.reward = null;
   if (glacier.number === glacier.chambers.length - 1) {
-    recordMap();
-    summarizeStage();
-    finishRun('won');
+    completeStage();
     return;
   }
   offerGates(glacier);

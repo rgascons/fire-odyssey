@@ -158,7 +158,7 @@ export function startDoubleBossFight() {
 export function startBossFight() {
   const { map } = state;
   const arena = getArena();
-  const { hint } = currentBoss();
+  const { hint } = currentBoss()!;
   map.gates.at(-1)!.isOpen = false;
   state.pathfindingCooldown = 0;
   state.reserves = 0;
@@ -168,7 +168,7 @@ export function startBossFight() {
       enemy.isDead = true;
     }
   }
-  state.bossFight = createFight(currentAct().boss, getArena());
+  state.bossFight = createFight(currentAct().boss!, getArena());
   logBossEvent(state.bossFight, 'start');
   sounds.gate();
   sounds.toll();

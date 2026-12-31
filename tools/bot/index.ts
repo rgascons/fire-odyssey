@@ -20,6 +20,7 @@ const {
   createBustedBuild,
   createSampleBuild,
   startGlacierTrial,
+  startGraveyardTrial,
   startPractice,
   startVansheeTrial,
 } = await import('../../src/game/practice.ts');
@@ -43,6 +44,20 @@ export type { BotOptions };
 const MAX_RUN_SECONDS = 2700;
 const ORB_DAMAGE = BELLRINGER.orbDamage;
 
+/** Starts somewhere in act 3, if the options ask for that. */
+function startOnFrozenSea({ classId = 'lamplighter', ...options }: BotOptions) {
+  if (options.startsAtGraveyard) {
+    startGraveyardTrial(classId);
+  } else if (options.meetsVanshee) {
+    startVansheeTrial(classId);
+  } else if (options.triesGlacier) {
+    startGlacierTrial(classId);
+  } else {
+    return false;
+  }
+  return true;
+}
+
 function startBotRun(options: BotOptions) {
   BELLRINGER.orbDamage = options.avoidsOrbs ? 0 : ORB_DAMAGE;
   replaceBank({
@@ -52,10 +67,8 @@ function startBotRun(options: BotOptions) {
     actsBeaten: options.canEvolve === false ? 0 : EVOLUTION_UNLOCK_ACT,
   });
   practiceBag.splice(0, Infinity, ...keysOf(options.keepsakes ?? {}));
-  if (options.meetsVanshee) {
-    startVansheeTrial(options.classId ?? 'lamplighter');
-  } else if (options.triesGlacier) {
-    startGlacierTrial(options.classId ?? 'lamplighter');
+  if (startOnFrozenSea(options)) {
+    // act 3 has beginnings of its own
   } else if (options.ridesTrain) {
     if (options.startsAtStation) {
       startRideAtStation(options.classId, options.startsAtStation);
@@ -130,7 +143,9 @@ export function playRun(options: BotOptions = {}) {
   const { state } = game;
   const fighter = new BossFighter(options);
   const lamp = new LampWatcher();
-  while (!state.isOver && state.time < MAX_RUN_SECONDS) {
+  const { stopsAtStage = Infinity } = options;
+  const hasArrived = () => state.stage >= stopsAtStage;
+  while (!state.isOver && !hasArrived() && state.time < MAX_RUN_SECONDS) {
     if (state.dialogActions) {
       answerDialog(options);
     } else {
@@ -144,7 +159,7 @@ export function playRun(options: BotOptions = {}) {
   return {
     isWon: record.result === 'won',
     /** False if it got stuck. */
-    isFinished: state.isOver,
+    isFinished: state.isOver || hasArrived(),
     stage: state.stage,
     level: state.level,
     seconds: state.time,

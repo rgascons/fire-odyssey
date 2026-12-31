@@ -135,9 +135,8 @@ describe('the gates', () => {
       passTime(1.5);
     }
     assert.deepEqual(counts, [2, 3, 3, 3, 3, 1]);
-    assert.equal(run.record.result, 'won');
-    assert.match(dialogElement.innerHTML, /You broke through the glacier, 6 encounters deep/);
-    assert.match(dialogElement.innerHTML, /Practice earns no gold/);
+    assert.equal(run.isOver, false, 'the act goes on');
+    assert.match(dialogElement.innerHTML, /Choose the way to map 2/);
   });
 });
 
@@ -176,7 +175,7 @@ describe('something frozen', () => {
     enterChamber('broadside');
     run.enemies = [];
     glacier.monstersLeft = 0;
-    glacier.cannons = [];
+    run.map.cannons = [];
     const { x, y } = run.hero;
     const far = spawnEnemy('grunt', x + 330, y);
     const near = spawnEnemy('grunt', x + 120, y);
@@ -200,7 +199,7 @@ test('a cannon fires along its lane once it has thawed, and freezes again', () =
   run.enemies = [];
   glacier.monstersLeft = 1;
   glacier.spawnCooldown = 1e6;
-  const [cannon] = glacier.cannons;
+  const [cannon] = run.map.cannons;
   const at = (along: number, across = 0) => ({
     x: cannon.x + cannon.directionX * along - cannon.directionY * across,
     y: cannon.y + cannon.directionY * along + cannon.directionX * across,
@@ -209,7 +208,7 @@ test('a cannon fires along its lane once it has thawed, and freezes again', () =
     spawnEnemy('grunt', place.x, place.y, { speed: 0 });
   const inLane = spawnAt(at(300));
   const beside = spawnAt(at(300, 200));
-  glacier.cannons = [cannon];
+  run.map.cannons = [cannon];
   moveHero(at(-20));
   passTime(1);
   assert.ok(cannon.fuseSeconds > 0);
@@ -317,7 +316,7 @@ describe('the Icebreaker', () => {
     run.enemies = [];
     glacier.monstersLeft = 1;
     glacier.spawnCooldown = 1e6;
-    glacier.cannons = [];
+    run.map.cannons = [];
     moveHero({ x: x - 260, y });
     const pack = spawnPack('yellow', x + 120, y, { yellowKind: 'icebreaker' });
     const icebreaker = run.enemies.find((enemy) => enemy.pack === pack) as EliteEnemy;
@@ -386,10 +385,12 @@ describe('the ice', () => {
 test('bots never get stuck, and get through with enough upgrades', () => {
   const strong = { damage: 5, health: 5, cooldown: 5, secondWind: 1 };
   const runs = withSeed(4, () =>
-    [1, 2, 3].map(() => playRun({ triesGlacier: true, damageForgiven: 1, upgrades: strong })),
+    [1, 2, 3].map(() =>
+      playRun({ triesGlacier: true, stopsAtStage: 1, damageForgiven: 1, upgrades: strong }),
+    ),
   );
   assert.ok(runs.every(({ isFinished }) => isFinished));
-  assert.ok(runs.some(({ isWon }) => isWon));
+  assert.ok(runs.some(({ stage }) => stage === 1));
   assert.ok(runs.every(({ goldKept }) => goldKept === 0));
 });
 

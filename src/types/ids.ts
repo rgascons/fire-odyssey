@@ -86,7 +86,16 @@ export type BoonId =
   'wrath' | 'tempo' | 'vast' | 'wings' | 'gilt' | 'wise' | 'balm' | 'luck' | 'light';
 
 export type MapTileId =
-  'causeway' | 'church' | 'foundry' | 'salt' | 'orchard' | 'mine' | 'shaft' | 'cavern' | 'smelter';
+  | 'causeway'
+  | 'church'
+  | 'foundry'
+  | 'salt'
+  | 'orchard'
+  | 'mine'
+  | 'shaft'
+  | 'cavern'
+  | 'smelter'
+  | 'graveyard';
 /** The camp, the train, the end of its line and the glacier are not places that a map can have. */
 export type TileId = MapTileId | 'camp' | 'train' | 'summit' | 'glacier';
 

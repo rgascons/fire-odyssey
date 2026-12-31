@@ -18,6 +18,7 @@ import type {
 import { clamp, hypot, pickRandom, random, randomBetween, TAU } from '../core/utils.ts';
 import { TUNING } from '../tuning.ts';
 import { closestPointOnLine, distanceToGround } from './geometry.ts';
+import { placeFleet } from './graveyard.ts';
 import { CELL_SIZE, cellCenter } from './grid.ts';
 import { isWater } from './ice.ts';
 
@@ -26,7 +27,7 @@ const MAIN_DIRECTION = -Math.PI / 4;
 const DEFAULT_BEND: Range = [0.5, 0.95];
 /** With bends sharper than this, the path turns the other way at every corner. */
 const SHARP_BEND = 0.8;
-const SEGMENTS_PER_GATE = 3;
+export const SEGMENTS_PER_GATE = 3;
 /** Where on its segment a gate stands: 0 is the start and 1 the end. */
 const GATE_FRACTION = 0.62;
 /** How far in front of a gate its guards wait. */
@@ -41,6 +42,10 @@ const WIDE_CORNER_MARGIN = 105;
 const WAY_TO_BOSS_LENGTH = 1140;
 /** The angles of the boss arena's columns, compared to the way in. */
 const ARENA_COLUMN_ANGLES = [0.25, 0.75, 1.25, 1.75];
+
+/** How far behind tall scenery things are hidden. Ships are taller than all the rest. */
+const SCENERY_SHADE = [120, 60];
+const SHIP_SHADE = [240, 180, 120, 60];
 
 const CAMP_PATH: Point[] = [
   [0, 0],
@@ -80,6 +85,8 @@ export function createEmptyMap(corners: Point[], halfWidth: number): GameMap {
     streams: [],
     ice: [],
     iceSpots: [],
+    cannons: [],
+    ships: [],
     decorations: [],
     gridX: 0,
     gridY: 0,
@@ -136,6 +143,9 @@ function createPathMap(tileset: Tileset, boss?: Boss): GameMap {
   if (tileset.hasStreams) {
     placeStreams(map, halfWidth, boss !== undefined);
   }
+  if (tileset.hasHulls) {
+    placeFleet(map, halfWidth, boss !== undefined);
+  }
   return map;
 }
 
@@ -175,7 +185,7 @@ function clearCorners(map: GameMap, tileset: Tileset, boss?: Boss) {
 }
 
 /** Direction, length and distance from the start of one segment of the path. */
-function describeSegment(map: GameMap, segment: number) {
+export function describeSegment(map: GameMap, segment: number) {
   const [startX, startY] = map.corners[segment];
   const [endX, endY] = map.corners[segment + 1];
   const length = hypot(endX - startX, endY - startY);
@@ -282,7 +292,7 @@ function placeArena(map: GameMap, { arenaRadius, columnDistance }: Boss) {
   }
 }
 
-function isFarFromGates(map: GameMap, x: number, y: number, minDistance: number) {
+export function isFarFromGates(map: GameMap, x: number, y: number, minDistance: number) {
   return map.gates.every((gate) => hypot(gate.x - x, gate.y - y) > minDistance);
 }
 
@@ -290,10 +300,10 @@ function isFarFromObstacles(map: GameMap, x: number, y: number, minDistance: num
   return map.obstacles.every((other) => hypot(other.x - x, other.y - y) > minDistance);
 }
 
-/** Whether a cell with its middle here is free. Holes are larger than everything else. */
+/** Whether a cell with its middle here is free. Holes and ships are larger than the rest. */
 function isClearOfObstacles(map: GameMap, x: number, y: number) {
   return map.obstacles.every((other) => {
-    const reach = other.kind === 'hole' ? other.radius + 10 : 36;
+    const reach = Math.max(36, other.radius + 10);
     return hypot(other.x - x, other.y - y) > reach;
   });
 }
@@ -475,13 +485,14 @@ export function placeDecorations(map: GameMap, tileset: Tileset) {
     if (distance !== clamp(distance, 45, 520)) {
       continue;
     }
-    const isTall = distance > 70 && !wouldHidePath(map, x, y) && random() < 0.4;
+    const reach = tileset.hasHulls ? SHIP_SHADE : SCENERY_SHADE;
+    const isTall = distance > 70 && !wouldHidePath(map, x, y, reach) && random() < 0.4;
     const kind: Decoration['kind'] = isTall ? pickRandom(tileset.sceneryKinds) : 'pad';
     map.decorations.push({ x, y, kind, scale: randomBetween(0.7, 1.3) });
   }
 }
 
 /** Tall scenery covers what is behind it on screen, which is up and to the left on the ground. */
-function wouldHidePath(map: GameMap, x: number, y: number) {
-  return [120, 60].some((offset) => distanceToGround(map.ground, x - offset, y - offset) <= 20);
+function wouldHidePath(map: GameMap, x: number, y: number, reach: number[]) {
+  return reach.some((offset) => distanceToGround(map.ground, x - offset, y - offset) <= 20);
 }

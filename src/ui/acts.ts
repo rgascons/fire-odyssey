@@ -1,6 +1,6 @@
 /** Choosing where to go, for players who have more than one act. */
 import type { Act, Actions, Item, Tileset } from '../types/index.ts';
-import { ACTS } from '../data/acts.ts';
+import { OPEN_ACTS } from '../data/acts.ts';
 import { describeEffect } from '../data/items.ts';
 import { TILESETS } from '../data/tiles.ts';
 import { RIDE_ACT, RIDE_UNLOCK_ACT } from '../data/waves.ts';
@@ -45,7 +45,7 @@ function actDestination({ name, description, tiles }: Act, index: number): Desti
 
 /** Every act, and the last train right after the one that leads to it. */
 function listDestinations(): Destination[] {
-  const destinations = ACTS.map(actDestination);
+  const destinations = OPEN_ACTS.map(actDestination);
   destinations.splice(RIDE_UNLOCK_ACT, 0, {
     place: `After act ${RIDE_UNLOCK_ACT}`,
     name: TILESETS.train.name,

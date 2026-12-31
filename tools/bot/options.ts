@@ -20,6 +20,10 @@ export interface BotOptions {
   /** Permanent upgrades, and powers to start with. */
   upgrades?: Upgrades;
   powers?: Powers;
+  /** Ends the run as soon as the bot gets to this stage, to only look at what comes before. */
+  stopsAtStage?: number;
+  /** Starts act 3 right after the glacier. */
+  startsAtGraveyard?: boolean;
   /** Goes straight to the Vanshee in the glacier. */
   meetsVanshee?: boolean;
   /** Keepsakes to bring, with their ranks. */

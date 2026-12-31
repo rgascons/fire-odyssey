@@ -8,6 +8,7 @@ import {
   createBustedBuild,
   createSampleBuild,
   startGlacierTrial,
+  startGraveyardTrial,
   startPractice,
   startVansheeTrial,
   startWithOpening,
@@ -112,13 +113,18 @@ const CHEAT_GROUPS: { title: string; cheats: Cheat[] }[] = [
     cheats: [
       {
         id: 'glacier',
-        name: 'The glacier, from the start',
-        open: practice(startGlacierTrial, 2),
+        name: 'From the start, with the glacier',
+        open: practice(startGlacierTrial, 3),
+      },
+      {
+        id: 'graveyard',
+        name: 'The Waiting Fleet, after the glacier',
+        open: practice(startGraveyardTrial, 3),
       },
       {
         id: 'vanshee',
         name: 'The rare gate, and who sings behind it',
-        open: practice(startVansheeTrial, 2),
+        open: practice(startVansheeTrial, 3),
       },
     ],
   },

@@ -56,7 +56,7 @@ There are three systems of coordinates:
 
 Then a grid is laid over it. Several times a second, [`src/world/paths.ts`](../src/world/paths.ts) spreads out from the player's cell and notes how many steps away every other cell is. Monsters simply walk to a neighbor with fewer steps, so finding the way costs the same for ten monsters as for a hundred.
 
-The glacier is a run with `state.glacier` set. [`src/game/glacier.ts`](../src/game/glacier.ts) leads from chamber to chamber, [`src/game/thawing.ts`](../src/game/thawing.ts) has everything that the flame melts, and [`src/world/glacier-map.ts`](../src/world/glacier-map.ts) the ground. Only one chamber exists at a time, plus the tunnel out of it. Where an Icebreaker has broken the ice, [`src/world/ice.ts`](../src/world/ice.ts) closes the cells of the grid around the water, so that monsters look for another way.
+The glacier is the first map of act 3, and `state.glacier` is set for as long as it lasts. [`src/game/glacier.ts`](../src/game/glacier.ts) leads from chamber to chamber, [`src/game/thawing.ts`](../src/game/thawing.ts) has everything that the flame melts, and [`src/world/glacier-map.ts`](../src/world/glacier-map.ts) the ground. Only one chamber exists at a time, plus the tunnel out of it. Where an Icebreaker has broken the ice, [`src/world/ice.ts`](../src/world/ice.ts) closes the cells of the grid around the water, so that monsters look for another way. What the flame does works on every tileset with `isFrozen`, such as the ship graveyard, whose ships and cannons are placed in [`src/world/graveyard.ts`](../src/world/graveyard.ts), and whose crews jump down in [`src/enemies/ship-crews.ts`](../src/enemies/ship-crews.ts).
 
 ## The last train
 

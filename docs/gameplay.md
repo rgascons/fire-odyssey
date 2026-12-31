@@ -218,19 +218,23 @@ The waves are in [`src/data/waves.ts`](../src/data/waves.ts), and the numbers of
 
 ## The frozen sea
 
-Act 3 is still being built. It always begins with a glacier, which can be tried out: choose Cheats, with `?practice` in the address. It has six chambers and takes about three minutes. Like in every act, the player begins at level 1, and monsters get stronger and more numerous with every chamber.
+Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, and there it ends for now. The frozen lake and Gloom's ship are missing.
+
+### The glacier
+
+It has six chambers and takes about three minutes. Monsters get stronger and more numerous with every chamber.
 
 - **Choosing the way:** every chamber has two or three frozen gates at its far side. Each shows an encounter and the reward for it. The flame melts the one the player stands at, and the others are gone. Behind it the player melts a tunnel to the next chamber, and everything behind them freezes shut.
 - **The flame thaws** whatever comes within its warm circle:
   - **Monsters** in ice break out after about a second. Nothing can hurt them before that, so everyone gets to fight back.
-  - **Cannons** light their fuse, fire along their marked lane, and freeze again. Hardly anyone in the lane survives, except for elites and the player.
+  - **Cannons** light their fuse as the player runs past, as soon as somebody is in their marked lane. A moment later they fire, and freeze again for nine seconds. Nobody ordinary in the lane survives. Elites lose half of the health they have left and are stunned, and an Icebreaker stops in the middle of its charge. The player is never hit.
 - **Rewards** come once a chamber is clear: a yellow item, a power, two levels or gold, and in the last three chambers also healing. Monsters leave nothing but XP.
 - **The ice** in the middle of a chamber is a little faster and slippery. It holds everyone except for an Icebreaker.
 
 | Encounter       | What waits there                                                                                                                                                                                    |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Frozen crew     | Six groups in ice, and later a blue pack                                                                                                                                                            |
-| Broadside       | The largest crowd, three cannons, and one or two blue packs                                                                                                                                         |
+| Broadside       | The largest crowd, two cannons, and one or two blue packs                                                                                                                                           |
 | Old grudge      | A yellow elite and a blue pack, and later two yellow elites                                                                                                                                         |
 | Captain's chest | A chest that takes eleven seconds near the flame to melt. Until then monsters keep coming, and then they stay. Only the first 130 to 230 give XP. A blue pack comes along, and later a yellow elite |
 | The Icebreaker  | Always the last one, with a blue pack                                                                                                                                                               |
@@ -244,6 +248,17 @@ Act 3 is still being built. It always begins with a glacier, which can be tried 
 **The Icebreaker,** a yellow elite, marks a lane and charges down it twice in a row, or three times in its own chamber. It crushes its own side as well as the player, and breaks the ice on its way. The open water hurts and slows the player and swallows ordinary monsters, until it freezes over after nine seconds. Against a wall the Icebreaker is stunned for longer.
 
 The encounters are in [`src/data/encounters.ts`](../src/data/encounters.ts), and what the flame does in [`src/game/thawing.ts`](../src/game/thawing.ts).
+
+### The Waiting Fleet
+
+A graveyard of ships, and an ordinary map with gates, shrines and routes. The flame thaws things here as well, and Drifts, Snuffers and ice are the same as in the glacier. Unlike there, monsters drop gold and items.
+
+- **Broken ships** stand on the path in two halves, with a narrow way between them. Six in ten still have a crew aboard, who jump down on both sides when the player comes close: seven on each, and sometimes a blue pack.
+- **Cannons** are frozen beside every other ship, and one in front of every gate points at its guards. They work as in the glacier. Most of them point ahead, some back at those who follow.
+- **Four in ten groups** that wait along the way are locked in ice. The player can wake them for their XP, or pass by.
+- **Three elite packs** roam between two gates instead of two.
+
+On the whole frozen sea, monsters hit 30% harder than elsewhere.
 
 ### A secret in the glacier
 

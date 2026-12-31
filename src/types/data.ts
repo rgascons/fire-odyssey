@@ -34,8 +34,12 @@ export interface Act {
   mapCount: number;
   /** The camp comes after this many maps. */
   mapsBeforeCamp: number;
-  /** Waits at the end of the last map. */
-  boss: BossId;
+  /** Waits at the end of the last map. Missing in an act that is not finished yet. */
+  boss?: BossId;
+  /** Its first map is always this one, instead of one of its places. */
+  opensWith?: 'glacier';
+  /** Only in the cheats so far. */
+  isInTesting?: boolean;
   /** How many powers a player can carry. Any number unless this is given. */
   powerLimit?: number;
   /** Monsters are as strong at its start as they are this many maps into act 1. */
@@ -203,6 +207,10 @@ export interface Tileset {
   hasStreams?: boolean;
   /** Whether its paths are cut into something, instead of standing out of the water. */
   isCarved?: boolean;
+  /** Whether things are frozen here, which the player's flame thaws. */
+  isFrozen?: boolean;
+  /** Whether halves of ships leave a narrow way between them, with cannons beside it. */
+  hasHulls?: boolean;
   /** Whether it snows. */
   hasSnowfall?: boolean;
   /** Share of the ambushes that come from ahead. Three in four unless this is given. */

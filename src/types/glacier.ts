@@ -72,7 +72,6 @@ export interface Glacier {
   number: number;
   chambers: Circle[];
   gates: FrozenGate[];
-  cannons: FrozenCannon[];
   chest: Frozen | null;
   tunnel: IceTunnel | null;
   encounter: EncounterId | null;

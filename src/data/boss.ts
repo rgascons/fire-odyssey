@@ -140,11 +140,11 @@ export const VANSHEE = {
   arenaRadius: 430,
 
   // damage, before it is scaled to the point in the run
-  contactDamage: 20,
+  contactDamage: 18,
   arrival: { name: 'frost ring', radius: 0, damage: 0 },
-  whisperDamage: 14,
-  ringDamage: 28,
-  hauntDamage: 42,
+  whisperDamage: 13,
+  ringDamage: 25,
+  hauntDamage: 29,
 
   /** Half the width of the safe gap in a ring, in radians. */
   ringGap: 0.55,

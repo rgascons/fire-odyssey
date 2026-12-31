@@ -6,7 +6,7 @@ import { VANSHEE } from '../src/data/boss.ts';
 import { MAX_POWER_RANK } from '../src/data/powers.ts';
 import { spawnEnemy } from '../src/enemies/spawn.ts';
 import { VANSHEE_ATTACKS } from '../src/enemies/vanshee.ts';
-import { canBeHit, damageEnemy } from '../src/game/combat.ts';
+import { canBeHit, damageEnemy, damageHero } from '../src/game/combat.ts';
 import { startGlacierTrial, startVansheeTrial } from '../src/game/practice.ts';
 import { finishRun, startRun } from '../src/game/run.ts';
 import { input } from '../src/game/state.ts';
@@ -175,6 +175,20 @@ describe('her fight', () => {
   });
 });
 
+test('nothing she does kills a healthy player in one hit', () => {
+  const { whisperDamage, ringDamage, hauntDamage, contactDamage } = VANSHEE;
+  glacier.number = 5; // the last chamber she can be in
+  for (const damage of [whisperDamage, ringDamage, hauntDamage, contactDamage]) {
+    Object.assign(run, { isOver: false });
+    Object.assign(run.hero, { health: 100, invulnerableSeconds: 0 });
+    run.totals.maxHealth = 100;
+    damageHero(damage * game.enemyDamageScale(), 'test', boss);
+    assert.ok(run.hero.health > 0, `${damage}`);
+    passTime(0);
+    run.time += 1;
+  }
+});
+
 describe('beating her', () => {
   function beatHer() {
     wakeHer();
@@ -207,8 +221,12 @@ describe('beating her', () => {
   });
 
   test('takes a while even for bots, who never get stuck in there', () => {
-    const runs = repeat(3, () => playRun({ meetsVanshee: true, damageForgiven: 1 }));
-    assert.ok(runs.every(({ isFinished, isWon }) => isFinished && isWon));
+    const strong = { damage: 3, health: 5, cooldown: 3, secondWind: 1 };
+    const runs = repeat(3, () =>
+      playRun({ meetsVanshee: true, stopsAtStage: 1, damageForgiven: 1, upgrades: strong }),
+    );
+    assert.ok(runs.every(({ isFinished }) => isFinished));
+    assert.ok(runs.some(({ stage }) => stage === 1));
   });
 });
 

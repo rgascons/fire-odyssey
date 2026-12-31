@@ -13,11 +13,11 @@ export const ENCOUNTERS: Record<EncounterId, Encounter> = {
   },
   broadside: {
     name: 'Broadside',
-    description: 'Thaw a cannon, and it fires. Lead them in front of it',
+    description: 'Run past a cannon, and it fires. Lead them in front of it',
     monsterCount: [90, 190],
     crowdSize: [34, 62],
     frozenGroups: 0,
-    cannonCount: 3,
+    cannonCount: 2,
     elites: [['blue'], ['blue', 'blue']],
   },
   grudge: {

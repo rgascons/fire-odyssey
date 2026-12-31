@@ -244,8 +244,8 @@ export interface RunState {
   isFirstActWin: boolean;
   /** Whether this ride was the first to reach the end of the line. */
   isFirstRideWin: boolean;
-  /** Monsters whose trick has been explained in this run. Once is enough. */
-  explained: Set<HordeKind>;
+  /** Monsters and other surprises whose trick has been explained in this run. Once is enough. */
+  explained: Set<HordeKind | 'shipCrew'>;
   /** A secret class that joined the player in this run. */
   freedClass: ClassId | null;
 

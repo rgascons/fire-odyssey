@@ -5,7 +5,7 @@
 import type { Enemy, FrozenCannon, Glacier, Position } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot } from '../core/utils.ts';
-import { damageEnemy } from './combat.ts';
+import { canBeHit, damageEnemy } from './combat.ts';
 import { emitParticles, emitRing, shakeScreen } from './effects.ts';
 import { enemyHealthScale, state } from './state.ts';
 
@@ -14,16 +14,21 @@ export const WARMTH_RADIUS = 175;
 export const ICE_COLOR = '#c9f1ff';
 /** Seconds near the flame until something has thawed. */
 const MONSTER_SECONDS = 1.15;
-const CANNON_SECONDS = 0.7;
+/** Hardly any time, and from a little farther away: running past is enough. */
+const CANNON_SECONDS = 0.12;
+const CANNON_REACH = 1.15;
 export const CHEST_SECONDS = 11;
 
 const FUSE_SECONDS = 0.9;
-const CANNON_REST_SECONDS = 6;
+const CANNON_REST_SECONDS = 9;
 export const BLAST_SECONDS = 0.35;
-export const LANE_WIDTH = 66;
+export const LANE_WIDTH = 92;
 export const LANE_LENGTH = 960;
-/** An ordinary monster does not survive this, and an elite loses a good part of its health. */
+/** An ordinary monster does not survive this. */
 const CANNON_DAMAGE = 75;
+/** The share of its health that an elite loses, and how long it is stunned. */
+const ELITE_SHARE = 0.5;
+const ELITE_STUN_SECONDS = 2.6;
 
 /** How far the flame reaches right now. Snuffers dim it. */
 export function warmthRadius() {
@@ -59,9 +64,12 @@ export function thawMonsters(deltaSeconds: number) {
   }
 }
 
-/** Thaws the cannons near the flame, and lets those fire whose fuse has burned down. */
-export function updateCannons({ cannons }: Glacier, deltaSeconds: number) {
-  for (const cannon of cannons) {
+/**
+ * Lights the fuse of every cannon that the player passes, as soon as there is somebody to hit. So
+ * nobody has to stop for one, and no shot is wasted.
+ */
+export function updateCannons(deltaSeconds: number) {
+  for (const cannon of state.map.cannons) {
     cannon.blastSeconds = Math.max(0, cannon.blastSeconds - deltaSeconds);
     cannon.restSeconds = Math.max(0, cannon.restSeconds - deltaSeconds);
     if (cannon.fuseSeconds > 0) {
@@ -69,14 +77,18 @@ export function updateCannons({ cannons }: Glacier, deltaSeconds: number) {
       if (cannon.fuseSeconds <= 0) {
         fireCannon(cannon);
       }
-    } else if (cannon.restSeconds === 0 && isWarm(cannon, 0.75)) {
-      cannon.thaw += deltaSeconds / CANNON_SECONDS;
-      if (cannon.thaw >= 1) {
+    } else if (cannon.restSeconds === 0 && isWarm(cannon, CANNON_REACH)) {
+      cannon.thaw = Math.min(1, cannon.thaw + deltaSeconds / CANNON_SECONDS);
+      if (cannon.thaw >= 1 && hasTarget(cannon)) {
         cannon.fuseSeconds = FUSE_SECONDS;
         sounds.fuse();
       }
     }
   }
+}
+
+function hasTarget(cannon: FrozenCannon) {
+  return state.enemies.some((enemy) => canBeHit(enemy) && isInLane(cannon, enemy));
 }
 
 /** Whether a place is in the lane of a cannon. */
@@ -105,17 +117,28 @@ function fireCannon(cannon: FrozenCannon) {
     );
   }
   for (const enemy of state.enemies) {
-    if (enemy.isDead || !isInLane(cannon, enemy, enemy.radius)) {
-      continue;
+    if (canBeHit(enemy) && isInLane(cannon, enemy, enemy.radius)) {
+      hitWithCannon(cannon, enemy);
     }
-    damageEnemy(enemy, CANNON_DAMAGE * enemyHealthScale(), {
-      isRaw: true,
-      ignoresBonuses: true,
-      source: 'ship’s cannon',
-      origin: cannon,
-      knockbackX: cannon.directionX * 520,
-      knockbackY: cannon.directionY * 520,
-    });
+  }
+}
+
+/** Nobody ordinary survives. Elites lose half of what they have left, and are stunned. */
+function hitWithCannon(cannon: FrozenCannon, enemy: Enemy) {
+  const usualDamage = CANNON_DAMAGE * enemyHealthScale();
+  damageEnemy(enemy, enemy.elite ? enemy.health * ELITE_SHARE : usualDamage, {
+    isRaw: true,
+    ignoresBonuses: true,
+    source: 'ship’s cannon',
+    origin: cannon,
+    knockbackX: cannon.directionX * 520,
+    knockbackY: cannon.directionY * 520,
+  });
+  if (enemy.elite && !enemy.isDead) {
+    enemy.stunSeconds = Math.max(enemy.stunSeconds, ELITE_STUN_SECONDS);
+    enemy.charge = null; // an Icebreaker stops in its tracks
+    emitRing(enemy.x, enemy.y, 85, 0.35, '#ffb04a', true);
+    emitParticles(enemy.x, enemy.y, '#ffb04a', 16);
   }
 }
 

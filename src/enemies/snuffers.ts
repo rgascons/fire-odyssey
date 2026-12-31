@@ -32,7 +32,7 @@ const MAX_REFROZEN = 4;
 const WOUNDED_SHARE = 0.9;
 
 export function isAwakeSnuffer(enemy: Enemy) {
-  return enemy.kind === 'snuffer' && !enemy.isDead && !enemy.ice;
+  return enemy.kind === 'snuffer' && !enemy.isDead && !enemy.ice && !enemy.isAsleep;
 }
 
 /** Whether this one is near enough to drink from the flame. */

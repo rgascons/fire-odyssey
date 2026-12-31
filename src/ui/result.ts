@@ -56,9 +56,7 @@ function describeEnding(result: RunResult) {
       const left = Math.ceil(bossHealthShare() * 100);
       return `${bossOf(state.bossFight!).name} had ${left}% of her health left.`;
     }
-    return result === 'won'
-      ? `You broke through the glacier, ${chambers.length - 1} encounters deep.`
-      : `You reached chamber ${number} of ${chambers.length - 1}.`;
+    return `You reached chamber ${number} of ${chambers.length - 1} of the glacier.`;
   }
   if (state.ride) {
     return result === 'won'
@@ -66,12 +64,16 @@ function describeEnding(result: RunResult) {
       : `You reached wave ${state.stage + 1} of ${WAVES.length}.`;
   }
   const act = currentAct();
-  if (result === 'won') {
-    const { startedAt, endedAt } = state.bossFight!;
-    return `${currentBoss().name} fell in ${formatTime(endedAt - startedAt)}.`;
+  const boss = currentBoss();
+  if (!boss && result === 'won') {
+    return 'You went as far as this act goes so far.';
   }
-  if (isBossFightActive()) {
-    return `${currentBoss().name} had ${Math.ceil(bossHealthShare() * 100)}% of his health left.`;
+  if (boss && result === 'won') {
+    const { startedAt, endedAt } = state.bossFight!;
+    return `${boss.name} fell in ${formatTime(endedAt - startedAt)}.`;
+  }
+  if (boss && isBossFightActive()) {
+    return `${boss.name} had ${Math.ceil(bossHealthShare() * 100)}% of his health left.`;
   }
   if (state.stage === campStageOf(act)) {
     return 'You stopped at the camp.';

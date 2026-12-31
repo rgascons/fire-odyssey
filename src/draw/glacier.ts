@@ -1,5 +1,13 @@
 /** The frozen things of the glacier: gates, cannons and their lanes, the chest, and warmth. */
-import type { Enemy, FrozenCannon, FrozenGate, Glacier, Point, SnowHeap } from '../types/index.ts';
+import type {
+  Enemy,
+  FrozenCannon,
+  FrozenGate,
+  Glacier,
+  Point,
+  Position,
+  SnowHeap,
+} from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { TAU } from '../core/utils.ts';
 import { ENCOUNTERS, REWARDS } from '../data/encounters.ts';
@@ -84,23 +92,27 @@ function drawChargeLane({ x, y, charge }: Enemy, now: number) {
   context.lineCap = 'round';
 }
 
-/** What lies on the ground, in ground coordinates. */
-export function drawGlacierGround(now: number, glacier: Glacier) {
+/** What the flame does on the ground of any frozen place, in ground coordinates. */
+export function drawFrozenGround(now: number) {
   drawWarmth(now);
-  glacier.cannons.forEach((cannon) => drawLane(cannon, now));
-  for (const { x, y, thaw, restSeconds, fuseSeconds } of glacier.cannons) {
-    if (restSeconds === 0 && fuseSeconds <= 0) {
-      drawThaw(x, y, 46, thaw);
+  for (const cannon of state.map.cannons) {
+    drawLane(cannon, now);
+    if (cannon.restSeconds === 0 && cannon.fuseSeconds <= 0) {
+      drawThaw(cannon.x, cannon.y, 60, cannon.thaw);
     }
-  }
-  for (const { x, y, thaw } of glacier.gates) {
-    drawThaw(x, y, 78, thaw);
-  }
-  if (glacier.chest) {
-    drawThaw(glacier.chest.x, glacier.chest.y, WARMTH_RADIUS * 0.62, glacier.chest.thaw);
   }
   state.enemies.forEach((enemy) => drawChargeLane(enemy, now));
   state.enemies.forEach(drawSnuffing);
+}
+
+/** What only the glacier has. */
+export function drawGlacierGround({ gates, chest }: Glacier) {
+  for (const { x, y, thaw } of gates) {
+    drawThaw(x, y, 78, thaw);
+  }
+  if (chest) {
+    drawThaw(chest.x, chest.y, WARMTH_RADIUS * 0.62, chest.thaw);
+  }
 }
 
 /** The cold closes in on a Snuffer until it lets go. */
@@ -122,22 +134,26 @@ function drawHeap(heap: SnowHeap, now: number) {
   });
 }
 
-/** Everything of it that stands up, with how far back it is. */
-export function glacierDrawables(now: number, glacier: Glacier) {
-  const things = [
-    ...glacier.gates.map((gate) => ({ ...gate, draw: () => drawGate(gate, now) })),
-    ...glacier.cannons.map((cannon) => ({ ...cannon, draw: () => drawCannon(cannon) })),
+type Standing = Position & { draw: () => void };
+
+/** Cannons and heaps of snow, which any frozen place can have. */
+export function frozenDrawables(now: number): Standing[] {
+  return [
+    ...state.map.cannons.map((cannon) => ({ ...cannon, draw: () => drawCannon(cannon) })),
     ...state.snowHeaps.map((heap) => ({ ...heap, draw: () => drawHeap(heap, now) })),
   ];
-  const { chest } = glacier;
-  if (chest) {
-    things.push({ ...chest, draw: () => drawChest(chest) } as (typeof things)[number]);
-  }
-  return things;
+}
+
+/** The gates and the chest of the glacier. */
+export function glacierDrawables(now: number, { gates, chest }: Glacier): Standing[] {
+  return [
+    ...gates.map((gate) => ({ ...gate, draw: () => drawGate(gate, now) })),
+    ...(chest ? [{ ...chest, draw: () => drawChest(chest) }] : []),
+  ];
 }
 
 /** Whether the player stands behind something tall at a place. */
-function isBehind(x: number, y: number) {
+export function isBehind(x: number, y: number) {
   const { hero } = state;
   const isFarther = hero.x + hero.y < x + y;
   return isFarther && Math.hypot(hero.x - x, hero.y - y) < 190;
@@ -175,9 +191,9 @@ function drawCannon({
   restSeconds,
   fuseSeconds,
 }: FrozenCannon) {
-  drawSprite(getSprite('cannon'), x, y, { scale: 0.95, isFlipped: directionX - directionY < 0 });
-  if (restSeconds === 0 && fuseSeconds <= 0) {
-    drawIceAround(x, y, thaw, 1.35);
+  drawSprite(getSprite('cannon'), x, y, { scale: 1.35, isFlipped: directionX - directionY < 0 });
+  if (restSeconds === 0 && fuseSeconds <= 0 && thaw < 1) {
+    drawIceAround(x, y, thaw, 1.75);
   }
 }
 

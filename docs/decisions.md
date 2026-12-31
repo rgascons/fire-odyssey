@@ -90,6 +90,11 @@ What is known about the world is in [The story](story.md).
 - **Ice is what everything is trapped in, and not a problem with the floor.** Two versions were tried in which ice slid and broke under the player. The first did not matter, because it only broke for those who stood still. The second broke all the time, and punished players for moving, which is the best part of the game. Now the flame thaws whatever it comes near, and the player decides what that is.
 - **The act always begins with the glacier,** at level 1 like the others. A first version began at level 30 with an evolution, and was too easy. More danger comes from harder hits, elites and growing crowds, and not from more health.
 - **The player picks the next encounter, and its reward with it.** They break their way through a glacier, and what they do not choose is gone. That was the maintainer's idea.
+- **The glacier is the first map of the act,** and not a system beside it. So everything after it works as in the other acts.
+- **Every place of act 3 gives the flame something to do.** In the graveyard it fires the cannons of the ships.
+- **A cannon must be worth it, and nobody should have to stop for one.** At first the player had to wait beside it, and it only killed what died anyway, so the maintainer ignored them. Now they fire in passing, and are the best answer to elites. There are fewer of them.
+- **A cheat has to start like a real run would.** The one for the graveyard gave 14 ranks of powers and full health, when there are about 9 ranks and 70% health after the glacier. It made the map feel far too easy.
+- **The maps after the glacier are harder by harder hits,** and only a little by more health. With more health, bots killed a quarter fewer monsters per second, which is what players call a slog.
 - **Monsters there only leave XP.** Everything else is a reward for a whole encounter, so that the choice of a gate means something.
 - **Killing Drifts is what builds a giant.** The first idea was that living Drifts merge if they are ignored, but they would never live long enough. Snow itself never hurts or slows anyone, and melts in passing, so that nobody has to watch the floor.
 - **A monster's trick has to be felt and seen.** At first Snuffers only made the warm circle smaller. In half of the cases they did freeze someone, but the maintainer never noticed what they do. Now they slow down powers, the stolen light can be seen, and there are fewer of them who live longer.
@@ -97,6 +102,7 @@ What is known about the world is in [The story](story.md).
 - **A fight must not end with hide-and-seek.** Monsters who keep their distance come out once they are nearly alone. A bot with short-range powers never caught the last one.
 - **Healing is only offered in the last three chambers.** It came up too often, and made the choice of a gate for the player.
 - **The Vanshee turns up in one crossing of eight.** At 5% for every choice it was nearly one in five, which is too often for a secret.
+- **Not even the Vanshee kills in one hit.** Nothing she does takes 100 health at once, which a test makes sure of.
 - **A secret has to be earned.** The Vanshee is hard on purpose, and the menus never mention her before she has been beaten. Her power is hers alone, so that it gives nothing away. She can play every act, because her power comes with her.
 - **Ice is still slippery, for flavor,** and only an Icebreaker breaks it. As the trick of one elite, open water is a surprise instead of a chore.
 - **Monsters cannot be hurt while they are frozen.** At first they shattered before they had broken out, and died without fighting back.
@@ -105,7 +111,8 @@ What is known about the world is in [The story](story.md).
 
 ## Decided, but not built yet
 
-- **The way through act 3:** the glacier, then random maps as in the other acts, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins.
+- **The way through act 3:** the glacier, two random maps with the camp between them, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins. Act 3 opens for real once all of that is there.
+- **Two more places for act 3.** On the lighthouse road it is night, and the player's flame lights dead lighthouses, which push back the dark, the snow and the Snuffers. The frozen lake has no path, only open ice with Gloom's ship far ahead, an Icebreaker that hunts the player, and a shadow under the ice.
 - **A second ticket** is for sale at the store of act 4, once, for a lot of gold. Then two keepsakes come along. Act 3 gives none, so it is balanced for one.
 - **'One Eye' Gloom, the boss of act 3.** Thick ice covers the captain, and only the player's flame melts it, so the player has to stay close for a while. No build can skip that, and the whole act has taught it by then. In the last phase the ship breaks loose and plows through the arena. An idea to try: a side on which Gloom sees nothing.
 - **Two powers from act 3 on:** the Anchor, which drags behind the player and sweeps up monsters in turns, and the Flare, which draws monsters to where it lands. Each gets an evolution, and later a class.

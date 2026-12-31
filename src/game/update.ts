@@ -7,6 +7,7 @@ import { updateDirector } from '../enemies/director.ts';
 import { updateSnow } from '../enemies/drifts.ts';
 import { updateEnemies } from '../enemies/enemies.ts';
 import { updateHordeSpawns } from '../enemies/horde.ts';
+import { updateShipCrews } from '../enemies/ship-crews.ts';
 import { updateSnuffers } from '../enemies/snuffers.ts';
 import { recordSample } from '../save/log.ts';
 import { openItemChoice } from '../ui/item-choice.ts';
@@ -24,7 +25,8 @@ import { updateOpening } from './opening.ts';
 import { updatePowers } from './powers.ts';
 import { updateOrbs, updateShots } from './projectiles.ts';
 import { updateRide } from './ride.ts';
-import { state } from './state.ts';
+import { isInTheCold, state } from './state.ts';
+import { thawMonsters, updateCannons } from './thawing.ts';
 
 /** Seconds of game time in one tick. */
 export const TICK_SECONDS = 1 / 60;
@@ -45,6 +47,18 @@ const MAP_UPDATES: ((deltaSeconds: number) => void)[] = [
   updateDrops,
   updateGoals,
 ];
+
+/** What only happens on the frozen sea, on top of everything else. */
+const FROZEN_UPDATES: typeof MAP_UPDATES = [
+  thawMonsters,
+  updateCannons,
+  updateIce,
+  updateSnuffers,
+  updateSnow,
+  updateShipCrews,
+];
+
+const FROZEN_MAP_UPDATES: typeof MAP_UPDATES = [...MAP_UPDATES, ...FROZEN_UPDATES];
 
 /** The same on the train, which has no zones, gates or roaming packs, but waves. */
 const RIDE_UPDATES: typeof MAP_UPDATES = [
@@ -69,11 +83,9 @@ const GLACIER_UPDATES: typeof MAP_UPDATES = [
   updateShots,
   updateOrbs,
   updateFirePatches,
-  updateIce,
   updateDrops,
   updateBoss,
-  updateSnuffers,
-  updateSnow,
+  ...FROZEN_UPDATES,
   updateGlacier,
 ];
 
@@ -82,7 +94,10 @@ function currentUpdates() {
   if (state.glacier) {
     return GLACIER_UPDATES;
   }
-  return state.ride ? RIDE_UPDATES : MAP_UPDATES;
+  if (state.ride) {
+    return RIDE_UPDATES;
+  }
+  return isInTheCold() ? FROZEN_MAP_UPDATES : MAP_UPDATES;
 }
 
 /** Opens the next choice that is waiting for the player. Returns whether there was one. */

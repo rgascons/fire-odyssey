@@ -31,6 +31,7 @@ import {
   state,
   isPracticeRun,
 } from './state.ts';
+import { enterGlacier } from './glacier.ts';
 import { recalculateTotals } from './totals.ts';
 
 function createHero(): Hero {
@@ -124,6 +125,7 @@ function createStageState(stage: number, time: number, level: number, kills: num
     spawnCooldown: 0,
     pathfindingCooldown: 0,
     leapCooldown: 0,
+    glacier: null,
   } satisfies Partial<RunState>;
 }
 
@@ -138,7 +140,6 @@ function createRunState(classId: ClassId, act: number): RunState {
     map: null!,
     ride: null,
     opening: null,
-    glacier: null,
     totals: null!,
     time: 0,
     hero: createHero(),
@@ -260,6 +261,15 @@ export function enterStage(stage: number, route: Route = state.route) {
   state.route = isCamp ? { tile: 'camp' } : route;
   Object.assign(state, createStageState(stage, state.time, state.level, state.kills));
   recalculateTotals();
+  if (stage === 0) {
+    state.startingPicks = startingPickCount();
+  }
+  if (stage === 0 && act.opensWith) {
+    placeHeroAtStart(state.hero);
+    enterGlacier();
+    updateLoadoutBar();
+    return;
+  }
 
   state.map = generateMap(isCamp, TILESETS[state.route.tile], boss);
   placeHeroAtStart(state.hero);
@@ -271,10 +281,6 @@ export function enterStage(stage: number, route: Route = state.route) {
     postGateGuards();
     populateZone(0);
   }
-  if (stage === 0) {
-    state.startingPicks = startingPickCount();
-  }
-
   updatePathfinding();
   announceStage();
   updateLoadoutBar();

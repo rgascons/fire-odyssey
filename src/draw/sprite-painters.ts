@@ -6,6 +6,21 @@ import { TAU } from '../core/utils.ts';
 import { drawBarrel, drawEyes, drawPrism, shadeColor, type SpriteContext } from './blocks.ts';
 import { HERO_PAINTERS } from './hero-painters.ts';
 
+/** Lines along both visible sides of a hull that gets wider towards the top. */
+function paintPlanks(context: SpriteContext, halfWidth: number, topHalfWidth: number) {
+  context.strokeStyle = '#463327';
+  context.lineWidth = 1.6;
+  for (const share of [0.25, 0.5, 0.75]) {
+    const reach = halfWidth + (topHalfWidth - halfWidth) * share;
+    const y = -30 * share;
+    context.beginPath();
+    context.moveTo(-reach, y);
+    context.lineTo(0, y + reach * 0.5);
+    context.lineTo(reach, y);
+    context.stroke();
+  }
+}
+
 /** Dark eyes, for monsters who are too pale for bright ones. */
 function drawCoalEyes(context: SpriteContext, x: number, y: number, size: number) {
   context.fillStyle = '#1d2a3a';
@@ -405,6 +420,78 @@ export const SPRITE_PAINTERS = {
     drawPrism(context, 0, -72, 5, 10, '#ffd98a', 0.8);
   },
   /** The bow of a ship that is stuck in the ice, with what is left of its mast. */
+  crate(context: SpriteContext) {
+    drawPrism(context, 7, 5, 15, 17, '#7a5a3e');
+    drawPrism(context, -9, 0, 14, 26, '#8d6a48');
+    context.strokeStyle = '#4a372a';
+    context.lineWidth = 2;
+    for (const y of [-7, -17]) {
+      context.beginPath();
+      context.moveTo(-22, y - 6);
+      context.lineTo(-9, y);
+      context.lineTo(4, y - 6);
+      context.stroke();
+    }
+    drawPrism(context, -9, -26, 14, 3, '#f4fafd', 0.9);
+  },
+  /** The front half of a ship, with ribs where the rest broke off. */
+  bow(context: SpriteContext) {
+    drawPrism(context, 0, 6, 39, 9, '#e6f2f9', 0.9); // snow that drifted against it
+    drawPrism(context, 0, 0, 29, 30, '#5b4332', 1.22);
+    drawPrism(context, 0, -29, 36, 7, '#6d5140', 1.02);
+    paintPlanks(context, 29, 36);
+    drawPrism(context, 0, -36, 33, 4, '#eef6fb', 0.86);
+    context.strokeStyle = '#3d2c21';
+    context.lineCap = 'round';
+    context.lineWidth = 4.5;
+    for (const [x, height] of [
+      [-30, 26],
+      [-19, 33],
+      [-8, 29],
+    ]) {
+      context.beginPath();
+      context.moveTo(x, -34);
+      context.quadraticCurveTo(x - 9, -40 - height * 0.6, x - 1, -38 - height);
+      context.stroke();
+    }
+    // the bowsprit
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(18, -38);
+    context.lineTo(48, -62);
+    context.stroke();
+  },
+  /** The back half, with dark windows and what is left of the lamp. */
+  stern(context: SpriteContext) {
+    drawPrism(context, 0, 6, 39, 9, '#e6f2f9', 0.9);
+    drawPrism(context, 0, 0, 31, 38, '#5b4332', 1.12);
+    paintPlanks(context, 31, 34);
+    drawPrism(context, 0, -37, 35, 8, '#6d5140', 1);
+    drawPrism(context, 6, -44, 21, 16, '#644a39', 0.94);
+    drawPrism(context, 6, -60, 21, 4, '#eef6fb', 0.88);
+    context.fillStyle = '#17212b';
+    for (const [x, y] of [
+      [-22, -29],
+      [-12, -24],
+      [9, -24],
+      [19, -29],
+    ]) {
+      context.fillRect(x, y, 6, 8);
+    }
+    context.strokeStyle = '#3d2c21';
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(-20, -44);
+    context.lineTo(-24, -82);
+    context.stroke();
+    context.fillStyle = '#b9b29f';
+    context.beginPath();
+    context.moveTo(-24, -80);
+    context.lineTo(-2, -70);
+    context.lineTo(-9, -64);
+    context.lineTo(-22, -60);
+    context.fill();
+  },
   wreck(context: SpriteContext) {
     context.lineCap = 'round';
     context.strokeStyle = '#4a372a';
