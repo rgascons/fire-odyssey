@@ -70,8 +70,7 @@ const MAX_IN_GROUP: Partial<Record<HordeKind, number>> = {
   brute: 1,
   acolyte: 1,
   shieldbearer: 2,
-  lampkeeper: 1,
-  powderCarrier: 2,
+  snuffer: 1,
 };
 const FROZEN_GROUP_SIZE = 8;
 /** From this far through the glacier on, its later elites come. */
@@ -102,6 +101,7 @@ export function enterGlacier() {
     encounter: null,
     reward: null,
     monstersLeft: 0,
+    monstersSent: 0,
     spawnCooldown: 0,
     restSeconds: 0,
     hasExplainedGates: false,
@@ -332,7 +332,7 @@ function furnishChamber(glacier: Glacier, chamber: Circle) {
 
 /** Only runners and grunts at first, like at the beginning of every act. */
 function pickKind({ number }: Glacier) {
-  return HORDE_MIXES.boarders.pickAmbush(random(), number > 1);
+  return HORDE_MIXES.frozen.pickAmbush(random(), number > 1);
 }
 
 function freezeGroup(x: number, y: number, size: number) {
@@ -346,6 +346,7 @@ function freezeGroup(x: number, y: number, size: number) {
 function beginFight(glacier: Glacier) {
   const { name, description, monsterCount } = ENCOUNTERS[glacier.encounter!];
   glacier.monstersLeft = growWithDepth(glacier, monsterCount);
+  glacier.monstersSent = 0;
   glacier.spawnCooldown = 0.6;
   showMessage(name, description);
   sounds.gate();
@@ -393,6 +394,12 @@ function pickSpawnPlace({ chambers, number }: Glacier) {
   return place;
 }
 
+/** Whether monsters who come now still give XP. Otherwise a chest that stays shut would be a farm. */
+export function hasXpLeft(glacier: Glacier) {
+  const { xpCount } = ENCOUNTERS[glacier.encounter ?? 'crew'];
+  return !xpCount || glacier.monstersSent < growWithDepth(glacier, xpCount);
+}
+
 function sendMonsters(glacier: Glacier, deltaSeconds: number) {
   glacier.spawnCooldown -= deltaSeconds;
   if (glacier.spawnCooldown > 0 || glacier.monstersLeft === 0) {
@@ -409,12 +416,17 @@ function sendMonsters(glacier: Glacier, deltaSeconds: number) {
   if (wanted <= 0) {
     return;
   }
+  const givesXp = hasXpLeft(glacier);
   glacier.monstersLeft -= wanted;
+  glacier.monstersSent += wanted;
+  if (givesXp && !hasXpLeft(glacier)) {
+    showMessage('Nothing more to learn here', 'Those who still come give no XP');
+  }
   const { x, y } = pickSpawnPlace(glacier);
   const kind = pickKind(glacier);
   const specialCount = Math.min(wanted, MAX_IN_GROUP[kind] ?? wanted);
   for (let index = 0; index < wanted; index++) {
-    spawnNear(index < specialCount ? kind : 'grunt', x, y, 45);
+    spawnNear(index < specialCount ? kind : 'grunt', x, y, 45, givesXp ? {} : { xp: 0 });
   }
   emitParticles(x, y, ICE_COLOR, 8);
 }
@@ -447,6 +459,7 @@ function listenForSilence(glacier: Glacier) {
 /** Nobody new comes once the chest is open, but the player still has to deal with everyone else. */
 function openChest(glacier: Glacier) {
   const { x, y } = glacier.chest!;
+  logEvent('chestOpened', { monsters: glacier.monstersSent });
   glacier.chest = null;
   glacier.monstersLeft = 0;
   emitRing(x, y, 240, 0.5, '#ffd23f', true);
@@ -462,6 +475,7 @@ function clearChamber(glacier: Glacier) {
   glacier.restSeconds = REST_SECONDS;
   glacier.cannons = [];
   glacier.chest = null;
+  state.snowHeaps = [];
   state.orbs = [];
   state.telegraphs = [];
   state.firePatches = state.firePatches.filter(({ isFriendly }) => isFriendly);

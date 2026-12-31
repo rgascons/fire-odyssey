@@ -1,7 +1,8 @@
 /** Things in the air: falling bells, orbs, bolts, lightning and sparks. */
-import type { ArcEffect, Shot } from '../types/index.ts';
+import type { ArcEffect, Point, Shot } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { CAST_SECONDS } from '../enemies/acolyte.ts';
+import { isDrinking } from '../enemies/snuffers.ts';
 import { bossFights, hasRouteEffect, state } from '../game/state.ts';
 import { drawBell, drawPrism } from './blocks.ts';
 import { drawAt, fillCircle, strokeLine } from './shapes.ts';
@@ -68,6 +69,29 @@ function drawOrbs() {
     fillCircle(x, y, 14 * zoom, '#3a0f33');
     fillCircle(x, y, 11.5 * zoom, '#ff5fd2');
     fillCircle(x, y, 5.5 * zoom, '#fff');
+  }
+}
+
+/** The light that a Snuffer drinks runs from the player's flame to its snuffer. */
+function drawStolenLight(now: number) {
+  const { hero } = state;
+  for (const snuffer of state.enemies.filter(isDrinking)) {
+    const start = toScreen(hero.x, hero.y, 40);
+    const [endX, endY] = toScreen(snuffer.x, snuffer.y, 50 * snuffer.scale);
+    const sag = 26 * zoom;
+    const pointAt = (share: number): Point => [
+      start[0] + (endX - start[0]) * share,
+      start[1] + (endY - start[1]) * share - Math.sin(Math.PI * share) * sag,
+    ];
+    for (let step = 0; step < 14; step++) {
+      strokeLine(pointAt(step / 14), pointAt((step + 1) / 14), '#ffb04a66', 5 * zoom);
+    }
+    for (let spark = 0; spark < 5; spark++) {
+      const [x, y] = pointAt((now / 620 + spark / 5) % 1);
+      fillCircle(x, y, 6.5 * zoom, '#ff8a2e');
+      fillCircle(x, y, 3.5 * zoom, '#fff0c2');
+    }
+    fillCircle(endX, endY, (9 + 2 * Math.sin(now / 90)) * zoom, '#ffb04a99');
   }
 }
 
@@ -142,6 +166,7 @@ export function drawAir(now: number) {
   drawHooks();
   drawCords(now);
   drawOrbs();
+  drawStolenLight(now);
   drawWispLights(now);
   state.shots.forEach(drawShot);
   drawAirEffects();

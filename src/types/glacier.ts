@@ -14,6 +14,11 @@ export interface Encounter {
   description: string;
   /** Monsters that come out of the walls, at the first and at the last chamber. */
   monsterCount: [first: number, last: number];
+  /**
+   * How many of them give XP, at the first and at the last chamber. All of them unless this is
+   * given. For encounters that go on until the player ends them.
+   */
+  xpCount?: [first: number, last: number];
   /** How many of them are there at once, at the first and at the last chamber. */
   crowdSize: [first: number, last: number];
   /** Groups that stand frozen in the chamber. */
@@ -74,6 +79,8 @@ export interface Glacier {
   reward: RewardId | null;
   /** Monsters that still have to come out of the walls. */
   monstersLeft: number;
+  /** How many have come out of them in this chamber. */
+  monstersSent: number;
   spawnCooldown: number;
   /** Until the next gates appear. */
   restSeconds: number;

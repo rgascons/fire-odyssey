@@ -17,6 +17,7 @@ import { lampkeeperMovement, updateLamplight } from './lamplight.ts';
 import { tryStartLeap, updateLeap } from './leaps.ts';
 import { updateModifiers } from './modifiers.ts';
 import { turnShield } from './shield.ts';
+import { snufferMovement } from './snuffers.ts';
 import { findSpawnPoint } from './spawn.ts';
 import { flankingDirection } from './twins.ts';
 
@@ -34,10 +35,23 @@ const KNOCKBACK_LEFT_ON_ICE = 0.955;
 /** Big monsters are allowed this close to the edge of the path. */
 const MAX_EDGE_RADIUS = 20;
 
+/** Those who keep their distance, and need others to hide behind. */
+const COWARDS = new Set<Enemy['kind']>(['acolyte', 'snuffer']);
+/** With fewer others than this they come out, or a fight in the glacier might never end. */
+const MIN_COMPANY = 3;
+let areCowardsAlone = false;
+
+function hasNobodyToHideBehind() {
+  const { glacier, enemies } = state;
+  const others = enemies.filter(({ kind }) => !COWARDS.has(kind));
+  return glacier?.monstersLeft === 0 && others.length < MIN_COMPANY;
+}
+
 /** Moves every monster except the boss, lets it attack, and removes the dead. */
 export function updateEnemies(deltaSeconds: number) {
   state.leapCooldown -= deltaSeconds;
   updateLamplight();
+  areCowardsAlone = hasNobodyToHideBehind();
   const crowd = new CrowdGrid(state.enemies);
   // elites call for help while this runs; the newcomers act in the same tick
   for (const enemy of state.enemies) {
@@ -190,17 +204,22 @@ function directionFor(enemy: Enemy, distance: number): Point {
   return directionToHero(enemy) ?? straight;
 }
 
-/** Most monsters walk at the player. Acolytes and lampkeepers keep their distance. */
+/** Most monsters walk at the player. Acolytes, lampkeepers and Snuffers keep their distance. */
 function chooseMovement(
   enemy: HordeEnemy | EliteEnemy,
   distance: number,
   deltaSeconds: number,
 ): Movement {
+  const hasCompany = !areCowardsAlone;
   switch (enemy.kind) {
-    case 'acolyte':
-      return updateAcolyte(enemy, distance, deltaSeconds);
+    case 'acolyte': {
+      const movement = updateAcolyte(enemy, distance, deltaSeconds);
+      return hasCompany ? movement : 'approach';
+    }
     case 'lampkeeper':
       return lampkeeperMovement(distance);
+    case 'snuffer':
+      return hasCompany ? snufferMovement(enemy, distance) : 'approach';
     default:
       return 'approach';
   }

@@ -31,10 +31,20 @@ function pickPlace(glacier: Glacier): Goal {
   if (drop) {
     return drop;
   }
+  // a heap that is about to become a giant is worth melting
+  const [heap] = state.snowHeaps
+    .filter(({ snow }) => snow > 3)
+    .sort((first, second) => distanceToHero(first) - distanceToHero(second));
+  if (heap && distanceToHero(heap) < 330) {
+    return heap;
+  }
   const awake = state.enemies.filter(({ ice }) => !ice);
   const [frozen] = state.enemies
     .filter(({ ice }) => ice)
     .sort((first, second) => distanceToHero(first) - distanceToHero(second));
+  if (!frozen && glacier.monstersLeft === 0 && awake.length > 0 && awake.length < 4) {
+    return awake.sort((first, second) => distanceToHero(first) - distanceToHero(second))[0];
+  }
   if (frozen && awake.length < 9) {
     return frozen;
   }

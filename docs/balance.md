@@ -208,16 +208,20 @@ Whole rides on 2026-12-26 with many upgrades, no help, and one keepsake at rank 
 
 ### The glacier
 
-On 2026-12-31, from level 1, with many upgrades and 7 in 10 attacks dodged: 75 runs each, so give or take 6 points.
+On 2026-12-31, from level 1, with many upgrades and 7 in 10 attacks dodged: about 35 runs each, so give or take 8 points.
 
-| Bot                                    | Crossed it |
-| -------------------------------------- | ---------- |
-| Ringer, no help                        | 28%        |
-| Reaper, no help                        | 41%        |
-| Vanshee, no help                       | 53%        |
-| Delver with the usual help (half back) | 93%        |
+| Bot                                    | Crossed it | Before it had crews of its own |
+| -------------------------------------- | ---------- | ------------------------------ |
+| Ringer, no help                        | 20%        | 28%                            |
+| Reaper, no help                        | 50%        | 41%                            |
+| Vanshee, no help                       | 47%        | 53%                            |
+| Delver with the usual help (half back) | 89%        | 93%                            |
 
-It takes two and a half to three minutes, and ends at level 10 to 12. Hardly anyone is lost before the fourth chamber. Grunts do most of the damage. When healing was offered in every chamber, the Ringer crossed it in 26% of 50 runs and the Reaper in 59%. With the Stowaway at rank 3, the Ringer crossed it in 76%.
+It takes two and a half to three and a half minutes, and ends at level 11 or 12. Hardly anyone is lost before the third chamber. Grunts do most of the damage. Bots meet about one giant in every chamber.
+
+About ten Snuffers come in a run. Half of them live longer than ten seconds, 63% freeze someone again, and the flame is dim for a third of all fights.
+
+An honest fight for a chest brings 125 monsters in the first chamber and about 250 in the last ones, and takes 22 seconds. That is where the limit for their XP comes from.
 
 **The Vanshee,** met in the fourth chamber with a build of level 9, about 90 fights each. They last about a minute, and she is lost to in her second and third phase, nearly always to her stream.
 

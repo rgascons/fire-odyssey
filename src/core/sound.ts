@@ -87,6 +87,8 @@ export const sounds = {
     playTone(622, 0.9, 'sine', 0.05, 494, 'sing', 0.4);
     playTone(740, 0.9, 'sine', 0.03, 587, 'sing overtone', 0.4);
   },
+  /** A flame that is being put out. */
+  snuff: () => playTone(520, 0.55, 'sine', 0.07, 130, 'snuff', 0.5),
   shatter: () => playTone(randomPitch(2300), 0.08, 'triangle', 0.03, 1300, 'shatter', 0.05),
   rods: () => playTone(1250, 0.1, 'sawtooth', 0.02, 500, 'rods', 0.25),
 

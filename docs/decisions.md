@@ -91,18 +91,22 @@ What is known about the world is in [The story](story.md).
 - **The act always begins with the glacier,** at level 1 like the others. A first version began at level 30 with an evolution, and was too easy. More danger comes from harder hits, elites and growing crowds, and not from more health.
 - **The player picks the next encounter, and its reward with it.** They break their way through a glacier, and what they do not choose is gone. That was the maintainer's idea.
 - **Monsters there only leave XP.** Everything else is a reward for a whole encounter, so that the choice of a gate means something.
+- **Killing Drifts is what builds a giant.** The first idea was that living Drifts merge if they are ignored, but they would never live long enough. Snow itself never hurts or slows anyone, and melts in passing, so that nobody has to watch the floor.
+- **A monster's trick has to be felt and seen.** At first Snuffers only made the warm circle smaller. In half of the cases they did freeze someone, but the maintainer never noticed what they do. Now they slow down powers, the stolen light can be seen, and there are fewer of them who live longer.
+- **Not everything needs the flame.** It only helps against giants, because "nothing else can hurt this" is what makes 'One Eye' Gloom special.
+- **A fight must not end with hide-and-seek.** Monsters who keep their distance come out once they are nearly alone. A bot with short-range powers never caught the last one.
 - **Healing is only offered in the last three chambers.** It came up too often, and made the choice of a gate for the player.
 - **The Vanshee turns up in one crossing of eight.** At 5% for every choice it was nearly one in five, which is too often for a secret.
 - **A secret has to be earned.** The Vanshee is hard on purpose, and the menus never mention her before she has been beaten. Her power is hers alone, so that it gives nothing away. She can play every act, because her power comes with her.
 - **Ice is still slippery, for flavor,** and only an Icebreaker breaks it. As the trick of one elite, open water is a surprise instead of a chore.
 - **Monsters cannot be hurt while they are frozen.** At first they shattered before they had broken out, and died without fighting back.
+- **A chest that stays shut is no farm.** Monsters keep coming until it is open, so only about as many as an honest try brings give XP. The rest are only trouble.
 - **An open chest does not end the fight.** Monsters who disappear by themselves feel like a win that was taken away.
 
 ## Decided, but not built yet
 
 - **The way through act 3:** the glacier, then random maps as in the other acts, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins.
 - **A second ticket** is for sale at the store of act 4, once, for a lot of gold. Then two keepsakes come along. Act 3 gives none, so it is balanced for one.
-- **More crews for act 3:** Drifts, small heaps of snow that become a big one if they are ignored, and Snuffers, who freeze again what the player has thawed.
 - **'One Eye' Gloom, the boss of act 3.** Thick ice covers the captain, and only the player's flame melts it, so the player has to stay close for a while. No build can skip that, and the whole act has taught it by then. In the last phase the ship breaks loose and plows through the arena. An idea to try: a side on which Gloom sees nothing.
 - **Two powers from act 3 on:** the Anchor, which drags behind the player and sweeps up monsters in turns, and the Flare, which draws monsters to where it lands. Each gets an evolution, and later a class.
 

@@ -43,6 +43,9 @@ const BLUE_HEALTH: Record<HordeKind, number> = {
   lampkeeper: 5,
   powderCarrier: 7,
   // never blue
+  drift: 5,
+  snowGiant: 5,
+  snuffer: 5,
   hauler: 5,
   icebreaker: 5,
   twin: 5,

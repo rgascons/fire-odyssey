@@ -76,7 +76,10 @@ export function rideOnTrain() {
 
 /** Which monsters turn up where the player is. */
 export function currentMonsters(): HordeMixId {
-  return state.ride || state.glacier ? 'boarders' : currentAct().monsters;
+  if (state.glacier) {
+    return 'frozen';
+  }
+  return state.ride ? 'boarders' : currentAct().monsters;
 }
 
 /** What the player sees of where they are, such as "Map 4" or "Wave 2". */

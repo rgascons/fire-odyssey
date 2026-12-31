@@ -227,13 +227,19 @@ Act 3 is still being built. It always begins with a glacier, which can be tried 
 - **Rewards** come once a chamber is clear: a yellow item, a power, two levels or gold, and in the last three chambers also healing. Monsters leave nothing but XP.
 - **The ice** in the middle of a chamber is a little faster and slippery. It holds everyone except for an Icebreaker.
 
-| Encounter       | What waits there                                                                                                                                                 |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frozen crew     | Six groups in ice, and later a blue pack                                                                                                                         |
-| Broadside       | The largest crowd, three cannons, and one or two blue packs                                                                                                      |
-| Old grudge      | A yellow elite and a blue pack, and later two yellow elites                                                                                                      |
-| Captain's chest | A chest that takes eleven seconds near the flame to melt. Until then monsters keep coming, and then they stay. A blue pack comes along, and later a yellow elite |
-| The Icebreaker  | Always the last one, with a blue pack                                                                                                                            |
+| Encounter       | What waits there                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frozen crew     | Six groups in ice, and later a blue pack                                                                                                                                                            |
+| Broadside       | The largest crowd, three cannons, and one or two blue packs                                                                                                                                         |
+| Old grudge      | A yellow elite and a blue pack, and later two yellow elites                                                                                                                                         |
+| Captain's chest | A chest that takes eleven seconds near the flame to melt. Until then monsters keep coming, and then they stay. Only the first 130 to 230 give XP. A blue pack comes along, and later a yellow elite |
+| The Icebreaker  | Always the last one, with a blue pack                                                                                                                                                               |
+
+**The crews of the frozen sea** come with the grunts, runners and brutes that the player knows:
+
+- **Drifts** are small and die from almost anything, but leave a heap of snow. Heaps that lie close together slide into one, and with seven Drifts in it, a **giant** gets up after a warning. The flame melts heaps, and shrinks the giant, which anything else can hurt as well. A giant leaves no snow.
+- **Snuffers** keep their distance and drink from the flame, which the player sees as light that runs from them to the Snuffer. The flame then reaches only 62% as far, and powers take up to 40% longer to recharge. Snuffers also raise their snuffer, and a moment later up to four wounded monsters around them are frozen again, elites and giants first. Each monster can only be frozen again once. The flame stops a Snuffer in the middle of it, and when one dies, everyone it froze is free.
+- Once hardly anyone else is left, those who keep their distance come out.
 
 **The Icebreaker,** a yellow elite, marks a lane and charges down it twice in a row, or three times in its own chamber. It crushes its own side as well as the player, and breaks the ice on its way. The open water hurts and slows the player and swallows ordinary monsters, until it freezes over after nine seconds. Against a wall the Icebreaker is stunned for longer.
 

@@ -4,8 +4,10 @@
  */
 import { updateBoss } from '../enemies/boss.ts';
 import { updateDirector } from '../enemies/director.ts';
+import { updateSnow } from '../enemies/drifts.ts';
 import { updateEnemies } from '../enemies/enemies.ts';
 import { updateHordeSpawns } from '../enemies/horde.ts';
+import { updateSnuffers } from '../enemies/snuffers.ts';
 import { recordSample } from '../save/log.ts';
 import { openItemChoice } from '../ui/item-choice.ts';
 import { openBonusPick, openLevelUp, openStartingPick } from '../ui/levelup.ts';
@@ -70,6 +72,8 @@ const GLACIER_UPDATES: typeof MAP_UPDATES = [
   updateIce,
   updateDrops,
   updateBoss,
+  updateSnuffers,
+  updateSnow,
   updateGlacier,
 ];
 

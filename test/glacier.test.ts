@@ -243,6 +243,33 @@ test('the chest only melts near the flame, and everyone who came for it stays', 
   assert.equal(glacier.phase, 'resting');
 });
 
+test('a chest that stays shut is no farm: after enough of them, monsters give no XP', () => {
+  enterChamber('chest', 'gold');
+  const [most] = ENCOUNTERS.chest.xpCount!;
+  let xpCount = 0;
+  let count = 0;
+  for (let second = 0; second < 60; second++) {
+    moveHero({ x: glacier.chest!.x + 330, y: glacier.chest!.y });
+    passTime(1);
+    run.enemies
+      .filter(({ elite, ice }) => !elite && !ice)
+      .forEach((enemy) => {
+        count++;
+        xpCount += enemy.xp;
+        kill(enemy);
+      });
+    run.drops = [];
+    run.snowHeaps = [];
+  }
+  assert.ok(count > most * 2, `${count} came, and they do not stop`);
+  // the last group may go a little over, and some are worth more than 1
+  assert.ok(xpCount < most * 3 && xpCount > most * 0.9, `${xpCount}`);
+  const sent = glacier.monstersSent;
+  passTime(1);
+  assert.ok(glacier.monstersSent > sent);
+  assert.ok(run.enemies.filter(({ elite, ice }) => !elite && !ice).every(({ xp }) => xp === 0));
+});
+
 describe('rewards', () => {
   test('are the only thing there is besides XP', () => {
     enterChamber('grudge');

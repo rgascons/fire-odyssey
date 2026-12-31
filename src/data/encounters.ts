@@ -36,6 +36,8 @@ export const ENCOUNTERS: Record<EncounterId, Encounter> = {
     name: 'Captain’s chest',
     description: 'Stay close until it melts. They will not wait for you',
     monsterCount: [900, 900],
+    // about as many as come while someone opens it, so that waiting is not worth it
+    xpCount: [130, 230],
     crowdSize: [28, 54],
     frozenGroups: 1,
     cannonCount: 1,

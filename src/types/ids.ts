@@ -98,11 +98,14 @@ export type HordeKind =
   | 'shieldbearer'
   | 'lampkeeper'
   | 'powderCarrier'
+  | 'drift'
+  | 'snowGiant'
+  | 'snuffer'
   | YellowKind;
 /** What a yellow elite can be. Except for brutes, these only exist as elites. */
 export type YellowKind = 'brute' | 'hauler' | 'twin' | 'icebreaker';
 /** Which monsters an act has. See enemies/horde-mixes.ts. */
-export type HordeMixId = 'drowned' | 'miners' | 'boarders';
+export type HordeMixId = 'drowned' | 'miners' | 'boarders' | 'frozen';
 export type MonsterKind = HordeKind | 'boss';
 export type EliteKind = 'blue' | 'yellow';
 export type BossId = 'bellringer' | 'foreman' | 'vanshee';

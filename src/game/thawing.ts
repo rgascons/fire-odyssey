@@ -9,7 +9,7 @@ import { damageEnemy } from './combat.ts';
 import { emitParticles, emitRing, shakeScreen } from './effects.ts';
 import { enemyHealthScale, state } from './state.ts';
 
-/** How far the warmth of the flame reaches. */
+/** How far the warmth of the flame reaches, if nobody dims it. */
 export const WARMTH_RADIUS = 175;
 export const ICE_COLOR = '#c9f1ff';
 /** Seconds near the flame until something has thawed. */
@@ -25,8 +25,14 @@ export const LANE_LENGTH = 960;
 /** An ordinary monster does not survive this, and an elite loses a good part of its health. */
 const CANNON_DAMAGE = 75;
 
-export function isWarm({ x, y }: Position, reach = WARMTH_RADIUS) {
-  return hypot(x - state.hero.x, y - state.hero.y) < reach;
+/** How far the flame reaches right now. Snuffers dim it. */
+export function warmthRadius() {
+  return WARMTH_RADIUS * state.warmth;
+}
+
+/** Whether the flame reaches something, or whether it is within a share of that. */
+export function isWarm({ x, y }: Position, share = 1) {
+  return hypot(x - state.hero.x, y - state.hero.y) < warmthRadius() * share;
 }
 
 /** Locks a monster in a block of ice. Nothing can hurt it before it has broken out. */
@@ -63,7 +69,7 @@ export function updateCannons({ cannons }: Glacier, deltaSeconds: number) {
       if (cannon.fuseSeconds <= 0) {
         fireCannon(cannon);
       }
-    } else if (cannon.restSeconds === 0 && isWarm(cannon, WARMTH_RADIUS * 0.75)) {
+    } else if (cannon.restSeconds === 0 && isWarm(cannon, 0.75)) {
       cannon.thaw += deltaSeconds / CANNON_SECONDS;
       if (cannon.thaw >= 1) {
         cannon.fuseSeconds = FUSE_SECONDS;

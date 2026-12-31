@@ -12,6 +12,7 @@ import type {
   Orb,
   Pickaxe,
   Shot,
+  SnowHeap,
   Stowaway,
   Telegraph,
   Wisp,
@@ -20,6 +21,7 @@ import type {
   AffixId,
   BoonId,
   ClassId,
+  HordeKind,
   CurseId,
   EliteKind,
   EvolutionId,
@@ -228,6 +230,9 @@ export interface RunState {
   shots: Shot[];
   orbs: Orb[];
   firePatches: FirePatch[];
+  snowHeaps: SnowHeap[];
+  /** How far the player's flame warms, as a share of its usual reach. */
+  warmth: number;
   telegraphs: Telegraph[];
   delayedActions: DelayedAction[];
   drops: Drop[];
@@ -239,6 +244,8 @@ export interface RunState {
   isFirstActWin: boolean;
   /** Whether this ride was the first to reach the end of the line. */
   isFirstRideWin: boolean;
+  /** Monsters whose trick has been explained in this run. Once is enough. */
+  explained: Set<HordeKind>;
   /** A secret class that joined the player in this run. */
   freedClass: ClassId | null;
 

@@ -3,11 +3,13 @@ import type { EliteEnemy, Enemy, Gate, HitOptions, Pack } from '../types/index.t
 import { sounds } from '../core/sound.ts';
 import { hypot, random, randomBetween } from '../core/utils.ts';
 import { bossDamageMultiplier, bossHealthFloor, finishBossFight } from '../enemies/boss.ts';
+import { leaveSnow } from '../enemies/drifts.ts';
 import { populateZone } from '../enemies/horde.ts';
 import { hangingMultiplier } from '../enemies/hauler.ts';
 import { lamplightMultiplier } from '../enemies/lamplight.ts';
 import { lightFuse } from '../enemies/powder.ts';
 import { isBlockedByShield, wearShield } from '../enemies/shield.ts';
+import { giveBackWhatItTook } from '../enemies/snuffers.ts';
 import { enrageTwinOf } from '../enemies/twins.ts';
 import { logEvent, saveRun } from '../save/log.ts';
 import { TUNING } from '../tuning.ts';
@@ -203,6 +205,12 @@ function burstApart(enemy: Enemy, options: HitOptions) {
   }
   if (enemy.kind === 'powderCarrier') {
     lightFuse(enemy);
+  }
+  if (enemy.kind === 'drift') {
+    leaveSnow(enemy);
+  }
+  if (enemy.kind === 'snuffer') {
+    giveBackWhatItTook(enemy);
   }
 }
 

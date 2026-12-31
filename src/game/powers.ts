@@ -6,6 +6,7 @@
 import type { Enemy, Point, Position, PowerId } from '../types/index.ts';
 import { playTone } from '../core/sound.ts';
 import { hypot, keysOf, pickRandom, random, randomBetween, TAU } from '../core/utils.ts';
+import { dimmedRechargeFactor } from '../enemies/snuffers.ts';
 import { canBeHit, damageEnemy, explode } from './combat.ts';
 import { emitParticles, emitRing } from './effects.ts';
 import { castStormBell, freezeEnemy, pullIntoSmoke } from './evolutions.ts';
@@ -186,7 +187,7 @@ function desperateFactor() {
 
 /** What the pauses between casts are multiplied by: the shorter, the faster the powers. */
 export function rechargeFactor() {
-  return state.totals.cooldown / (1 + state.frenzy);
+  return (state.totals.cooldown * dimmedRechargeFactor()) / (1 + state.frenzy);
 }
 
 /**

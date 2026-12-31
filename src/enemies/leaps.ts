@@ -32,10 +32,15 @@ function leapTypeOf(enemy: LeapingEnemy): MonsterLeapType | null {
   if (enemy.elite === 'yellow') {
     return enemy.kind === 'twin' ? LEAP_TYPES.twin : LEAP_TYPES.elite;
   }
-  if (enemy.kind === 'runner' || enemy.kind === 'brute' || enemy.kind === 'powderCarrier') {
-    return LEAP_TYPES[enemy.kind];
+  switch (enemy.kind) {
+    case 'runner':
+    case 'brute':
+    case 'snowGiant':
+    case 'powderCarrier':
+      return LEAP_TYPES[enemy.kind];
+    default:
+      return null;
   }
-  return null;
 }
 
 /**
@@ -159,7 +164,7 @@ function land(enemy: LeapingEnemy, leap: MonsterLeap) {
     enemy.abilityCooldown = randomBetween(...type.cooldownRange);
     enemy.stunSeconds = hasHurt ? 0.2 : missStunSeconds(type);
   }
-  if (enemy.kind === 'brute') {
+  if (enemy.kind === 'brute' || enemy.kind === 'snowGiant') {
     sounds.slam();
     shakeScreen(4);
   }

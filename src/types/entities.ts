@@ -191,6 +191,13 @@ export interface EnemyBase extends Position {
   charge?: Charge | null;
   /** The block of ice it is locked in. At 1 it has thawed. */
   ice?: { thaw: number };
+  /** Whether a Snuffer has frozen it again, which happens only once, and which one it was. */
+  hasBeenRefrozen?: boolean;
+  frozenBy?: Enemy;
+  /** Only for Snuffers: until the raised snuffer comes down. */
+  snuffSeconds?: number;
+  /** Only for Snuffers: whether it has taken part in the fight yet. */
+  hasJoined?: boolean;
   /** Only for Haulers: hangs over the edge of the train until then, and takes more damage. */
   hangingUntil?: number;
   /** Close to a lampkeeper, and so hard to hurt. */
@@ -387,6 +394,14 @@ export interface Shot extends Position {
   push?: number;
   /** What the run log calls it. */
   source?: string;
+}
+
+/** Snow that is left of Drifts. */
+export interface SnowHeap extends Position {
+  /** How many Drifts are in it. It gets less as it melts. */
+  snow: number;
+  /** How long it has been shaking, because a giant is about to get up. */
+  risingSeconds: number;
 }
 
 /** A powder keg the player left behind. */

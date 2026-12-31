@@ -70,7 +70,7 @@ The last wave is a boss fight in a map of its own: [`src/game/finale.ts`](../src
 
 - [`horde.ts`](../src/enemies/horde.ts) fills each zone with sleeping groups, and sends ambushes and the drowned. Which monsters an act has is in [`horde-mixes.ts`](../src/enemies/horde-mixes.ts).
 - [`director.ts`](../src/enemies/director.ts) saves up credits over time and spends them on roaming elite packs.
-- [`enemies.ts`](../src/enemies/enemies.ts) moves everyone. What only some of them do is in `leaps.ts`, `acolyte.ts` and `modifiers.ts`, and for the mines in `digger.ts`, `shield.ts`, `lamplight.ts` and `powder.ts`. Yellow elites with an attack of their own are in `hauler.ts` and `twins.ts`, with their cord in `cord.ts`.
+- [`enemies.ts`](../src/enemies/enemies.ts) moves everyone. What only some of them do is in `leaps.ts`, `acolyte.ts` and `modifiers.ts`, and for the mines in `digger.ts`, `shield.ts`, `lamplight.ts` and `powder.ts`. Yellow elites with an attack of their own are in `hauler.ts` and `twins.ts`, with their cord in `cord.ts`. The crews of the frozen sea are in [`drifts.ts`](../src/enemies/drifts.ts), with their snow, and [`snuffers.ts`](../src/enemies/snuffers.ts).
 - [`boss.ts`](../src/enemies/boss.ts) runs the boss fight. What each boss does is in [`bellringer.ts`](../src/enemies/bellringer.ts), [`foreman.ts`](../src/enemies/foreman.ts) and [`vanshee.ts`](../src/enemies/vanshee.ts), whose arena is a chamber of the glacier: state machines with one function per state, which share [`boss-moves.ts`](../src/enemies/boss-moves.ts). Two can fight at once: each `BossFight` then has the other as its `partner`, and `bossFights()` lists both.
 
 ## Drawing

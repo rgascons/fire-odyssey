@@ -1,11 +1,19 @@
 /** The frozen things of the glacier: gates, cannons and their lanes, the chest, and warmth. */
-import type { Enemy, FrozenCannon, FrozenGate, Glacier, Point } from '../types/index.ts';
+import type { Enemy, FrozenCannon, FrozenGate, Glacier, Point, SnowHeap } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { TAU } from '../core/utils.ts';
 import { ENCOUNTERS, REWARDS } from '../data/encounters.ts';
 import { CHARGE_LENGTH, CHARGE_WIDTH } from '../enemies/icebreaker.ts';
+import { heapRadius, RISING_SECONDS } from '../enemies/drifts.ts';
+import { SNUFF_RADIUS, SNUFF_SECONDS } from '../enemies/snuffers.ts';
 import { state } from '../game/state.ts';
-import { BLAST_SECONDS, LANE_LENGTH, LANE_WIDTH, WARMTH_RADIUS } from '../game/thawing.ts';
+import {
+  BLAST_SECONDS,
+  LANE_LENGTH,
+  LANE_WIDTH,
+  WARMTH_RADIUS,
+  warmthRadius,
+} from '../game/thawing.ts';
 import { drawDisc, drawOutlinedText, strokeLine, traceSlice } from './shapes.ts';
 import { drawSprite, getSprite } from './sprites.ts';
 import { toScreen, viewWidth, zoom } from './view.ts';
@@ -26,7 +34,10 @@ function drawThaw(x: number, y: number, radius: number, thaw: number) {
 /** How far the flame warms, which is what everything here is about. */
 function drawWarmth(now: number) {
   const { x, y } = state.hero;
-  const radius = WARMTH_RADIUS + Math.sin(now / 230) * 3;
+  const isDimmed = state.warmth < 0.9;
+  // it flickers and turns cold at the edge while somebody drinks from it
+  const flicker = isDimmed ? Math.sin(now / 37) * 5 : 0;
+  const radius = warmthRadius() + Math.sin(now / 230) * 3 + flicker;
   const gradient = context.createRadialGradient(x, y, radius * 0.2, x, y, radius);
   gradient.addColorStop(0, `${FLAME_COLOR}40`);
   gradient.addColorStop(1, `${FLAME_COLOR}08`);
@@ -34,7 +45,7 @@ function drawWarmth(now: number) {
   context.beginPath();
   context.arc(x, y, radius, 0, TAU);
   context.fill();
-  drawDisc(x, y, radius, null, `${FLAME_COLOR}66`, 2);
+  drawDisc(x, y, radius, null, isDimmed ? '#8fd0ffcc' : `${FLAME_COLOR}66`, isDimmed ? 4 : 2);
 }
 
 /** Where a cannon will fire: hardly visible while it is frozen, and bright just before the shot. */
@@ -89,6 +100,26 @@ export function drawGlacierGround(now: number, glacier: Glacier) {
     drawThaw(glacier.chest.x, glacier.chest.y, WARMTH_RADIUS * 0.62, glacier.chest.thaw);
   }
   state.enemies.forEach((enemy) => drawChargeLane(enemy, now));
+  state.enemies.forEach(drawSnuffing);
+}
+
+/** The cold closes in on a Snuffer until it lets go. */
+function drawSnuffing({ x, y, snuffSeconds }: Enemy) {
+  if (!snuffSeconds) {
+    return;
+  }
+  drawDisc(x, y, SNUFF_RADIUS, '#bfeaff22', '#bfeaff', 3);
+  drawDisc(x, y, SNUFF_RADIUS * (snuffSeconds / SNUFF_SECONDS), null, '#ffffff', 4);
+}
+
+/** Snow that shakes harder and harder before it gets up. */
+function drawHeap(heap: SnowHeap, now: number) {
+  const urgency = heap.risingSeconds / RISING_SECONDS;
+  const shake = Math.sin(now / 17 + heap.x) * 5 * urgency;
+  drawSprite(getSprite('snowHeap'), heap.x + shake, heap.y - shake, {
+    scale: (heapRadius(heap) / 18) * (1 + 0.25 * urgency),
+    stretch: 1 + 0.15 * urgency,
+  });
 }
 
 /** Everything of it that stands up, with how far back it is. */
@@ -96,6 +127,7 @@ export function glacierDrawables(now: number, glacier: Glacier) {
   const things = [
     ...glacier.gates.map((gate) => ({ ...gate, draw: () => drawGate(gate, now) })),
     ...glacier.cannons.map((cannon) => ({ ...cannon, draw: () => drawCannon(cannon) })),
+    ...state.snowHeaps.map((heap) => ({ ...heap, draw: () => drawHeap(heap, now) })),
   ];
   const { chest } = glacier;
   if (chest) {

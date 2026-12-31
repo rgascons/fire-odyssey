@@ -6,6 +6,13 @@ import { TAU } from '../core/utils.ts';
 import { drawBarrel, drawEyes, drawPrism, shadeColor, type SpriteContext } from './blocks.ts';
 import { HERO_PAINTERS } from './hero-painters.ts';
 
+/** Dark eyes, for monsters who are too pale for bright ones. */
+function drawCoalEyes(context: SpriteContext, x: number, y: number, size: number) {
+  context.fillStyle = '#1d2a3a';
+  context.fillRect(x - size, y - size, size * 1.6, size * 2);
+  context.fillRect(x + size * 1.5, y - size + 1, size * 1.6, size * 2);
+}
+
 /** A painter for each sprite. `color` is only used by those that come in several colors. */
 export const SPRITE_PAINTERS = {
   grunt(context: SpriteContext, color: string) {
@@ -105,6 +112,54 @@ export const SPRITE_PAINTERS = {
     context.fillStyle = '#ffd23f';
     context.beginPath();
     context.arc(16, -40, 3.5, 0, TAU);
+    context.fill();
+  },
+  /** A handful of snow with a bad temper. */
+  drift(context: SpriteContext, color: string) {
+    drawPrism(context, 0, 0, 12, 10, color, 0.75);
+    drawPrism(context, 1, -9, 8, 8, shadeColor(color, 0.08), 0.6);
+    drawCoalEyes(context, -2, -12, 1.9);
+  },
+  snowHeap(context: SpriteContext) {
+    drawPrism(context, -8, 3, 9, 7, '#dcebf5', 0.4);
+    drawPrism(context, 9, 3, 8, 6, '#e6f2f9', 0.4);
+    drawPrism(context, 0, 0, 13, 12, '#f4fbff', 0.35);
+  },
+  /** Packed snow, with the mast and the nets of a ship frozen into it. */
+  snowGiant(context: SpriteContext, color: string) {
+    drawPrism(context, -17, -34, 2.5, 42, '#6b4a32', 0.8); // a broken mast in its back
+    drawPrism(context, 0, 0, 25, 24, color, 0.92);
+    drawPrism(context, 0, -22, 21, 20, shadeColor(color, 0.05), 0.8);
+    drawPrism(context, -26, -10, 9, 21, shadeColor(color, -0.08), 0.7);
+    drawPrism(context, 26, -10, 9, 21, shadeColor(color, -0.08), 0.7);
+    drawPrism(context, 0, -41, 12, 13, shadeColor(color, 0.1), 0.75);
+    drawPrism(context, 12, -36, 3, 13, '#bfeaff', 0.05);
+    drawPrism(context, -12, -36, 3, 10, '#bfeaff', 0.05);
+    drawCoalEyes(context, -4, -46, 2.8);
+  },
+  /** Thin and hooded, with a candle snuffer on a pole that is taller than itself. */
+  snuffer(context: SpriteContext, color: string) {
+    drawPrism(context, 0, 0, 10, 34, color, 0.55);
+    drawPrism(context, 0, -32, 7.5, 14, shadeColor(color, 0.12), 0.45);
+    context.fillStyle = '#0e1420';
+    context.beginPath();
+    context.ellipse(-1, -37, 4.2, 4.6, 0, 0, TAU);
+    context.fill();
+    context.fillStyle = '#bfeaff';
+    context.fillRect(-3.5, -38.5, 2, 2.6);
+    context.fillRect(0.5, -37.5, 2, 2.6);
+    context.strokeStyle = '#3b2a22';
+    context.lineWidth = 2.6;
+    context.beginPath();
+    context.moveTo(-12, 0);
+    context.lineTo(-14, -62);
+    context.lineTo(-24, -62);
+    context.stroke();
+    // the bell that goes over the flame
+    drawPrism(context, -25, -46, 8, 15, '#8f9bb0', 0.25);
+    context.fillStyle = '#1b2436';
+    context.beginPath();
+    context.ellipse(-25, -46, 7.5, 3.4, 0, 0, TAU);
     context.fill();
   },
   /** A powder carrier in iron plates, which nothing gets through. */

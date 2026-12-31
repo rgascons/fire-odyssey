@@ -5,6 +5,7 @@ import { clamp, hypot } from '../core/utils.ts';
 import { campStageOf, stageName } from '../data/acts.ts';
 import { FURIOUS, HOOKING, LEAPING, MODIFIERS, RAMMING } from '../data/modifiers.ts';
 import { isBossFightActive } from '../enemies/boss.ts';
+import { isDrinking } from '../enemies/snuffers.ts';
 import { currentAct, state } from '../game/state.ts';
 import { CANNON_OFFSET, isDocked } from '../world/rival-train.ts';
 import { drawGlacierLabels } from './glacier.ts';
@@ -22,6 +23,9 @@ const BAR_HEIGHTS: Record<HordeKind, number> = {
   shieldbearer: 58,
   lampkeeper: 66,
   powderCarrier: 48,
+  drift: 30,
+  snowGiant: 74,
+  snuffer: 66,
   hauler: 70,
   icebreaker: 78,
   twin: 60,
@@ -33,6 +37,25 @@ const HINT_DISTANCE = 230;
 function drawLabel(text: string, [x, y]: Point) {
   context.font = `700 16px ${FONT}`;
   drawOutlinedText(text, x, y, '#f3ead8', 4);
+}
+
+// ---------- Snuffers ----------
+
+/** Named while they are up to something, so that players know whom to look for. */
+function drawSnufferNames() {
+  context.textAlign = 'center';
+  for (const enemy of state.enemies) {
+    if (!isDrinking(enemy)) {
+      continue;
+    }
+    const [x, y] = toScreen(enemy.x, enemy.y, 84 * enemy.scale);
+    context.font = `800 15px ${FONT}`;
+    if (enemy.snuffSeconds) {
+      drawOutlinedText('Freezing them again', x, y, '#bfeaff', 4);
+    } else {
+      drawOutlinedText('Snuffer', x, y, '#ffb04a', 4);
+    }
+  }
 }
 
 // ---------- elites ----------
@@ -263,6 +286,7 @@ function drawArrow() {
 /** Draws all text and signs, over everything else. */
 export function drawLabels() {
   drawEliteTags();
+  drawSnufferNames();
   drawFloatingTexts();
   drawHints();
   if (state.glacier) {

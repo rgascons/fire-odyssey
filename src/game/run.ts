@@ -98,6 +98,8 @@ function createStageState(stage: number, time: number, level: number, kills: num
     shots: [],
     orbs: [],
     firePatches: [],
+    snowHeaps: [],
+    warmth: 1,
     telegraphs: [],
     delayedActions: [],
     drops: [],
@@ -179,6 +181,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     isFirstActWin: false,
     isFirstRideWin: false,
     freedClass: null,
+    explained: new Set(),
 
     nextPackKind: 'blue',
     directorCooldown: 0,

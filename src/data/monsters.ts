@@ -17,6 +17,10 @@ export const MONSTERS: Record<MonsterKind, Monster> = {
   shieldbearer: { health: 28, speed: 58, damage: 9, radius: 19, xp: 4 },
   lampkeeper: { health: 22, speed: 84, damage: 6, radius: 14, xp: 4 },
   powderCarrier: { health: 20, speed: 92, damage: 7, radius: 15, xp: 2 },
+  drift: { health: 8, speed: 104, damage: 5, radius: 12, xp: 1 },
+  // seven Drifts that were not melted in time
+  snowGiant: { health: 190, speed: 58, damage: 16, radius: 30, xp: 12 },
+  snuffer: { health: 52, speed: 96, damage: 6, radius: 14, xp: 8 },
   // these three only exist as yellow elites, who have several times this health
   hauler: { health: 60, speed: 62, damage: 13, radius: 24, xp: 5 },
   icebreaker: { health: 60, speed: 62, damage: 14, radius: 25, xp: 5 },
@@ -26,7 +30,7 @@ export const MONSTERS: Record<MonsterKind, Monster> = {
 
 /** Leaps by the monster that does them. `elite` is for yellow elites, whatever their kind. */
 export const LEAP_TYPES: Record<
-  'runner' | 'brute' | 'digger' | 'powderCarrier' | 'elite' | 'twin',
+  'runner' | 'brute' | 'snowGiant' | 'digger' | 'powderCarrier' | 'elite' | 'twin',
   MonsterLeapType
 > = {
   runner: {
@@ -50,6 +54,18 @@ export const LEAP_TYPES: Record<
     height: 70,
     damageMultiplier: 1.35,
     cooldownRange: [4, 6.5],
+  },
+  /** Slow, high and wide. */
+  snowGiant: {
+    name: 'giant slam',
+    minDistance: 0,
+    maxDistance: 260,
+    windUpSeconds: 0.75,
+    airSeconds: 0.42,
+    landingRadius: 122,
+    height: 95,
+    damageMultiplier: 1.5,
+    cooldownRange: [2.6, 3.8],
   },
   /** Up out of the ground, right where it is. */
   digger: {

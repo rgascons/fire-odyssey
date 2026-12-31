@@ -94,6 +94,29 @@ export const HORDE_MIXES: Record<HordeMixId, HordeMix> = {
     blueElites: (isLate) => (isLate ? ['grunt', 'runner', 'shieldbearer'] : ['grunt', 'runner']),
     yellowElites: ['brute', 'hauler', 'twin'],
   },
+  /** The crews of the frozen sea. */
+  frozen: {
+    pickWaiting: () => 'grunt',
+    pickAmbush: (roll, isLate) => {
+      if (!isLate) {
+        return pickByShare(roll, [
+          ['drift', 0.4],
+          ['runner', 0.2],
+        ]);
+      }
+      return pickByShare(roll, [
+        ['drift', 0.34],
+        ['runner', 0.16],
+        ['snuffer', 0.08],
+        ['shieldbearer', 0.09],
+        ['brute', 0.08],
+        ['acolyte', 0.06],
+      ]);
+    },
+    companions: [],
+    blueElites: (isLate) => (isLate ? ['grunt', 'runner', 'shieldbearer'] : ['grunt', 'runner']),
+    yellowElites: ['brute', 'hauler', 'icebreaker'],
+  },
 };
 
 /** The kind whose share the roll falls into, or a grunt if it falls into none. */
