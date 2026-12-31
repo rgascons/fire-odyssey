@@ -122,6 +122,10 @@ export class BossFighter {
   }
 
   private dangerOfBoss(x: number, y: number, boss: BossEnemy, fight: BossFight, isTarget: boolean) {
+    const search = this.dangerOfSearch(x, y, fight);
+    if (search !== null) {
+      return search;
+    }
     const distance = Math.hypot(boss.x - x, boss.y - y);
     const isHelpless = fight.state === 'stuck' || fight.state === 'crash';
     // powder only puts out his lamp if it goes off in its light
@@ -137,6 +141,20 @@ export class BossFighter {
       danger += dangerOfCharge(x, y, boss, fight.chargeAngle);
     }
     return danger;
+  }
+
+  /** While the Vanshee is frozen or hidden, all that counts is to bring her the flame. */
+  private dangerOfSearch(x: number, y: number, { boss, echoes, stateSeconds }: BossFight) {
+    if (boss?.ice) {
+      return Math.hypot(boss.x - x, boss.y - y) / 90;
+    }
+    const real = echoes.find(({ isReal }) => isReal);
+    if (!real) {
+      return null;
+    }
+    // it takes a moment to hear who is silent, and some never do
+    const hasHeard = stateSeconds < 5.2 && this.noticing.succeedsFor(real);
+    return hasHeard ? Math.hypot(real.x - x, real.y - y) / 90 : 0;
   }
 
   // ---------- dodging ----------

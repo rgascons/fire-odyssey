@@ -50,7 +50,7 @@ const SECONDS_BETWEEN_HITS = 0.32;
 
 /** Whether hits can hurt an enemy at all. Attacks ignore those they cannot, and pass through. */
 export function canBeHit(enemy: Enemy) {
-  return !enemy.isDead && !enemy.isBuried && !enemy.isIronclad;
+  return !enemy.isDead && !enemy.isBuried && !enemy.isIronclad && !enemy.ice;
 }
 
 /** Damage after the player's bonuses, and whether it was a critical hit. */
@@ -185,6 +185,16 @@ export function killEnemy(enemy: Enemy, options: HitOptions) {
     const xp = enemy.xp * TUNING.mapXpMultiplier(currentMapIndex());
     spawnDrop({ kind: 'xp', amount: Math.round(xp) }, enemy.x, enemy.y);
   }
+  burstApart(enemy, options);
+  if (enemy.elite) {
+    rewardElite(enemy);
+  } else if (enemy.xp && state.totals.gilded && !state.glacier && random() < state.totals.gilded) {
+    dropGold(enemy, 1);
+  }
+}
+
+/** Some do not go quietly. */
+function burstApart(enemy: Enemy, options: HitOptions) {
   if (state.evolutions.frost && enemy.slowSeconds > 0) {
     shatterEnemy(enemy);
   }
@@ -193,11 +203,6 @@ export function killEnemy(enemy: Enemy, options: HitOptions) {
   }
   if (enemy.kind === 'powderCarrier') {
     lightFuse(enemy);
-  }
-  if (enemy.elite) {
-    rewardElite(enemy);
-  } else if (enemy.xp && state.totals.gilded && random() < state.totals.gilded) {
-    dropGold(enemy, 1);
   }
 }
 
@@ -234,7 +239,8 @@ function rewardElite(enemy: EliteEnemy) {
   if (enemy.kind === 'twin') {
     enrageTwinOf(enemy);
   }
-  const goldDrops = goldDropsOf(enemy);
+  // in the glacier, everything but XP is a reward for a whole encounter
+  const goldDrops = state.glacier ? 0 : goldDropsOf(enemy);
   for (let index = 0; index < goldDrops; index++) {
     dropGold(enemy, pack.goldMultiplier ?? 1);
   }
@@ -251,7 +257,7 @@ function rewardPack(pack: Pack, lastEnemy: EliteEnemy) {
   const { x, y } = lastEnemy;
   const posterFactor = keepsakeStrength('wantedPoster') || 1;
   const itemChance = TUNING.itemChance * (hasRouteEffect('luck') ? 2 : 1) * posterFactor;
-  const dropsItem = pack.alwaysDropsItem || random() < itemChance;
+  const dropsItem = !state.glacier && (pack.alwaysDropsItem || random() < itemChance);
   const fightSeconds = pack.startedAt ? state.time - pack.startedAt : 0;
   logEvent('pack', {
     elite: pack.kind,
@@ -265,7 +271,9 @@ function rewardPack(pack: Pack, lastEnemy: EliteEnemy) {
   if (dropsItem) {
     spawnDrop({ kind: 'item', item: makeItem(pack.dropsRareItems) }, x, y);
   }
-  spawnDrop({ kind: 'heal', amount: pack.kind === 'blue' ? 8 : 20 }, x, y);
+  if (!state.glacier) {
+    spawnDrop({ kind: 'heal', amount: pack.kind === 'blue' ? 8 : 20 }, x, y);
+  }
   pullAllDrops();
   if (pack.gate) {
     if (pack.startedAt) {

@@ -12,6 +12,9 @@ export const MODIFIERS: Record<ModifierId, Modifier> = {
 /** Shown on yellow elites that leap. Those with Blinking teleport instead. */
 export const LEAPING: Modifier = { name: 'Leaping', color: '#c9f27b' };
 
+/** What Icebreakers do instead of leaping. */
+export const RAMMING: Modifier = { name: 'Ramming', color: '#c9f27b' };
+
 /** What Haulers do instead of leaping, and what becomes of a twin that is left alone. */
 export const HOOKING: Modifier = { name: 'Hooking', color: '#c9f27b' };
 export const FURIOUS: Modifier = { name: 'Furious', color: '#ff4a2e' };

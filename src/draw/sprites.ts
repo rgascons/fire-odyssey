@@ -20,6 +20,7 @@ const spriteCache = new Map<string, HTMLCanvasElement>();
 export const BOSS_COLORS: Record<Boss['sprite'], string> = {
   boss: '#2f6f6a',
   foreman: '#8a5a34',
+  vanshee: '#4a3d78',
 };
 
 export const MONSTER_COLORS: Record<HordeKind, string> = {
@@ -32,6 +33,7 @@ export const MONSTER_COLORS: Record<HordeKind, string> = {
   lampkeeper: '#4a5a4a',
   powderCarrier: '#7a4a62',
   hauler: '#7a5a3a',
+  icebreaker: '#4f6f86',
   twin: '#7a4a3a',
 };
 

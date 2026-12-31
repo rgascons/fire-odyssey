@@ -4,6 +4,7 @@ import type {
   Cord,
   Decoration,
   Drop,
+  Echo,
   EliteEnemy,
   Enemy,
   Gate,
@@ -16,12 +17,14 @@ import type {
 } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { clamp, ISO_SCALE_X, ISO_SCALE_Y, TAU } from '../core/utils.ts';
+import { VANSHEE } from '../data/boss.ts';
 import { TILESETS } from '../data/tiles.ts';
 import { JUMP_SECONDS } from '../enemies/cord.ts';
 import { isHanging } from '../enemies/hauler.ts';
 import { isLitLamp } from '../enemies/lamplight.ts';
 import { bossFights, bossOf, state } from '../game/state.ts';
 import { drawPrism } from './blocks.ts';
+import { drawIceBlock, glacierDrawables } from './glacier.ts';
 import { drawBossLamp } from './lamps.ts';
 import { drawAt, fillCircle, fillPolygon, strokeLine } from './shapes.ts';
 import { BOSS_COLORS, drawSprite, getSprite, MONSTER_COLORS } from './sprites.ts';
@@ -75,6 +78,23 @@ function heightWithCord({ phase, secondsLeft }: Cord) {
   return phase === 'spin' ? SPIN_HEIGHT : 0;
 }
 
+/** The Vanshee never touches the ground. */
+function floatingHeight(seconds: number) {
+  return 12 + Math.sin(seconds * 2.4) * 6;
+}
+
+/** One of several Vanshees. They all look the same: only what they do gives her away. */
+function drawEcho({ x, y, thaw }: Echo) {
+  const { hero } = state;
+  context.globalAlpha = 0.72 - 0.3 * thaw;
+  drawSprite(getSprite('vanshee'), x, y, {
+    height: floatingHeight(state.time + x),
+    scale: VANSHEE.scale,
+    isFlipped: hero.x - hero.y < x - y,
+  });
+  context.globalAlpha = 1;
+}
+
 /** Its height above the ground: along its jump, or bobbing as it walks. */
 function monsterHeight(enemy: Enemy) {
   const { leap } = enemy;
@@ -83,6 +103,9 @@ function monsterHeight(enemy: Enemy) {
   }
   if (isHanging(enemy)) {
     return -HANGING_DEPTH;
+  }
+  if (enemy.isBoss && enemy.fight.id === 'vanshee') {
+    return enemy.ice ? 0 : floatingHeight(state.time);
   }
   if (enemy.elite && enemy.cord && enemy.cord.phase !== 'slack') {
     return heightWithCord(enemy.cord);
@@ -155,7 +178,9 @@ function drawInHole({ x, y, radius }: Obstacle, draw: () => void) {
 
 function drawMonster(enemy: Enemy, now: number) {
   if (enemy.isBuried) {
-    drawMound(enemy, now);
+    if (!enemy.isBoss || enemy.fight.echoes.length === 0) {
+      drawMound(enemy, now);
+    }
     return;
   }
   const { shield } = enemy;
@@ -206,6 +231,7 @@ function drawMonsterBody(enemy: Enemy, now: number) {
     drawSprite(ice, enemy.x, enemy.y, { scale: 0.8 * enemy.scale });
     context.globalAlpha = 1;
   }
+  drawIceBlock(enemy);
   if (enemy.stunSeconds > 0.05 && !enemy.leap) {
     drawStunStars(enemy, now);
   }
@@ -346,7 +372,7 @@ function drawScenery({ kind, x, y, scale }: Decoration) {
     return; // these lie flat, and are drawn with the ground
   }
   const color = kind === 'arch' ? TILESETS[state.route.tile].archColor : undefined;
-  drawSprite(getSprite(kind, { color }), x, y, { scale: scale * 1.15 });
+  drawSprite(getSprite(kind, { color }), x, y, { scale: scale * (kind === 'wreck' ? 1.9 : 1.15) });
 }
 
 function gateColor(gate: Gate) {
@@ -471,6 +497,11 @@ function collectDrawables(now: number): Drawable[] {
   for (const enemy of state.enemies) {
     add(enemy.x, enemy.y, () => drawMonster(enemy, now));
   }
+  if (state.glacier) {
+    for (const { x, y, draw } of glacierDrawables(now, state.glacier)) {
+      add(x, y, draw);
+    }
+  }
   for (const obstacle of map.obstacles) {
     add(obstacle.x, obstacle.y, () => drawObstacle(obstacle));
   }
@@ -501,6 +532,9 @@ function collectDrawables(now: number): Drawable[] {
   }
   for (const pickaxe of state.pickaxes) {
     add(pickaxe.x, pickaxe.y, () => drawPickaxe(pickaxe, now));
+  }
+  for (const echo of bossFights().flatMap(({ echoes }) => echoes)) {
+    add(echo.x, echo.y, () => drawEcho(echo));
   }
   for (const scythe of state.scythes) {
     add(scythe[0], scythe[1], () => drawScythe(scythe));

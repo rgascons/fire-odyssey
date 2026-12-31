@@ -250,6 +250,65 @@ function paintCarriedLantern(context: SpriteContext) {
   drawPrism(context, 26, -36, 5.6, 2.5, '#4d5a66', 0.95);
 }
 
+/** Floats above the ground in a torn dress, with long white hair, and never stops singing. */
+function paintVanshee(context: SpriteContext) {
+  // hair that the wind blows back, behind everything
+  for (const [endX, endY, color] of [
+    [-30, -14, '#b9c6de'],
+    [-34, -26, '#d5deee'],
+    [-29, -38, '#f4f8ff'],
+  ] as const) {
+    context.strokeStyle = color;
+    context.lineWidth = 7;
+    context.lineCap = 'round';
+    context.beginPath();
+    context.moveTo(-1, -44);
+    context.quadraticCurveTo(-15, -46, endX, endY);
+    context.stroke();
+  }
+  // the torn hem, which ends before the ground
+  context.fillStyle = '#2c2446';
+  context.beginPath();
+  context.moveTo(-15, -14);
+  for (const [x, y] of [
+    [-13, 2],
+    [-8, -5],
+    [-4, 7],
+    [1, -4],
+    [6, 5],
+    [9, -5],
+    [14, 1],
+    [15, -14],
+  ]) {
+    context.lineTo(x, y);
+  }
+  context.fill();
+  drawPrism(context, 0, -10, 14, 22, '#4a3d78', 0.5);
+  // arms held out, with ice for hands
+  drawPrism(context, 13, -22, 3.5, 10, '#5d4f92', 0.9);
+  drawPrism(context, 18, -27, 3.2, 9, '#bfeaff', 0.1);
+  drawPrism(context, -11, -20, 3.5, 9, '#3f3468', 0.9);
+  // a pale face with an open mouth
+  drawPrism(context, 1, -30, 8, 13, '#e3ecf7', 0.85);
+  drawPrism(context, -2, -41, 9.5, 6, '#f4f8ff', 0.6);
+  paintCircle(context, -1, -39, 2.6, '#1b1430');
+  paintCircle(context, 6, -38, 2.6, '#1b1430');
+  paintCircle(context, -0.6, -39.2, 1.2, '#8fe9ff');
+  paintCircle(context, 6.4, -38.2, 1.2, '#8fe9ff');
+  context.fillStyle = '#1b1430';
+  context.beginPath();
+  context.ellipse(3, -31.5, 2.4, 3.6, 0, 0, TAU);
+  context.fill();
+  // a crown of ice
+  for (const [x, height] of [
+    [-7, 9],
+    [-1, 14],
+    [5, 9],
+  ]) {
+    drawPrism(context, x, -46, 2.6, height, '#bfeaff', 0.05);
+  }
+}
+
 export const HERO_PAINTERS: Record<ClassId, (context: SpriteContext) => void> = {
   lamplighter(context) {
     paintHoodedFigure(context, '#ff6b4a', '#f3ead8');
@@ -275,4 +334,5 @@ export const HERO_PAINTERS: Record<ClassId, (context: SpriteContext) => void> = 
   sapper: paintSapper,
   delver: paintDelver,
   canary: paintCanary,
+  vanshee: paintVanshee,
 };

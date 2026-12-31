@@ -13,16 +13,20 @@ Every fire has gone out but one. The last flame came down from the sky to the pl
 
 ## The way
 
-| Act       | Place                                            | State                     |
-| --------- | ------------------------------------------------ | ------------------------- |
-| 1         | The Drowned Causeway, where the flame comes down | Built                     |
-| 2         | The Bellmetal Mines under it                     | Built                     |
-| Between   | The last train, up into the snow                 | Built                     |
-| 3         | The frozen sea, at the foot of the mountain      | Decided, not designed yet |
-| 4         | Mount Galleon                                    | An idea                   |
-| 5, finale | The Lamplighter's Tomb                           | An idea                   |
+| Act       | Place                                            | State                        |
+| --------- | ------------------------------------------------ | ---------------------------- |
+| 1         | The Drowned Causeway, where the flame comes down | Built                        |
+| 2         | The Bellmetal Mines under it                     | Built                        |
+| Between   | The last train, up into the snow                 | Built                        |
+| 3         | The frozen sea, at the foot of the mountain      | The glacier can be tried out |
+| 4         | Mount Galleon                                    | An idea                      |
+| 5, finale | The Lamplighter's Tomb                           | An idea                      |
 
-**The frozen sea:** the sea once reached up to the mountain, and froze. The train ends in the snow at its edge. The player crosses the ice between stranded ships towards Mount Galleon, which has its name from the ship that lies wrecked on it. The first idea for how it plays: ice to slide on, which breaks under heavy slams, and ships to fight through.
+**The frozen sea:** _"Every ship that went looking for fire stopped here."_ The sea once reached up to the mountain, and froze. The train ends in the snow at its edge. The player melts a way through the glacier at its edge, past stranded ships, and goes on over the frozen lake to the ship of 'One Eye' Gloom. The act ends at the foot of Mount Galleon, which has its name from the ship that lies wrecked on it, and looks bigger behind every map. The crews froze with their ships.
+
+**'One Eye' Gloom** is captain of a ship that is stuck in the ice, and frozen to its wheel. Gloom does not hate the player, but wants the flame to sail home.
+
+**The Vanshee** is a secret (see [gameplay](gameplay.md#a-secret-in-the-glacier)). She sang to the ships, until the sea froze to listen. Her name is meant to be spelled like that: she vanishes.
 
 ## How it is told
 
@@ -43,7 +47,7 @@ The words of the opening are in [`src/ui/story.ts`](../src/ui/story.ts).
 
 - Who the Lamplighter was, and why his tomb ends the horror. The first class is a Lamplighter too, which may mean something.
 - What put out all the other fires, and what the monsters want from this one.
-- What the frozen sea was before it froze, and who sailed on it.
+- Where Gloom's home is, and what happened to the other eye.
 
 ## Names that players never see
 

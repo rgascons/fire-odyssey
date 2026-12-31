@@ -2,7 +2,7 @@
 import type { ClassId, Hero, PaceCounters, Route, RunState } from '../types/index.ts';
 import { average, pickRandom } from '../core/utils.ts';
 import { sounds } from '../core/sound.ts';
-import { CLASSES, DEFAULT_CLASS } from '../data/classes.ts';
+import { DEFAULT_CLASS, startingPowersOf } from '../data/classes.ts';
 import { GATE_GUARDS } from '../data/monsters.ts';
 import { ACTS, campStageOf, lastStageOf } from '../data/acts.ts';
 import { BOONS, CURSES } from '../data/routes.ts';
@@ -52,6 +52,8 @@ function createHero(): Hero {
     velocityX: 0,
     velocityY: 0,
     nextFireHitAt: 0,
+    slideX: 0,
+    slideY: 0,
   };
 }
 
@@ -134,6 +136,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     map: null!,
     ride: null,
     opening: null,
+    glacier: null,
     totals: null!,
     time: 0,
     hero: createHero(),
@@ -157,7 +160,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     eliteKills: 0,
     act,
     classId,
-    powers: { [CLASSES[classId].startingPower]: 1 },
+    powers: Object.fromEntries(startingPowersOf(classId).map((id) => [id, 1])),
     evolutions: {},
     items: {},
     stats: {},
@@ -175,6 +178,7 @@ function createRunState(classId: ClassId, act: number): RunState {
     bossCrashes: 0,
     isFirstActWin: false,
     isFirstRideWin: false,
+    freedClass: null,
 
     nextPackKind: 'blue',
     directorCooldown: 0,
@@ -199,7 +203,6 @@ function createRunState(classId: ClassId, act: number): RunState {
     frenzySeconds: 0,
     rammedEnemies: new Set(),
     shield: 0,
-    ticketsEarned: 0,
 
     screenShake: 0,
     slowMotionSeconds: 0,
@@ -286,6 +289,8 @@ function placeHeroAtStart(hero: Hero) {
   hero.slowSeconds = 0;
   hero.dashSeconds = 0;
   hero.nextFireHitAt = 0;
+  hero.slideX = 0;
+  hero.slideY = 0;
   hero.dodgeCooldown = 0;
   // more than anyone can hold: the first tick lowers it to the player's maximum
   hero.dodgesReady = Infinity;

@@ -76,19 +76,25 @@ export function rideOnTrain() {
 
 /** Which monsters turn up where the player is. */
 export function currentMonsters(): HordeMixId {
-  return state.ride ? 'boarders' : currentAct().monsters;
+  return state.ride || state.glacier ? 'boarders' : currentAct().monsters;
 }
 
 /** What the player sees of where they are, such as "Map 4" or "Wave 2". */
 export function currentStageName() {
+  if (state.glacier) {
+    return 'The glacier';
+  }
   return state.ride ? `Wave ${state.stage + 1}` : stageName(currentAct(), state.stage);
 }
 
 /**
- * The current map, counting from 0 and leaving out the camp. On the train, how many maps its waves
- * so far are worth, which need not be a whole number.
+ * The current map, counting from 0 and leaving out the camp. On the train and in the glacier, how
+ * many maps the way so far is worth, which need not be a whole number.
  */
 export function currentMapIndex() {
+  if (state.glacier) {
+    return TUNING.glacierProgress(state.glacier.number);
+  }
   if (state.ride) {
     return state.map?.arena ? TUNING.finaleProgress : TUNING.waveProgress(state.stage);
   }
@@ -97,12 +103,13 @@ export function currentMapIndex() {
 
 /** How far into the act the player has come, in maps: 0 at the start, 4 at the end. */
 export function runProgress() {
-  return (state.ride ? 0 : state.bestProgress) + currentMapIndex();
+  return (state.ride || state.glacier ? 0 : state.bestProgress) + currentMapIndex();
 }
 
 /** What enemy damage is multiplied by at this point in the run. */
 export function enemyDamageScale() {
-  return TUNING.enemyDamageScale(runProgress() + currentAct().startProgress);
+  const extra = state.glacier ? TUNING.glacierDamage : 1;
+  return extra * TUNING.enemyDamageScale(runProgress() + currentAct().startProgress);
 }
 
 /** What enemy health is multiplied by at a given point in the act. */

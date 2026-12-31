@@ -8,15 +8,15 @@ import { bank } from '../save/bank.ts';
 import { showMessage } from '../ui/hud.ts';
 import { canBeHit, damageEnemy } from './combat.ts';
 import { emitParticles, emitRing } from './effects.ts';
-import { evolutionsOfAct } from './power-pool.ts';
+import { possibleEvolutions } from './power-pool.ts';
 import { BOLT_SPEED, findNearestEnemies, smokeRadius } from './powers.ts';
 import { currentAct, state } from './state.ts';
 
 /** Comets leave no more fire while this many patches are burning. */
 const MAX_COMET_PATCHES = 150;
 const COMET_PATCH_SPACING = 75;
-/** Nothing shatters while this many shots are in the air, or it would never end. */
-const MAX_SHOTS_TO_SHATTER = 90;
+/** Nothing shatters while this many shards are in the air, or it would never end. */
+const MAX_SHARDS_TO_SHATTER = 90;
 const SHARD_COUNT = 5;
 const SHARD_SPEED = 460;
 
@@ -45,7 +45,7 @@ export function readyEvolutions() {
   if (!areEvolutionsUnlocked()) {
     return [];
   }
-  return evolutionsOfAct(state.act).filter((id) => {
+  return possibleEvolutions().filter((id) => {
     const hasRank = (state.powers[id] ?? 0) >= neededRank();
     const hasPartner = Boolean(state.powers[EVOLUTIONS[id].partner]);
     return hasRank && hasPartner && !state.evolutions[id];
@@ -58,7 +58,7 @@ export function evolutionHint(id: PowerId) {
     return '';
   }
   const hints: string[] = [];
-  const waitingEvolutions = evolutionsOfAct(state.act).filter((other) => !state.evolutions[other]);
+  const waitingEvolutions = possibleEvolutions().filter((other) => !state.evolutions[other]);
   for (const other of waitingEvolutions) {
     const { name, partner } = EVOLUTIONS[other];
     if (other === id) {
@@ -160,12 +160,15 @@ export function freezeEnemy(enemy: Enemy) {
 
 /** Glass winter: a slowed monster that dies bursts into ice shards. */
 export function shatterEnemy(enemy: Enemy) {
-  if (state.shots.length > MAX_SHOTS_TO_SHATTER) {
+  const shardCount = state.shots.filter(({ isIceShard }) => isIceShard).length;
+  if (shardCount > MAX_SHARDS_TO_SHATTER) {
     return;
   }
   const rank = state.powers.frost ?? 1;
   const startAngle = random() * TAU;
-  emitParticles(enemy.x, enemy.y, '#c9f1ff', 5);
+  emitParticles(enemy.x, enemy.y, '#c9f1ff', 9);
+  emitRing(enemy.x, enemy.y, 46, 0.22, '#e9fbff', true);
+  sounds.shatter();
   for (let index = 0; index < SHARD_COUNT; index++) {
     const angle = startAngle + (index * TAU) / SHARD_COUNT;
     state.shots.push({

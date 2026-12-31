@@ -1,6 +1,6 @@
 /**
  * Keepsakes: permanent passives that change a rule instead of raising a number. The player brings
- * three into every run. A ticket from the last train unlocks one, and gold improves it twice.
+ * one into every run. The ticket from the last train unlocks one, and gold improves it twice.
  *
  * What they do is in game/keepsakes.ts, or where the rule is that they change. They are offered in
  * this order.
@@ -9,7 +9,7 @@ import type { Keepsake, KeepsakeId } from '../types/index.ts';
 import { makeIcon } from './powers.ts';
 
 /** How many the player can bring into a run. */
-export const KEEPSAKES_PER_RUN = 3;
+export const KEEPSAKES_PER_RUN = 1;
 export const MAX_KEEPSAKE_RANK = 3;
 /** Gold for the second and the third rank. The first costs a ticket. */
 const RANK_PRICES = [1200, 3500];

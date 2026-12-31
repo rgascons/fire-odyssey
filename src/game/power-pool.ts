@@ -1,21 +1,29 @@
 /** Which powers and evolutions a run can have. That depends on its act. */
-import type { EvolutionId, PowerId } from '../types/index.ts';
+import type { ClassId, EvolutionId, PowerId } from '../types/index.ts';
 import { keysOf, random, takeRandom } from '../core/utils.ts';
 import { EVOLUTIONS } from '../data/evolutions.ts';
 import { MAX_POWER_RANK, POWERS } from '../data/powers.ts';
 import { currentAct, keepsakeStrength, state } from './state.ts';
 
-/** All powers of an act. Some only appear from a later act on. */
-export function powersOfAct(act: number): PowerId[] {
-  return keysOf(POWERS).filter((id) => (POWERS[id].firstAct ?? 1) <= act);
+/** All powers of an act. Some only appear from a later act on, or only for one class. */
+export function powersOfAct(act: number, classId?: ClassId): PowerId[] {
+  return keysOf(POWERS).filter((id) => {
+    const { firstAct = 1, onlyFor } = POWERS[id];
+    return firstAct <= act && (!onlyFor || onlyFor === classId);
+  });
 }
 
 /** The evolutions of an act: those with both ingredients in it. */
-export function evolutionsOfAct(act: number): EvolutionId[] {
-  const powers = powersOfAct(act);
+export function evolutionsOfAct(act: number, classId?: ClassId): EvolutionId[] {
+  const powers = powersOfAct(act, classId);
   return keysOf(EVOLUTIONS).filter(
     (id) => powers.includes(id) && powers.includes(EVOLUTIONS[id].partner),
   );
+}
+
+/** The evolutions that can happen in this run. */
+export function possibleEvolutions() {
+  return evolutionsOfAct(state.act, state.classId);
 }
 
 /** How many powers the player can carry. Any number in acts without a limit. */
@@ -34,7 +42,8 @@ export function freePowerSlots() {
  * many as they can, only those.
  */
 export function offerablePowers(): PowerId[] {
-  const candidates = freePowerSlots() > 0 ? powersOfAct(state.act) : keysOf(state.powers);
+  const candidates =
+    freePowerSlots() > 0 ? powersOfAct(state.act, state.classId) : keysOf(state.powers);
   return candidates.filter((id) => (state.powers[id] ?? 0) < MAX_POWER_RANK);
 }
 
@@ -45,7 +54,7 @@ export function offerablePowers(): PowerId[] {
 function matchingPowers(): PowerId[] {
   const { powers, evolutions } = state;
   const matches: PowerId[] = [];
-  for (const id of evolutionsOfAct(state.act)) {
+  for (const id of possibleEvolutions()) {
     const { partner } = EVOLUTIONS[id];
     if (evolutions[id]) {
       continue;

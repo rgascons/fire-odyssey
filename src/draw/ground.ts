@@ -35,6 +35,8 @@ import {
   drawWagonFire,
 } from './beside-train.ts';
 import { drawBossGround } from './boss.ts';
+import { drawGlacierGround } from './glacier.ts';
+import { drawIce } from './ice.ts';
 import { drawLampDarkness } from './lamps.ts';
 import { drawDisc, strokeArc, strokeLine, traceSlice } from './shapes.ts';
 import { drawSprite, getSprite } from './sprites.ts';
@@ -142,6 +144,16 @@ function drawLilyPads({ lilyPadColors, isUnderground }: Tileset) {
   }
 }
 
+/** Some paths are cut into the ground. Their layers go up instead, and show the wall behind. */
+const CARVED_DEPTHS = [-74, -58, -24];
+
+function depthsOf({ isCarved }: Tileset, isRide: boolean) {
+  if (isCarved) {
+    return CARVED_DEPTHS;
+  }
+  return isRide ? WAGON_DEPTHS : SLAB_DEPTHS;
+}
+
 /** The path is a thick slab: three layers from the bottom up, a rim, and the floor. */
 function drawPath(now: number) {
   const tileset = TILESETS[state.route.tile];
@@ -156,7 +168,7 @@ function drawPath(now: number) {
     drawLooseWagon(now, ride);
     drawWheels(ride);
   }
-  const [bottomDepth, lowerDepth, upperDepth] = ride ? WAGON_DEPTHS : SLAB_DEPTHS;
+  const [bottomDepth, lowerDepth, upperDepth] = depthsOf(tileset, ride !== null);
   useGroundTransform(bottomDepth);
   strokeGround(bottomColor, 16);
   useGroundTransform(lowerDepth);
@@ -166,6 +178,7 @@ function drawPath(now: number) {
   useGroundTransform();
   strokeGround(rimColor, 4);
   strokeGround(floorPatternOf(tileset), -6);
+  drawIce(now);
   if (ride) {
     drawCouplings(ride);
     drawPlanks(now, ride);
@@ -215,10 +228,10 @@ function drawHoles() {
   }
 }
 
-/** Rings carved into the floor of the boss arena. */
+/** Rings carved into the floor of the boss arena. Nobody carved the glacier. */
 function drawArena() {
   const { arena } = state.map;
-  if (!arena) {
+  if (!arena || state.glacier) {
     return;
   }
   const { x, y, radius } = arena;
@@ -233,7 +246,7 @@ function drawArena() {
 }
 
 function drawExit(now: number) {
-  if (!isExitOpen() || state.ride) {
+  if (!isExitOpen() || state.ride || state.glacier) {
     return;
   }
   const [x, y] = state.map.exit;
@@ -523,6 +536,9 @@ function drawDodgeGhosts() {
 export function drawGround(now: number) {
   drawPath(now);
   drawPlaces(now);
+  if (state.glacier) {
+    drawGlacierGround(now, state.glacier);
+  }
   drawLampDarkness(now);
   drawLantern(now);
   drawSmoke(now);

@@ -2,13 +2,13 @@
 import { kill, passTime, startTestRun, withFixedRandom } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
-import { RIDE_UNLOCK_ACT, STATION_NAMES, WAVES } from '../src/data/waves.ts';
+import { RIDE_UNLOCK_ACT, WAVES } from '../src/data/waves.ts';
 import { spawnPack } from '../src/enemies/spawn.ts';
 import { keepableItems } from '../src/game/keeping.ts';
 import { makeItem } from '../src/game/items.ts';
-import { startFullRide, startRide } from '../src/game/ride.ts';
+import { startFullRide } from '../src/game/ride.ts';
 import { finishRun, startRun } from '../src/game/run.ts';
-import { TICK_SECONDS, updateGame } from '../src/game/update.ts';
+import { TICK_SECONDS } from '../src/game/update.ts';
 import { openNewRun } from '../src/ui/acts.ts';
 import { acceptInputAfter, chooseAction, dialogElement } from '../src/ui/dialog.ts';
 import { openHelpScreen } from '../src/ui/help.ts';
@@ -32,14 +32,6 @@ function startQuietRide() {
   state.startingPicks = 0;
   state.dialogActions = null;
   return state;
-}
-
-/** Lets the train stop at a station, right after the wave before it. */
-function stopAtStation(station: number) {
-  const run = startQuietRide();
-  run.ride!.station = { phase: 'waiting', name: STATION_NAMES[station - 1], y: 0 };
-  updateGame(TICK_SECONDS);
-  return dialogElement.innerHTML;
 }
 
 beforeEach(() => {
@@ -77,24 +69,6 @@ describe('the last train', () => {
     assert.ok(run.items.ring);
     assert.equal(bank.keptItem, undefined);
     assert.deepEqual(run.keepsakes, { crackedBell: 1 });
-  });
-
-  test('gives every class one ticket per station, and practice none', () => {
-    assert.match(stopAtStation(1), /A ticket!/);
-    assert.equal(bankModule.ticketsLeft(), 1);
-    assert.match(stopAtStation(1), /already has the ticket/);
-    assert.match(stopAtStation(2), /A ticket!/);
-    assert.equal(bankModule.ticketsLeft(), 2);
-    finishRun('died');
-    assert.match(dialogElement.innerHTML, /You found a ticket/);
-    assert.equal(bankModule.ticketsLeft(), 2, 'they are safe, even if the ride is lost');
-
-    startRide('delver');
-    const { state } = game;
-    state.startingPicks = 0;
-    state.ride!.station = { phase: 'waiting', name: STATION_NAMES[0], y: 0 };
-    updateGame(TICK_SECONDS);
-    assert.equal(bankModule.ticketsLeft(), 2);
   });
 
   test('pays all of its gold for a win and half for a loss, and a lost ride keeps an item', () => {
@@ -142,10 +116,12 @@ describe('the last train', () => {
       assert.equal(run.record.result, 'won');
       return dialogElement.innerHTML;
     };
-    assert.match(finishRide(), /the sea is frozen/);
+    assert.match(finishRide(), /the sea is frozen[^]*You found a ticket/);
+    assert.equal(bankModule.ticketsLeft(), 1);
     assert.equal(bankModule.bank.hasFinishedRide, true);
     assert.equal(bankModule.bank.actsBeaten, 2, 'it is not an act');
-    assert.doesNotMatch(finishRide(), /the sea is frozen/, 'only the first time');
+    assert.doesNotMatch(finishRide(), /the sea is frozen|You found a ticket/, 'only once');
+    assert.equal(bankModule.ticketsLeft(), 1);
   });
 
   test('is explained under How to play from then on', () => {

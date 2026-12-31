@@ -125,6 +125,9 @@ class Threats {
         this.avoid({ x, y }, stream.radius + 45, 3);
       }
     }
+    for (const spot of state.map.iceSpots) {
+      this.avoid(spot, spot.radius + 40, 3);
+    }
     for (const shell of state.ride?.rival?.shells ?? []) {
       this.avoid(shell, shell.radius + 25, 3);
       this.checkImpact(shell, shell.radius, shell.secondsLeft);
@@ -136,6 +139,25 @@ class Threats {
     for (const telegraph of state.telegraphs) {
       this.avoid(telegraph, telegraph.radius + 30, 4);
       this.checkImpact(telegraph, telegraph.radius, telegraph.secondsLeft);
+    }
+  }
+
+  /** Steps out of the lane of an Icebreaker, and dodges it if it comes anyway. */
+  avoidCharges() {
+    const { hero } = state;
+    for (const { charge, x, y } of state.enemies) {
+      if (!charge) {
+        continue;
+      }
+      const { directionX, directionY } = charge;
+      const along = (hero.x - x) * directionX + (hero.y - y) * directionY;
+      const across = (hero.x - x) * -directionY + (hero.y - y) * directionX;
+      if (along > -20 && Math.abs(across) < 85) {
+        const side = across > 0 ? 4 : -4;
+        this.x += -directionY * side;
+        this.y += directionX * side;
+        this.mustDodge ||= charge.phase === 'rush' && along < 130 && Math.abs(across) < 60;
+      }
     }
   }
 
@@ -234,6 +256,7 @@ export function moveTowards(goal: Goal, options: BotOptions, eagerness = 1) {
   threats.avoidMarkedGround();
   threats.avoidOrbs();
   threats.avoidHooks();
+  threats.avoidCharges();
   threats.avoidCords();
 
   // a slow wobble keeps it from getting stuck between two pushes

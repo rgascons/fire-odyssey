@@ -32,6 +32,7 @@ import type {
   TileId,
   UpgradeId,
 } from './ids.ts';
+import type { Glacier } from './glacier.ts';
 import type { GameMap } from './map.ts';
 import type { Ride } from './ride.ts';
 import type { RunRecord } from './saves.ts';
@@ -164,6 +165,8 @@ export interface RunState {
   ride: Ride | null;
   /** While it plays, nothing else moves. */
   opening: Opening | null;
+  /** Only in the glacier of the frozen sea. */
+  glacier: Glacier | null;
 
   // ---------- dialogs ----------
   /** Actions of the open dialog. The game stands still while there is one. */
@@ -236,6 +239,8 @@ export interface RunState {
   isFirstActWin: boolean;
   /** Whether this ride was the first to reach the end of the line. */
   isFirstRideWin: boolean;
+  /** A secret class that joined the player in this run. */
+  freedClass: ClassId | null;
 
   // ---------- where monsters come from ----------
   /** Monsters of this zone that have not appeared yet. */
@@ -292,8 +297,6 @@ export interface RunState {
   rammedEnemies: Set<Enemy>;
   /** Health on top of the player's own, which is lost first. */
   shield: number;
-  /** In this run. */
-  ticketsEarned: number;
 
   // ---------- on screen ----------
   screenShake: number;

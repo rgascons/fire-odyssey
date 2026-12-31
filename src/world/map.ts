@@ -19,6 +19,7 @@ import { clamp, hypot, pickRandom, random, randomBetween, TAU } from '../core/ut
 import { TUNING } from '../tuning.ts';
 import { closestPointOnLine, distanceToGround } from './geometry.ts';
 import { CELL_SIZE, cellCenter } from './grid.ts';
+import { isWater } from './ice.ts';
 
 /** Every path heads this way on the ground, which is to the right on screen. */
 const MAIN_DIRECTION = -Math.PI / 4;
@@ -77,6 +78,8 @@ export function createEmptyMap(corners: Point[], halfWidth: number): GameMap {
     shrines: [],
     obstacles: [],
     streams: [],
+    ice: [],
+    iceSpots: [],
     decorations: [],
     gridX: 0,
     gridY: 0,
@@ -428,17 +431,29 @@ export function layGrid(map: GameMap) {
 
 /** Looks again at which cells near a place can be walked on, after the ground there has changed. */
 export function refreshWalkable(map: GameMap, { x, y }: Position, radius: number) {
-  for (let cell = 0; cell < map.walkable.length; cell++) {
-    const [cellX, cellY] = cellCenter(map, cell);
-    if (hypot(cellX - x, cellY - y) < radius) {
-      map.walkable[cell] = isWalkable(map, cellX, cellY) ? 1 : 0;
+  const { gridX, gridY, columns, rows } = map;
+  const firstColumn = Math.max(0, Math.floor((x - radius - gridX) / CELL_SIZE));
+  const lastColumn = Math.min(columns - 1, Math.floor((x + radius - gridX) / CELL_SIZE));
+  const firstRow = Math.max(0, Math.floor((y - radius - gridY) / CELL_SIZE));
+  const lastRow = Math.min(rows - 1, Math.floor((y + radius - gridY) / CELL_SIZE));
+  for (let row = firstRow; row <= lastRow; row++) {
+    for (let column = firstColumn; column <= lastColumn; column++) {
+      const cell = row * columns + column;
+      const [cellX, cellY] = cellCenter(map, cell);
+      if (hypot(cellX - x, cellY - y) < radius) {
+        map.walkable[cell] = isWalkable(map, cellX, cellY) ? 1 : 0;
+      }
     }
   }
 }
 
 /** Whether there is ground here and no obstacle in the way. */
 export function isWalkable(map: GameMap, x: number, y: number) {
-  return distanceToGround(map.ground, x, y) < -14 && isClearOfObstacles(map, x, y);
+  return (
+    distanceToGround(map.ground, x, y) < -14 &&
+    isClearOfObstacles(map, x, y) &&
+    map.iceSpots.every((spot) => !isWater(spot) || hypot(spot.x - x, spot.y - y) > spot.radius + 12)
+  );
 }
 
 function isInGateway(gate: Gate, x: number, y: number) {

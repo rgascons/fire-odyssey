@@ -1,6 +1,6 @@
 /**
  * The bank: gold brought back from the last run, the permanent upgrades and classes it bought, and
- * tickets with the keepsakes they unlocked.
+ * the keepsakes.
  *
  * It is stored in one document, `save/bank`. The stored copy is never written before it has been
  * read, so a page that cannot reach its store can never replace a player's progress.
@@ -16,7 +16,7 @@ import {
   MAX_KEEPSAKE_RANK,
 } from '../data/keepsakes.ts';
 import { UPGRADES, upgradeRankPrice } from '../data/upgrades.ts';
-import { RIDE_UNLOCK_ACT, STATION_NAMES } from '../data/waves.ts';
+import { RIDE_UNLOCK_ACT } from '../data/waves.ts';
 import { state } from '../game/state.ts';
 import { refreshClassChoice } from '../ui/classes.ts';
 import { refreshKeepsakeScreen } from '../ui/keepsakes.ts';
@@ -49,6 +49,7 @@ const STORED_CLASS_NAMES: Record<ClassId, string> = {
   sapper: 'sapper',
   delver: 'delver',
   canary: 'canary',
+  vanshee: 'vanshee',
 };
 
 /** The names keepsakes have in stored documents. Never change these either. */
@@ -76,8 +77,6 @@ interface StoredBank {
   classes?: string[];
   /** The highest act beaten. Missing in saves from before version 18. */
   acts?: number;
-  /** Stations of the train that each class reached, by stored name. Missing until the first. */
-  tix?: Record<string, number>;
   /** Keepsake ranks, by stored name. Missing until the first. */
   keep?: Record<string, number>;
   /** The keepsakes that come along, by stored name. Missing if there are none. */
@@ -107,7 +106,6 @@ export function createEmptyBank(): Bank {
     upgrades: {},
     unlockedClasses: [],
     actsBeaten: 0,
-    stationsReached: {},
     keepsakes: {},
     packedKeepsakes: [],
     hasSeenOpening: false,
@@ -167,13 +165,15 @@ export function forfeitGold() {
 
 /** Whether the player may play a class. */
 export function isClassUnlocked(id: ClassId) {
-  return CLASSES[id].price === 0 || bank.unlockedClasses.includes(id);
+  const { price, isSecret } = CLASSES[id];
+  return (price === 0 && !isSecret) || bank.unlockedClasses.includes(id);
 }
 
 /** Whether the player could unlock a class right now. */
 export function canUnlockClass(id: ClassId) {
-  const isForSale = isActUnlocked(CLASSES[id].firstAct ?? 1) && !isClassUnlocked(id);
-  return canSpendGold() && isForSale && bank.gold >= CLASSES[id].price;
+  const { firstAct = 1, isSecret, price } = CLASSES[id];
+  const isForSale = isActUnlocked(firstAct) && !isClassUnlocked(id) && !isSecret;
+  return canSpendGold() && isForSale && bank.gold >= price;
 }
 
 /** Buys a class for good. */
@@ -184,6 +184,14 @@ export function unlockClass(id: ClassId) {
   bank.gold -= CLASSES[id].price;
   bank.unlockedClasses.push(id);
   void saveBank();
+}
+
+/** Gives the player a secret class, for good. */
+export function freeClass(id: ClassId) {
+  if (!isClassUnlocked(id)) {
+    bank.unlockedClasses.push(id);
+    void saveBank();
+  }
 }
 
 /** Whether the player may play an act: the first, and any after one they have beaten. */
@@ -216,20 +224,12 @@ export function recordRideWin() {
 
 // ---------- tickets and keepsakes ----------
 
-/** Notes that a class reached a station of the train. Returns whether that is new. */
-export function recordStation(id: ClassId, station: number) {
-  if (station <= (bank.stationsReached[id] ?? 0)) {
-    return false;
-  }
-  bank.stationsReached[id] = station;
-  void saveBank();
-  return true;
-}
-
-/** Tickets that have not been used yet. Every keepsake took one. */
+/**
+ * Tickets that have not been used yet. The first ride to the end of the line gives the only one.
+ * Players from before that rule may own more keepsakes, and keep them.
+ */
 export function ticketsLeft() {
-  const earned = Object.values(bank.stationsReached).reduce((sum, count) => sum + count, 0);
-  return Math.max(0, earned - keysOf(bank.keepsakes).length);
+  return Math.max(0, Number(bank.hasFinishedRide) - keysOf(bank.keepsakes).length);
 }
 
 /** Whether the player could unlock a keepsake right now. */
@@ -297,14 +297,7 @@ function readStoredItem(stored: Partial<Item> | undefined): Item | undefined {
   };
 }
 
-function mergeStoredKeepsakes({ tix, keep, bag }: Partial<StoredBank>) {
-  for (const id of keysOf(CLASSES)) {
-    const storedCount = Math.min(STATION_NAMES.length, toNumber(tix?.[STORED_CLASS_NAMES[id]]));
-    const count = Math.max(bank.stationsReached[id] ?? 0, storedCount);
-    if (count > 0) {
-      bank.stationsReached[id] = count;
-    }
-  }
+function mergeStoredKeepsakes({ keep, bag }: Partial<StoredBank>) {
   for (const id of keysOf(KEEPSAKES)) {
     const name = STORED_KEEPSAKE_NAMES[id];
     const storedRank = Math.min(MAX_KEEPSAKE_RANK, toNumber(keep?.[name]));
@@ -319,13 +312,11 @@ function mergeStoredKeepsakes({ tix, keep, bag }: Partial<StoredBank>) {
   }
 }
 
-/** The tickets and keepsakes as they are stored. Nothing for players who have none. */
-function toStoredKeepsakes(): Pick<StoredBank, 'tix' | 'keep' | 'bag'> {
-  const { stationsReached, keepsakes, packedKeepsakes } = bank;
-  const tix = entriesOf(stationsReached).map(([id, count]) => [STORED_CLASS_NAMES[id], count]);
+/** The keepsakes as they are stored. Nothing for players who have none. */
+function toStoredKeepsakes(): Pick<StoredBank, 'keep' | 'bag'> {
+  const { keepsakes, packedKeepsakes } = bank;
   const keep = entriesOf(keepsakes).map(([id, rank]) => [STORED_KEEPSAKE_NAMES[id], rank]);
   return {
-    ...(tix.length > 0 && { tix: Object.fromEntries(tix) }),
     ...(keep.length > 0 && { keep: Object.fromEntries(keep) }),
     ...(packedKeepsakes.length > 0 && {
       bag: packedKeepsakes.map((id) => STORED_KEEPSAKE_NAMES[id]),

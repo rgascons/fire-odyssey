@@ -5,14 +5,22 @@ import { isPracticeEnabled } from '../core/flags.ts';
 import { sounds } from '../core/sound.ts';
 import { formatTime } from '../core/utils.ts';
 import { BELLRINGER } from '../data/boss.ts';
+import { CLASSES } from '../data/classes.ts';
 import { EVOLUTION_RANK, EVOLUTION_UNLOCK_ACT } from '../data/evolutions.ts';
 import { campStageOf } from '../data/acts.ts';
 import { WAVES } from '../data/waves.ts';
 import { bossHealthShare, isBossFightActive } from '../enemies/boss.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
 import { ITEM_KEEPING_ACT, keepableItems, keepItem } from '../game/keeping.ts';
-import { currentAct, currentBoss, currentStageName, isPracticeRun, state } from '../game/state.ts';
-import { bank } from '../save/bank.ts';
+import {
+  currentAct,
+  bossOf,
+  currentBoss,
+  currentStageName,
+  isPracticeRun,
+  state,
+} from '../game/state.ts';
+import { bank, ticketsLeft } from '../save/bank.ts';
 import { keepsRunLogs } from '../save/store.ts';
 import { openNewRun } from './acts.ts';
 import { openDialog } from './dialog.ts';
@@ -42,6 +50,16 @@ function describeGateFight(seconds: number) {
 
 /** One sentence about how far the run got. */
 function describeEnding(result: RunResult) {
+  if (state.glacier) {
+    const { number, chambers } = state.glacier;
+    if (isBossFightActive()) {
+      const left = Math.ceil(bossHealthShare() * 100);
+      return `${bossOf(state.bossFight!).name} had ${left}% of her health left.`;
+    }
+    return result === 'won'
+      ? `You broke through the glacier, ${chambers.length - 1} encounters deep.`
+      : `You reached chamber ${number} of ${chambers.length - 1}.`;
+  }
   if (state.ride) {
     return result === 'won'
       ? `You cleared all ${WAVES.length} waves.`
@@ -122,8 +140,8 @@ function rewardHtml(result: RunResult) {
     <div class="card evolution reward">
       <strong>New: the last train</strong>
       <div>
-        It is waiting for you, and climbs out of the mines. Every class finds a ticket at each of its
-        stations.
+        It is waiting for you, and climbs out of the mines. Ride it to the end of the line, and
+        you get a ticket for something special.
       </div>
     </div>
     <div class="card evolution reward">
@@ -147,16 +165,35 @@ function rewardHtml(result: RunResult) {
     </div>`;
 }
 
-/** The tickets of this run, and where to use them. */
-function ticketsHtml() {
-  const { ticketsEarned } = state;
-  if (ticketsEarned === 0) {
+/** Whether this run brought the ticket, and it has not been used yet. */
+function hasNewTicket() {
+  return state.isFirstRideWin && ticketsLeft() > 0;
+}
+
+/** A secret class that the player found in this run. */
+function freedClassHtml() {
+  const { freedClass } = state;
+  if (!freedClass) {
+    return '';
+  }
+  const { name, description } = CLASSES[freedClass];
+  return `
+    <div class="card evolution reward">
+      <strong>New: the ${name}</strong>
+      <div>${description} You can play her in every act.</div>
+    </div>`;
+}
+
+/** The ticket of this run, and where to use it. */
+function ticketHtml() {
+  if (!hasNewTicket()) {
     return '';
   }
   return `
     <div class="card evolution reward">
-      <strong>${ticketsEarned === 1 ? 'You found a ticket' : `You found ${ticketsEarned} tickets`}</strong>
-      <div>Each unlocks a keepsake for good. Three of them come along on every run.</div>
+      <strong>You found a ticket</strong>
+      <div>It unlocks one keepsake for good, which can come along on every run. There is no second ticket
+        for a long time, so choose well.</div>
       ${buttonHtml('k', `Choose a keepsake${keyHint('K')}`)}
     </div>`;
 }
@@ -212,7 +249,7 @@ export function openResultScreen(
     u: openUpgradeScreen,
     g: openUpgradeScreen,
     r: openNewRun,
-    ...(state.ticketsEarned > 0 && { k: () => openKeepsakeScreen(reopen) }),
+    ...(hasNewTicket() && { k: () => openKeepsakeScreen(reopen) }),
   };
   items.forEach((item, index) => {
     actions[index + 1] = () => {
@@ -225,7 +262,8 @@ export function openResultScreen(
     `<h1>${state.ride && result === 'won' ? 'You made it' : TITLES[result]}</h1>
     <p>${describeEnding(result)} ${goldHtml(result, goldKept, goldLost)}</p>
     ${rewardHtml(result)}
-    ${ticketsHtml()}
+    ${freedClassHtml()}
+    ${ticketHtml()}
     ${keepItemHtml(items)}
     ${factsHtml(goldKept)}
     ${showsTuning ? tuningHtml() : ''}

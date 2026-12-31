@@ -79,13 +79,32 @@ What is known about the world is in [The story](story.md).
 ## Keepsakes
 
 - **They change rules instead of raising numbers.** Upgrades run out around the end of act 2, and more of the same would be dull.
-- **Three at a time.** Choosing is half of the fun, and a player with all of them must not be able to use them all.
-- **Tickets unlock them, and gold improves them.** Each class earns one ticket per station of the train, once, so there is nothing to farm. There are always more tickets than needed: any four classes that reach the last station unlock the first twelve.
-- **A ticket is safe once it is found.** Losing the ride afterwards does not take it away, so a bad ending is still a step forward.
+- **One keepsake, and it is a real choice.** The first ride to the end of the line gives a single ticket, and gold improves what it unlocks. Before, every class found three tickets, and three keepsakes came along. Three strong ones won every ride, and players who were ahead got further ahead. With one or two, the acts can be balanced.
+- **Players keep what they unlocked before that rule,** but bring only one.
+- **The game asks twice** before it uses the ticket, because there is no way back.
 - **Some of them have a price,** like half the health. Those may be worse for careless players, and better for good ones.
 - **In practice they are all free,** like classes.
 
+## Act 3: the frozen sea
+
+- **Ice is what everything is trapped in, and not a problem with the floor.** Two versions were tried in which ice slid and broke under the player. The first did not matter, because it only broke for those who stood still. The second broke all the time, and punished players for moving, which is the best part of the game. Now the flame thaws whatever it comes near, and the player decides what that is.
+- **The act always begins with the glacier,** at level 1 like the others. A first version began at level 30 with an evolution, and was too easy. More danger comes from harder hits, elites and growing crowds, and not from more health.
+- **The player picks the next encounter, and its reward with it.** They break their way through a glacier, and what they do not choose is gone. That was the maintainer's idea.
+- **Monsters there only leave XP.** Everything else is a reward for a whole encounter, so that the choice of a gate means something.
+- **Healing is only offered in the last three chambers.** It came up too often, and made the choice of a gate for the player.
+- **The Vanshee turns up in one crossing of eight.** At 5% for every choice it was nearly one in five, which is too often for a secret.
+- **A secret has to be earned.** The Vanshee is hard on purpose, and the menus never mention her before she has been beaten. Her power is hers alone, so that it gives nothing away. She can play every act, because her power comes with her.
+- **Ice is still slippery, for flavor,** and only an Icebreaker breaks it. As the trick of one elite, open water is a surprise instead of a chore.
+- **Monsters cannot be hurt while they are frozen.** At first they shattered before they had broken out, and died without fighting back.
+- **An open chest does not end the fight.** Monsters who disappear by themselves feel like a win that was taken away.
+
 ## Decided, but not built yet
+
+- **The way through act 3:** the glacier, then random maps as in the other acts, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins.
+- **A second ticket** is for sale at the store of act 4, once, for a lot of gold. Then two keepsakes come along. Act 3 gives none, so it is balanced for one.
+- **More crews for act 3:** Drifts, small heaps of snow that become a big one if they are ignored, and Snuffers, who freeze again what the player has thawed.
+- **'One Eye' Gloom, the boss of act 3.** Thick ice covers the captain, and only the player's flame melts it, so the player has to stay close for a while. No build can skip that, and the whole act has taught it by then. In the last phase the ship breaks loose and plows through the arena. An idea to try: a side on which Gloom sees nothing.
+- **Two powers from act 3 on:** the Anchor, which drags behind the player and sweeps up monsters in turns, and the Flare, which draws monsters to where it lands. Each gets an evolution, and later a class.
 
 - **Two difficulties.** The harder one opens after act 5, the last one.
 

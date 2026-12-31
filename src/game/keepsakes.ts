@@ -2,21 +2,19 @@
  * What the player's keepsakes do in a run. Those that only change a number do so where that number
  * is used, and ask `keepsakeStrength` for it. The Stowaway has a file of its own.
  */
-import type { ClassId, KeepsakeId, Keepsakes } from '../types/index.ts';
+import type { KeepsakeId, Keepsakes } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot } from '../core/utils.ts';
-import { CLASSES } from '../data/classes.ts';
 import { KEEPSAKES } from '../data/keepsakes.ts';
-import { STATION_NAMES } from '../data/waves.ts';
 import { updateBoss } from '../enemies/boss.ts';
 import { updateEnemies } from '../enemies/enemies.ts';
-import { bank, recordStation } from '../save/bank.ts';
+import { bank } from '../save/bank.ts';
 import { showMessage, updateLoadoutBar } from '../ui/hud.ts';
 import { updateTelegraphs } from '../world/hazards.ts';
 import { canBeHit, damageEnemy } from './combat.ts';
 import { emitParticles, emitRing } from './effects.ts';
 import { updateOrbs } from './projectiles.ts';
-import { enemyHealthScale, isPracticeRun, keepsakeStrength, state } from './state.ts';
+import { enemyHealthScale, keepsakeStrength, state } from './state.ts';
 import { boardStowaway } from './stowaway.ts';
 import { recalculateTotals } from './totals.ts';
 
@@ -60,25 +58,6 @@ export function updateKeepsakes(deltaSeconds: number) {
   if (state.frenzySeconds <= 0) {
     state.frenzy = 0;
   }
-}
-
-// ---------- tickets ----------
-
-const ORDINALS = ['first', 'second', 'third'];
-
-/** Gives the player the ticket of a station, and returns what to tell them about it. */
-export function collectTicket(stationName: string) {
-  if (isPracticeRun()) {
-    return 'Practice earns no tickets.';
-  }
-  const station = STATION_NAMES.indexOf(stationName) + 1;
-  const { name } = CLASSES[state.classId as ClassId];
-  if (!recordStation(state.classId, station)) {
-    return `The ${name} already has the ticket from ${stationName}.`;
-  }
-  state.ticketsEarned++;
-  sounds.item();
-  return `<b class="gold">A ticket!</b> It is the ${name}’s ${ORDINALS[station - 1]}, and unlocks a keepsake after this run.`;
 }
 
 // ---------- single keepsakes ----------

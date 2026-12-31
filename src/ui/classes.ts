@@ -2,7 +2,7 @@
 import type { Actions, ClassId } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { keysOf } from '../core/utils.ts';
-import { canPlayAct, CLASSES, DEFAULT_CLASS } from '../data/classes.ts';
+import { canPlayAct, CLASSES, DEFAULT_CLASS, startingPowersOf } from '../data/classes.ts';
 import { BELLRINGER } from '../data/boss.ts';
 import { findEvolutionWith } from '../data/evolutions.ts';
 import { POWERS } from '../data/powers.ts';
@@ -43,6 +43,10 @@ function isPlayable(id: ClassId) {
 
 function classCardHtml(id: ClassId, key: number) {
   const { name, description, startingPower, price } = CLASSES[id];
+  const powersHtml = joinHtml(
+    startingPowersOf(id),
+    (power) => `<div class="starting-power">${POWERS[power].icon} ${POWERS[power].name}</div>`,
+  );
   const evolution = areEvolutionsUnlocked() ? findEvolutionWith(startingPower) : null;
   const isLocked = !isPlayable(id);
   const isDisabled = isLocked && !canUnlockClass(id);
@@ -55,7 +59,7 @@ function classCardHtml(id: ClassId, key: number) {
       <i style="background-image:url(${spriteUrl(id)})"></i>
       <strong>${name}</strong>
       <span>${description}</span>
-      <div class="starting-power">${POWERS[startingPower].icon} ${POWERS[startingPower].name}</div>
+      ${powersHtml}
       ${evolution ? `<em class="hint">With ${POWERS[evolution.otherPower].name}: ${evolution.name}</em>` : ''}
       ${isLocked ? `<b class="cost">Unlock for ${price} gold${keyHint(key)}</b>` : ''}
     </button>`;
@@ -98,9 +102,10 @@ function othersText() {
 
 /** Shows the class choice again, after the bank has changed. */
 export function refreshClassChoice() {
-  const classIds = keysOf(CLASSES).filter((id) => canPlayAct(id, chosenAct));
+  const knownIds = keysOf(CLASSES).filter((id) => !CLASSES[id].isSecret || isPlayable(id));
+  const classIds = knownIds.filter((id) => canPlayAct(id, chosenAct));
   const suggestedClass = classIds.includes(lastClass) ? lastClass : DEFAULT_CLASS;
-  const areAllHere = classIds.length === keysOf(CLASSES).length;
+  const areAllHere = classIds.length === knownIds.length;
   const goBack = isPractice ? openCheatScreen : openStartScreen;
   const actions: Actions = {
     g: () => chooseClass(suggestedClass),

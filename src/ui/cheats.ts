@@ -7,7 +7,9 @@ import { RIDE_ACT, WAVES } from '../data/waves.ts';
 import {
   createBustedBuild,
   createSampleBuild,
+  startGlacierTrial,
   startPractice,
+  startVansheeTrial,
   startWithOpening,
 } from '../game/practice.ts';
 import { startRide, startRideAtStation } from '../game/ride.ts';
@@ -102,6 +104,21 @@ const CHEAT_GROUPS: { title: string; cheats: Cheat[] }[] = [
         id: 'bothBosses',
         name: 'Both bosses at once',
         open: practice((id) => startRideAtStation(id, 3), RIDE_ACT),
+      },
+    ],
+  },
+  {
+    title: 'Act 3',
+    cheats: [
+      {
+        id: 'glacier',
+        name: 'The glacier, from the start',
+        open: practice(startGlacierTrial, 2),
+      },
+      {
+        id: 'vanshee',
+        name: 'The rare gate, and who sings behind it',
+        open: practice(startVansheeTrial, 2),
       },
     ],
   },

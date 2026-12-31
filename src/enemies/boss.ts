@@ -1,8 +1,8 @@
 /**
  * A boss fight: how it starts, its three phases, and how it ends. What each boss does during it is
- * in bellringer.ts and foreman.ts, and their numbers are in data/boss.ts.
+ * in bellringer.ts, foreman.ts and vanshee.ts, and their numbers are in data/boss.ts.
  */
-import type { BossEnemy, BossFight, BossId, Position } from '../types/index.ts';
+import type { BossEnemy, BossFight, BossId, Circle, Position } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot, randomBetween } from '../core/utils.ts';
 import { BOSSES } from '../data/boss.ts';
@@ -17,6 +17,7 @@ import {
   currentAct,
   currentBoss,
   enemyDamageScale,
+  enemyHealthScale,
   hasRouteEffect,
   isPracticeRun,
   runProgress,
@@ -30,6 +31,7 @@ import { BELLRINGER_BEHAVIOR } from './bellringer.ts';
 import { type BossBehavior, startWalking, updateHazards } from './boss-moves.ts';
 import { FOREMAN_BEHAVIOR } from './foreman.ts';
 import { setMaxHealth, spawnEnemy } from './spawn.ts';
+import { VANSHEE_BEHAVIOR } from './vanshee.ts';
 
 const PHASE_COUNT = 3;
 const LAST_PHASE = PHASE_COUNT - 1;
@@ -43,7 +45,12 @@ const GOLD_COLOR = '#ffd23f';
 
 /** Looked up each time, because these files import each other and so load in any order. */
 function behaviorOf({ id }: BossFight): BossBehavior {
-  return id === 'foreman' ? FOREMAN_BEHAVIOR : BELLRINGER_BEHAVIOR;
+  const behaviors: Record<BossId, BossBehavior> = {
+    bellringer: BELLRINGER_BEHAVIOR,
+    foreman: FOREMAN_BEHAVIOR,
+    vanshee: VANSHEE_BEHAVIOR,
+  };
+  return behaviors[id];
 }
 
 /** Whether the fight has begun and he has not fallen yet. */
@@ -118,6 +125,9 @@ function createFight(id: BossId, { x, y }: Position): BossFight {
     ],
     reinforcementCooldown: 3,
     orbAngle: 0,
+    spin: 1,
+    streamCooldown: 0,
+    echoes: [],
     chargeAngle: null,
     hasChargeHit: false,
     lampOffSeconds: hasLamp ? 0 : null,
@@ -166,18 +176,38 @@ export function startBossFight() {
   void saveRun();
 }
 
-function landBoss(fight: BossFight) {
+function spawnBoss(fight: BossFight) {
   const { x, y } = fight.landingPlace;
-  const { scale, radius, health, colors } = bossOf(fight);
+  const { scale, radius, health, isAlone } = bossOf(fight);
   const boss = spawnEnemy<BossEnemy>('boss', x, y, {
     isBoss: true,
     fight,
     scale,
     radius,
   });
-  const healthFactor = fight.partner ? HEALTH_WITH_PARTNER : 1;
-  setMaxHealth(boss, health * healthFactor * (hasRouteEffect('tough') ? 1.3 : 1));
+  const partnerFactor = fight.partner ? HEALTH_WITH_PARTNER : 1;
+  const curseFactor = hasRouteEffect('tough') ? 1.3 : 1;
+  setMaxHealth(boss, health * (isAlone ? enemyHealthScale() : partnerFactor * curseFactor));
   fight.boss = boss;
+  return boss;
+}
+
+/** A fight outside of an arena of its own, against a boss who is frozen where the player finds it. */
+export function startFrozenBossFight(id: BossId, place: Circle) {
+  state.map.arena = { ...place };
+  const fight = createFight(id, place);
+  fight.hazards = [];
+  fight.state = 'sleep';
+  state.bossFight = fight;
+  spawnBoss(fight).ice = { thaw: 0 };
+  logBossEvent(fight, 'start');
+  void saveRun();
+}
+
+function landBoss(fight: BossFight) {
+  const { x, y } = fight.landingPlace;
+  const { colors } = bossOf(fight);
+  spawnBoss(fight);
   fight.state = 'stuck';
   fight.stateSeconds = 0.9;
   emitParticles(x, y, colors[0], 20);
@@ -203,7 +233,8 @@ function startNextPhase(boss: BossEnemy, fight: BossFight) {
   startPhase?.(boss, fight);
   state.telegraphs = state.telegraphs.filter((telegraph) => telegraph.enemy !== boss);
 
-  for (let group = 0; group < (fight.partner ? 1 : 3); group++) {
+  const groupCount = bossOf(fight).isAlone ? 0 : 3;
+  for (let group = 0; group < (fight.partner ? 1 : groupCount); group++) {
     callHelpers(6 + fight.phase * 2, pickHelper);
   }
   spawnDrop({ kind: 'heal', amount: 20 }, boss.x, boss.y);
@@ -250,7 +281,9 @@ export function finishBossFight(boss: BossEnemy) {
   for (let index = 0; index < 4; index++) {
     emitParticles(boss.x, boss.y, index % 2 ? GOLD_COLOR : colors[1], 22);
   }
-  dropBossGold(boss);
+  if (!state.glacier) {
+    dropBossGold(boss);
+  }
   logBossEvent(fight, 'won');
   sounds.toll();
   sounds.level();
@@ -277,8 +310,12 @@ function enrageSurvivor(survivor: BossFight) {
 function endLastFight(fight: BossFight) {
   state.orbs = [];
   state.telegraphs = [];
-  state.bestProgress = 1;
   fellEveryone();
+  if (state.glacier) {
+    showMessage(bossOf(fight).farewell); // there is more to come: see game/glacier.ts
+    return;
+  }
+  state.bestProgress = 1;
   const bossGate = state.map.gates.at(-1);
   if (bossGate) {
     bossGate.isOpen = true;

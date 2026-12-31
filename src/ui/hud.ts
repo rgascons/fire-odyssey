@@ -9,9 +9,10 @@ import { WAVES } from '../data/waves.ts';
 import { bossHealthShare, isBossFightActive, isBossProtected } from '../enemies/boss.ts';
 import { hasEvolved } from '../game/evolutions.ts';
 import { freePowerSlots, powerLimit } from '../game/power-pool.ts';
+import { countChamberEnemies, glacierProgress } from '../game/glacier.ts';
 import { countWaveEnemies, rideProgress } from '../game/ride.ts';
 import { bossFights, bossOf, currentAct, currentStageName, state } from '../game/state.ts';
-import type { BossFight, Gate, PowerId, SlotId } from '../types/index.ts';
+import type { BossFight, Gate, Glacier, PowerId, SlotId } from '../types/index.ts';
 import { joinHtml } from './html.ts';
 
 function toPercent(share: number) {
@@ -36,7 +37,18 @@ function waveHtml() {
   return `Level ${state.level}, ${currentStageName().toLowerCase()} of ${WAVES.length}${count}`;
 }
 
+/** In the glacier, which chamber this is and who is left in it. */
+function chamberHtml(glacier: Glacier) {
+  const left = countChamberEnemies(glacier);
+  const count = left > 0 ? `<div>${left} left</div>` : '';
+  const place = `chamber ${glacier.number} of ${glacier.chambers.length - 1}`;
+  return `Level ${state.level}, ${glacier.number > 0 ? place : 'the glacier'}${count}`;
+}
+
 function stageHtml() {
+  if (state.glacier) {
+    return chamberHtml(state.glacier);
+  }
   if (state.ride) {
     return waveHtml();
   }
@@ -52,6 +64,14 @@ function stageHtml() {
   return `Level ${level}, ${place}${effects}`;
 }
 
+/** How far along the line at the top the player is. */
+function shownProgress() {
+  if (state.glacier) {
+    return glacierProgress(state.glacier);
+  }
+  return state.ride ? rideProgress() : state.progress;
+}
+
 /** Refreshes everything that changes all the time. */
 export function updateHud() {
   const { hero, totals } = state;
@@ -65,9 +85,7 @@ export function updateHud() {
   getElement('#stage-info').innerHTML = stageHtml();
   getElement('#run-info').innerHTML =
     `${formatTime(state.time)}<br><span class="gold">${state.gold} gold</span>`;
-  getElement('#progress-bar em').style.left = toPercent(
-    state.ride ? rideProgress() : state.progress,
-  );
+  getElement('#progress-bar em').style.left = toPercent(shownProgress());
 
   const isFighting = isBossFightActive();
   getElement('#boss-bar').hidden = !isFighting;
@@ -103,9 +121,25 @@ function waveMarkersHtml() {
   );
 }
 
+/** Marks every chamber of the glacier but the first and the last. */
+function chamberMarkersHtml({ chambers }: Glacier) {
+  const count = chambers.length - 1;
+  return joinHtml(
+    chambers.slice(2),
+    (_, index) => `<span style="left:${toPercent((index + 1) / count)}"></span>`,
+  );
+}
+
+function currentMarkersHtml() {
+  if (state.glacier) {
+    return chamberMarkersHtml(state.glacier);
+  }
+  return state.ride ? waveMarkersHtml() : joinHtml(state.map.gates, gateMarkerHtml);
+}
+
 /** Redraws the line at the top that shows the map's gates. Call this when one opens. */
 export function updateProgressBar() {
-  const markers = state.ride ? waveMarkersHtml() : joinHtml(state.map.gates, gateMarkerHtml);
+  const markers = currentMarkersHtml();
   // the last element marks the player, and updateHud moves it
   getElement('#progress-bar').innerHTML = `${markers}<em></em>`;
 }

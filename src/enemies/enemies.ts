@@ -6,11 +6,13 @@ import { MODIFIERS } from '../data/modifiers.ts';
 import { damageEnemy, damageHero } from '../game/combat.ts';
 import { emitRing } from '../game/effects.ts';
 import { hasRouteEffect, state } from '../game/state.ts';
+import { isOnIce } from '../world/ice.ts';
 import { directionToHero, keepOnGround } from '../world/paths.ts';
 import { type Movement, updateAcolyte } from './acolyte.ts';
 import { throwUpDirt, tryDigIn, TUNNEL_SPEED } from './digger.ts';
 import { isUsingCord, updateCord } from './cord.ts';
 import { tryThrowHook, updateHook } from './hauler.ts';
+import { tryStartCharge, updateCharge } from './icebreaker.ts';
 import { lampkeeperMovement, updateLamplight } from './lamplight.ts';
 import { tryStartLeap, updateLeap } from './leaps.ts';
 import { updateModifiers } from './modifiers.ts';
@@ -26,6 +28,9 @@ const FORGET_DISTANCE = 1350;
 const DIRECT_WALK_DISTANCE = 150;
 const BURN_TICK_SECONDS = 0.5;
 const CONTACT_COOLDOWN = 0.7;
+/** The share of a push that is left after every tick. On ice, monsters slide much farther. */
+const KNOCKBACK_LEFT = 0.86;
+const KNOCKBACK_LEFT_ON_ICE = 0.955;
 /** Big monsters are allowed this close to the edge of the path. */
 const MAX_EDGE_RADIUS = 20;
 
@@ -72,6 +77,9 @@ function burn(enemy: Enemy, deltaSeconds: number) {
 
 function updateEnemy(enemy: HordeEnemy | EliteEnemy, crowd: CrowdGrid, deltaSeconds: number) {
   const { hero } = state;
+  if (enemy.ice) {
+    return; // see thawing.ts
+  }
   const distance = hypot(hero.x - enemy.x, hero.y - enemy.y) || 1;
   if (enemy.isAsleep && distance >= WAKE_DISTANCE) {
     return;
@@ -82,15 +90,7 @@ function updateEnemy(enemy: HordeEnemy | EliteEnemy, crowd: CrowdGrid, deltaSeco
   }
 
   prepareAttack(enemy, distance, deltaSeconds);
-  if (enemy.leap) {
-    updateLeap(enemy, enemy.leap, deltaSeconds);
-    if (enemy.isDead) {
-      return; // a powder carrier does not survive its leap
-    }
-    keepOnGround(enemy, edgeRadius(enemy));
-  } else if (enemy.elite && enemy.hook) {
-    updateHook(enemy, enemy.hook, deltaSeconds);
-  } else if (!enemy.elite || !isUsingCord(enemy)) {
+  if (!continueAttack(enemy, deltaSeconds)) {
     walk(enemy, distance, deltaSeconds);
     crowd.separate(enemy);
     keepOnGround(enemy, edgeRadius(enemy));
@@ -102,6 +102,29 @@ function updateEnemy(enemy: HordeEnemy | EliteEnemy, crowd: CrowdGrid, deltaSeco
   if (enemy.elite && !state.isOver) {
     updateModifiers(enemy, distance, deltaSeconds);
   }
+}
+
+/** Carries on with an attack that takes the place of walking. Returns whether there is one. */
+function continueAttack(enemy: HordeEnemy | EliteEnemy, deltaSeconds: number) {
+  if (enemy.leap) {
+    updateLeap(enemy, enemy.leap, deltaSeconds);
+    if (!enemy.isDead) {
+      keepOnGround(enemy, edgeRadius(enemy)); // a powder carrier does not survive its leap
+    }
+    return true;
+  }
+  if (!enemy.elite) {
+    return false;
+  }
+  if (enemy.hook) {
+    updateHook(enemy, enemy.hook, deltaSeconds);
+    return true;
+  }
+  if (enemy.charge) {
+    updateCharge(enemy, enemy.charge, deltaSeconds);
+    return true;
+  }
+  return isUsingCord(enemy);
 }
 
 /** What a monster does before it moves. It may begin an attack that takes the place of walking. */
@@ -119,6 +142,9 @@ function prepareAttack(enemy: HordeEnemy | EliteEnemy, distance: number, deltaSe
   if (enemy.elite && enemy.kind === 'hauler' && !enemy.hook) {
     tryThrowHook(enemy, distance);
   }
+  if (enemy.elite && enemy.kind === 'icebreaker') {
+    tryStartCharge(enemy, distance);
+  }
   if (enemy.elite && enemy.cord?.owner === enemy) {
     updateCord(enemy.cord, deltaSeconds);
   }
@@ -135,7 +161,7 @@ function edgeRadius(enemy: Enemy) {
  * and everyone on the train.
  */
 function forgetEnemy(enemy: HordeEnemy | EliteEnemy) {
-  if (state.ride) {
+  if (state.ride || state.glacier) {
     return false;
   }
   if (!enemy.elite) {
@@ -206,8 +232,10 @@ function walk(enemy: HordeEnemy | EliteEnemy, distance: number, deltaSeconds: nu
 
   enemy.x += directionX * speed * deltaSeconds + enemy.knockbackX * deltaSeconds;
   enemy.y += directionY * speed * deltaSeconds + enemy.knockbackY * deltaSeconds;
-  enemy.knockbackX *= 0.86;
-  enemy.knockbackY *= 0.86;
+  const isSliding = Math.abs(enemy.knockbackX) + Math.abs(enemy.knockbackY) > 8 && isOnIce(enemy);
+  const grip = isSliding ? KNOCKBACK_LEFT_ON_ICE : KNOCKBACK_LEFT;
+  enemy.knockbackX *= grip;
+  enemy.knockbackY *= grip;
   enemy.walkCycle += deltaSeconds * speed * 0.09;
 }
 

@@ -30,7 +30,7 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     partner: 'bolt',
     name: 'Glass winter',
     description:
-      'Your pulse freezes monsters solid. Slowed ones shatter into ice shards when they die.',
+      'Your pulse freezes monsters solid. Anyone who dies frozen or slowed shatters into ice shards.',
   },
   burningWake: {
     partner: 'kegs',
@@ -46,6 +46,12 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     partner: 'lantern',
     name: "Will-o'-wisps",
     description: 'Three glowing clouds leave your smoke and hunt monsters on their own.',
+  },
+  whispers: {
+    partner: 'frost',
+    name: 'Keening',
+    description:
+      'Your pulse freezes monsters, and while they are frozen they sing: whispers pour out of them in all directions.',
   },
 };
 

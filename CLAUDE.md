@@ -18,6 +18,8 @@ Fire Odyssey, which was called Causeway until its story was written, is an isome
 
 The design doc has the ideas and plans that are not built yet: <https://claude.ai/artifact/661irTxzGTBuPUcTmBdYci>. It is private to the maintainer. Without access, go by `docs/decisions.md`.
 
+New ideas are collected on a private GitHub project, "Fire Odyssey ideas": `gh project item-list 1 --owner rgascons --format json`. Read it when the maintainer mentions the board or asks what is next, and move a card when its state changes. Pitch an idea before building it. Its cards are drafts and stay that way, because issues in this repository are public.
+
 ## Commands
 
 ```sh

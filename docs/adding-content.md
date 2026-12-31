@@ -80,6 +80,12 @@ Describe it in [`src/data/acts.ts`](../src/data/acts.ts): its places and monster
 
 If the length changes, players reach the boss with a different build, so tune him again: `npm run measure -- bosses`. Adjust `createSampleBuild` in [`src/game/practice.ts`](../src/game/practice.ts) first, so that practice matches a real run.
 
+## An encounter in the glacier
+
+1. Add its id to `EncounterId` in [`src/types/glacier.ts`](../src/types/glacier.ts), and describe it in [`src/data/encounters.ts`](../src/data/encounters.ts).
+2. Offer it in `pickOffers` in [`src/game/glacier.ts`](../src/game/glacier.ts). What is there before the player comes goes into `furnishChamber`, and what begins with the fight into `beginFight`.
+3. Let bots play it: `npm run simulate -- 40 '{"glacier": {"triesGlacier": true, "dodgeChance": 0.7}}'`.
+
 ## A permanent upgrade
 
 1. Add its id to `UpgradeId`.
@@ -98,7 +104,7 @@ The upgrade screen has keys for ten upgrades, which are all in use. An eleventh 
 4. Give it a stored name in `STORED_KEEPSAKE_NAMES` in [`src/save/bank.ts`](../src/save/bank.ts). It [can never change](saves.md).
 5. Compare it with the others: `npm run measure -- keepsakes 300`.
 
-It should change how someone plays, not only how strong they are. With more keepsakes, check that there are still more tickets than needed.
+It should change how someone plays, not only how strong they are. Players only have one, so nobody should feel that they have to pick this one.
 
 ## A boss attack
 
@@ -111,7 +117,7 @@ It should change how someone plays, not only how strong they are. With more keep
 
 1. Add its id to `BossId`.
 2. Describe it in [`src/data/boss.ts`](../src/data/boss.ts), and give it to an act in [`src/data/acts.ts`](../src/data/acts.ts).
-3. Give it a file with a `BossBehavior`, like [`src/enemies/foreman.ts`](../src/enemies/foreman.ts), and return it from `currentBehavior` in [`src/enemies/boss.ts`](../src/enemies/boss.ts).
+3. Give it a file with a `BossBehavior`, like [`src/enemies/foreman.ts`](../src/enemies/foreman.ts), and return it from `behaviorOf` in [`src/enemies/boss.ts`](../src/enemies/boss.ts).
 4. Paint it in [`src/draw/sprite-painters.ts`](../src/draw/sprite-painters.ts), and give it a color in `BOSS_COLORS`.
 
 ## A wave of the last train

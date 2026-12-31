@@ -56,6 +56,11 @@ function playMelody(
   });
 }
 
+/** A little higher or lower each time, for sounds that come often. */
+function randomPitch(frequency: number) {
+  return frequency * (0.85 + Math.random() * 0.3);
+}
+
 /** Every sound the game makes. */
 export const sounds = {
   hit: () => playTone(190, 0.05, 'triangle', 0.05, 110, 'hit', 0.07),
@@ -76,6 +81,13 @@ export const sounds = {
   // the powers of act 2
   keg: () => playTone(120, 0.3, 'sawtooth', 0.07, 40, 'keg', 0.07),
   throwPickaxe: () => playTone(420, 0.1, 'triangle', 0.035, 700, 'pickaxe', 0.12),
+  whisper: () => playTone(randomPitch(210), 0.09, 'sine', 0.014, 150, 'whisper', 0.12),
+  /** The Vanshee, and those who sing with her. */
+  sing: () => {
+    playTone(622, 0.9, 'sine', 0.05, 494, 'sing', 0.4);
+    playTone(740, 0.9, 'sine', 0.03, 587, 'sing overtone', 0.4);
+  },
+  shatter: () => playTone(randomPitch(2300), 0.08, 'triangle', 0.03, 1300, 'shatter', 0.05),
   rods: () => playTone(1250, 0.1, 'sawtooth', 0.02, 500, 'rods', 0.25),
 
   // the last train
@@ -100,6 +112,8 @@ export const sounds = {
   orb: () => playTone(700, 0.16, 'triangle', 0.05, 300, 'orb', 0.05),
 
   // the monsters of the mines
+  crack: () => playTone(1500, 0.09, 'square', 0.03, 480, 'crack', 0.12),
+  splash: () => playTone(320, 0.32, 'sine', 0.06, 85, 'splash', 0.12),
   dig: () => playTone(70, 0.3, 'sawtooth', 0.04, 45, 'dig', 0.2),
   burst: () => playTone(60, 0.25, 'sawtooth', 0.08, 150, 'burst', 0.1),
   clank: () => playTone(900, 0.07, 'square', 0.03, 620, 'clank', 0.08),

@@ -1,7 +1,7 @@
 /**
  * What each power does. Some fire now and then (see POWER_CASTS); the scythes, the smoke, the
  * burning wake and the lantern work all the time. The powers of act 2 are in kegs.ts, pickaxes.ts
- * and lantern.ts.
+ * and lantern.ts, and the one of the Vanshee is in whispers.ts.
  */
 import type { Enemy, Point, Position, PowerId } from '../types/index.ts';
 import { playTone } from '../core/sound.ts';
@@ -14,6 +14,7 @@ import { updateLantern, updateWisps } from './lantern.ts';
 import { throwPickaxes, updatePickaxes } from './pickaxes.ts';
 import { state } from './state.ts';
 import { updateStowaway } from './stowaway.ts';
+import { castWhispers, startSinging, updateSingers } from './whispers.ts';
 
 /** Map units per second. */
 export const BOLT_SPEED = 560;
@@ -39,6 +40,7 @@ const POWER_CASTS: Partial<Record<PowerId, PowerCast>> = {
   bells: { cooldown: (rank) => 2.8 - 0.16 * rank, cast: castBells },
   kegs: { cooldown: (rank) => 2.1 - 0.09 * rank, cast: dropKegs },
   pickaxes: { cooldown: (rank) => 1.9 - 0.08 * rank, cast: throwPickaxes },
+  whispers: { cooldown: (rank) => 0.125 - 0.004 * rank, cast: castWhispers },
 };
 
 /** The enemies that can be hit within reach of a point, nearest first. */
@@ -99,6 +101,9 @@ function castFrostPulse(rank: number, from: Position) {
     return false;
   }
   emitRing(from.x, from.y, radius, 0.4, '#9be8ff');
+  if (state.evolutions.whispers) {
+    startSinging(targets);
+  }
   for (const target of targets) {
     target.slowSeconds = 2.2;
     if (state.evolutions.frost) {
@@ -341,5 +346,8 @@ export function updatePowers(deltaSeconds: number) {
   }
   if (evolutions.smoke) {
     updateWisps(deltaSeconds);
+  }
+  if (evolutions.whispers) {
+    updateSingers(deltaSeconds);
   }
 }

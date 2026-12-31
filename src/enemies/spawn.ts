@@ -44,15 +44,31 @@ const BLUE_HEALTH: Record<HordeKind, number> = {
   powderCarrier: 7,
   // never blue
   hauler: 5,
+  icebreaker: 5,
   twin: 5,
 };
 /** Health of a yellow elite, compared to what the table of monsters says. */
-const YELLOW_HEALTH: Record<YellowKind, number> = { brute: 6, hauler: 6, twin: 6.5 };
+const YELLOW_HEALTH: Record<YellowKind, number> = {
+  brute: 6,
+  hauler: 6,
+  twin: 6.5,
+  icebreaker: 7.5,
+};
 /** Map units per second. */
-const YELLOW_SPEED: Record<YellowKind, number> = { brute: 92, hauler: 80, twin: 116 };
+const YELLOW_SPEED: Record<YellowKind, number> = {
+  brute: 92,
+  hauler: 80,
+  twin: 116,
+  icebreaker: 74,
+};
 /** Size on screen. */
-const YELLOW_SCALE: Record<YellowKind, number> = { brute: 1.5, hauler: 1.45, twin: 1.4 };
-const YELLOW_XP: Record<YellowKind, number> = { brute: 28, hauler: 28, twin: 15 };
+const YELLOW_SCALE: Record<YellowKind, number> = {
+  brute: 1.5,
+  hauler: 1.45,
+  twin: 1.4,
+  icebreaker: 1.6,
+};
+const YELLOW_XP: Record<YellowKind, number> = { brute: 28, hauler: 28, twin: 15, icebreaker: 32 };
 const SPAWN_ATTEMPTS = 60;
 /** After this many attempts, any place out of sight will do. */
 const PICKY_ATTEMPTS = 45;

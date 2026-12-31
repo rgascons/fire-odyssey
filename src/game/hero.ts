@@ -1,6 +1,8 @@
 /** The player's own movement, and how far along the map it has brought them. */
+import type { Position } from '../types/index.ts';
 import { hypot } from '../core/utils.ts';
 import { TUNING } from '../tuning.ts';
+import { isOnIce, waterAt } from '../world/ice.ts';
 import { keepOnGround, progressAt, updatePathfinding } from '../world/paths.ts';
 import { MIN_INPUT, moveDodgingHero, rechargeDodges, screenToGround } from './dodge.ts';
 import { restoreHealth } from './healing.ts';
@@ -36,24 +38,51 @@ export function updateHero(deltaSeconds: number) {
   }
 }
 
+/** The velocity that the player asks for, on the ground. Zero when they press nothing. */
+function wantedVelocity(): Position {
+  if (hypot(input.x, input.y) <= MIN_INPUT) {
+    return { x: 0, y: 0 };
+  }
+  const direction = screenToGround(input);
+  const length = hypot(direction.x, direction.y);
+  const slowdown = state.hero.slowSeconds > 0 ? 0.5 : 1;
+  const speed = TUNING.playerSpeed * state.totals.speed * slowdown;
+  return { x: (direction.x / length) * speed, y: (direction.y / length) * speed };
+}
+
+/** On ice the player is faster, but only gets there little by little, and glides on afterwards. */
+function slide(wanted: Position, deltaSeconds: number) {
+  const { hero } = state;
+  const isPushing = wanted.x !== 0 || wanted.y !== 0;
+  const grip = isPushing ? TUNING.iceGrip : TUNING.iceFriction;
+  const share = 1 - Math.exp(-grip * deltaSeconds);
+  hero.slideX += (wanted.x * TUNING.iceSpeed - hero.slideX) * share;
+  hero.slideY += (wanted.y * TUNING.iceSpeed - hero.slideY) * share;
+}
+
 function walk(deltaSeconds: number) {
   const { hero } = state;
+  const wanted = wantedVelocity();
+  if (isOnIce(hero) && !waterAt(hero)) {
+    slide(wanted, deltaSeconds);
+  } else {
+    hero.slideX = wanted.x;
+    hero.slideY = wanted.y;
+  }
+  hero.x += hero.slideX * deltaSeconds;
+  hero.y += hero.slideY * deltaSeconds;
+  const speed = hypot(hero.slideX, hero.slideY);
+  state.distanceSinceFire += speed * deltaSeconds;
+  state.distanceSinceStride += speed * deltaSeconds;
+
   if (hypot(input.x, input.y) <= MIN_INPUT) {
     hero.walkCycle = 0;
     return;
   }
-  const direction = screenToGround(input);
-  const length = hypot(direction.x, direction.y);
-  const slowdown = hero.slowSeconds > 0 ? 0.5 : 1;
-  const speed = TUNING.playerSpeed * state.totals.speed * slowdown;
-  hero.x += (direction.x / length) * speed * deltaSeconds;
-  hero.y += (direction.y / length) * speed * deltaSeconds;
   hero.walkCycle += deltaSeconds * 11;
   hero.lastInputX = input.x;
   hero.lastInputY = input.y;
   if (Math.abs(input.x) > 0.1) {
     hero.facing = input.x > 0 ? 1 : -1;
   }
-  state.distanceSinceFire += speed * deltaSeconds;
-  state.distanceSinceStride += speed * deltaSeconds;
 }

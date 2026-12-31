@@ -3,10 +3,10 @@ import { setAddress } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test, type TestContext } from 'node:test';
 import { keysOf } from '../src/core/utils.ts';
-import { CLASSES } from '../src/data/classes.ts';
+import { CLASSES, startingPowersOf } from '../src/data/classes.ts';
 import { findEvolutionWith } from '../src/data/evolutions.ts';
 import { MAX_POWER_RANK } from '../src/data/powers.ts';
-import { powersOfAct } from '../src/game/power-pool.ts';
+import { evolutionsOfAct, powersOfAct } from '../src/game/power-pool.ts';
 import { finishRun, startRun } from '../src/game/run.ts';
 import { createSampleBuild, startPractice } from '../src/game/practice.ts';
 import { TICK_SECONDS, updateGame } from '../src/game/update.ts';
@@ -46,12 +46,15 @@ describe('classes', () => {
   });
 
   for (const id of keysOf(CLASSES)) {
-    test(`${CLASSES[id].name} runs begin with only its own power, and can be played`, () => {
+    test(`${CLASSES[id].name} runs begin with nothing but what is its own, and can be played`, () => {
       startRun(id);
       const { state } = game;
       assert.equal(state.classId, id);
       assert.equal(state.record.classId, id);
-      assert.deepEqual(state.powers, { [CLASSES[id].startingPower]: 1 });
+      assert.deepEqual(
+        state.powers,
+        Object.fromEntries(startingPowersOf(id).map((power) => [power, 1])),
+      );
 
       state.startingPicks = 0;
       for (let tick = 0; tick < 60; tick++) {
@@ -63,7 +66,7 @@ describe('classes', () => {
     test(`${CLASSES[id].name} practice builds include its power`, () => {
       startPractice(createSampleBuild(true, id), true);
       assert.equal(game.state.classId, id);
-      assert.ok(game.state.powers[CLASSES[id].startingPower]);
+      assert.ok(startingPowersOf(id).every((power) => game.state.powers[power]));
     });
   }
 });
@@ -140,6 +143,39 @@ describe('the classes from the mines', () => {
   });
 });
 
+describe('the Vanshee', () => {
+  const namesHer = () => /Vanshee/.test(dialogElement.innerHTML);
+
+  test('is a secret until she joins the player, and can never be bought', () => {
+    ownNothing(99999);
+    bankModule.bank.actsBeaten = 2;
+    openClassChoice(() => {}, { act: 2 });
+    assert.equal(namesHer(), false);
+    assert.equal(canUnlockClass('vanshee'), false);
+    unlockClass('vanshee');
+    assert.equal(isClassUnlocked('vanshee'), false);
+
+    bankModule.freeClass('vanshee');
+    bankModule.freeClass('vanshee');
+    assert.deepEqual(bankModule.bank.unlockedClasses, ['vanshee']);
+    openClassChoice(() => {});
+    assert.equal(namesHer(), true, 'and goes to every act');
+  });
+
+  test('is there to try in practice', () => {
+    ownNothing();
+    openClassChoice(() => {}, { isPractice: true });
+    assert.equal(namesHer(), true);
+  });
+
+  test('is the only one who finds whispers', () => {
+    assert.ok(!powersOfAct(2, 'winterling').includes('whispers'));
+    assert.ok(powersOfAct(1, 'vanshee').includes('whispers'));
+    assert.ok(evolutionsOfAct(1, 'vanshee').includes('whispers'));
+    assert.ok(!evolutionsOfAct(2).includes('whispers'));
+  });
+});
+
 describe('the class choice', () => {
   beforeEach(() => {
     replaceBank({ ...createEmptyBank(), unlockedClasses: [...PAID_CLASSES] });
@@ -147,7 +183,7 @@ describe('the class choice', () => {
   });
 
   test('offers the Lamplighter first, and those from the mines last', () => {
-    assert.deepEqual(keysOf(CLASSES), ['lamplighter', ...PAID_CLASSES, ...MINE_CLASSES]);
+    assert.deepEqual(keysOf(CLASSES), ['lamplighter', ...PAID_CLASSES, ...MINE_CLASSES, 'vanshee']);
   });
 
   test('opens before a run, and suggests the class that was played last', () => {
@@ -222,7 +258,7 @@ describe('practice', () => {
     const titles = [...dialogElement.innerHTML.matchAll(/<h3>(.*?)<\/h3>/g)].map(
       ([, title]) => title,
     );
-    assert.deepEqual(titles.slice(-3), ['Act 1', 'Act 2', 'The last train']);
+    assert.deepEqual(titles.slice(-4), ['Act 1', 'Act 2', 'The last train', 'Act 3']);
     pressKey('b');
     assert.match(dialogElement.innerHTML, /<h2>Cheats/, 'its entries have no keys');
     pressKey('bellringer');

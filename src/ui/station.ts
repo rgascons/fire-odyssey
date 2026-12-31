@@ -18,7 +18,7 @@ function stretchCardHtml(id: StretchId, key: number) {
 }
 
 /** Offers every stretch, and calls back with the one that is chosen. */
-export function openStationChoice(ticketText: string, onChoose: (id: StretchId) => void) {
+export function openStationChoice(onChoose: (id: StretchId) => void) {
   const ids = keysOf(STRETCHES);
   const actions: Actions = {};
   ids.forEach((id, index) => {
@@ -26,7 +26,6 @@ export function openStationChoice(ticketText: string, onChoose: (id: StretchId) 
   });
   openDialog(
     `<h2>Which way from here?</h2>
-    ${paragraphHtml(ticketText)}
     <div class="cards">${joinHtml(ids, (id, index) => stretchCardHtml(id, index + 1))}</div>
     ${paragraphHtml(
       `You have ${Math.ceil(state.hero.health)} of ${state.totals.maxHealth} health.`,
@@ -37,11 +36,10 @@ export function openStationChoice(ticketText: string, onChoose: (id: StretchId) 
 }
 
 /** The last moment to breathe before the bosses at the end of the line. */
-export function openFinaleDialog(ticketText: string, onContinue: () => void) {
+export function openFinaleDialog(onContinue: () => void) {
   openDialog(
     `<h2>The end of the line</h2>
     <p>It is snowing up here. You hear a bell, and a drill.</p>
-    ${paragraphHtml(ticketText)}
     ${buttonHtml('g', `Step off the train${keyHint('Enter')}`)}`,
     { g: onContinue },
   );

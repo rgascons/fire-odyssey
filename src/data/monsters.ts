@@ -17,8 +17,9 @@ export const MONSTERS: Record<MonsterKind, Monster> = {
   shieldbearer: { health: 28, speed: 58, damage: 9, radius: 19, xp: 4 },
   lampkeeper: { health: 22, speed: 84, damage: 6, radius: 14, xp: 4 },
   powderCarrier: { health: 20, speed: 92, damage: 7, radius: 15, xp: 2 },
-  // these two only exist as yellow elites, who have several times this health
+  // these three only exist as yellow elites, who have several times this health
   hauler: { health: 60, speed: 62, damage: 13, radius: 24, xp: 5 },
+  icebreaker: { health: 60, speed: 62, damage: 14, radius: 25, xp: 5 },
   twin: { health: 32, speed: 80, damage: 9, radius: 17, xp: 3 },
   boss: { health: 1, speed: 100, damage: 11, radius: 44, xp: 0 },
 };
@@ -106,6 +107,7 @@ export const PACK_NAMES: Record<'blue' | YellowKind, { name: string; isPlural?: 
   blue: { name: 'A blue pack' },
   brute: { name: 'A yellow elite' },
   hauler: { name: 'A Hauler' },
+  icebreaker: { name: 'An Icebreaker' },
   twin: { name: 'The Twins', isPlural: true },
 };
 

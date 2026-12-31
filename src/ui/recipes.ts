@@ -4,7 +4,7 @@ import { BELLRINGER } from '../data/boss.ts';
 import { EVOLUTIONS } from '../data/evolutions.ts';
 import { POWERS } from '../data/powers.ts';
 import { areEvolutionsUnlocked, hasEvolved, neededRank } from '../game/evolutions.ts';
-import { evolutionsOfAct } from '../game/power-pool.ts';
+import { possibleEvolutions } from '../game/power-pool.ts';
 import { state } from '../game/state.ts';
 import { joinHtml } from './html.ts';
 
@@ -45,5 +45,5 @@ export function recipePanelHtml() {
   if (!areEvolutionsUnlocked()) {
     return `<h3>Recipes</h3><p>Defeat ${BELLRINGER.nameInText} to learn how powers evolve.</p>`;
   }
-  return `<h3>Recipes</h3><ul class="recipes">${joinHtml(evolutionsOfAct(state.act), recipeHtml)}</ul>`;
+  return `<h3>Recipes</h3><ul class="recipes">${joinHtml(possibleEvolutions(), recipeHtml)}</ul>`;
 }

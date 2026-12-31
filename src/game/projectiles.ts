@@ -9,6 +9,8 @@ import { state } from './state.ts';
 
 const SHOT_RADIUS = 11;
 const ORB_COLOR = '#ff7ad9';
+/** How fast one flies that hung in the air before. */
+const RELEASED_ORB_SPEED = 265;
 /** The angles, in radians, at which a forking bolt splits. */
 const FORK_ANGLES = [-0.5, 0.5];
 
@@ -30,6 +32,7 @@ function hitEnemies(shot: Shot) {
     if (!isHitting(shot, enemy)) {
       continue;
     }
+    const { push = 0.22 } = shot;
     shot.alreadyHit.add(enemy);
     damageEnemy(enemy, shot.damage, {
       source: shot.source ?? 'bolt',
@@ -37,8 +40,8 @@ function hitEnemies(shot: Shot) {
         x: enemy.x - shot.velocityX,
         y: enemy.y - shot.velocityY,
       },
-      knockbackX: shot.velocityX * 0.22,
-      knockbackY: shot.velocityY * 0.22,
+      knockbackX: shot.velocityX * push,
+      knockbackY: shot.velocityY * push,
     });
     forkShot(shot);
     if (shot.pierceLeft <= 0) {
@@ -80,6 +83,7 @@ function forkShot(shot: Shot) {
 export function updateOrbs(deltaSeconds: number) {
   for (const orb of state.orbs) {
     orb.secondsLeft -= deltaSeconds;
+    letHangingOrbGo(orb, deltaSeconds);
     orb.x += orb.velocityX * deltaSeconds;
     orb.y += orb.velocityY * deltaSeconds;
     if (isBlocked(orb)) {
@@ -92,6 +96,20 @@ export function updateOrbs(deltaSeconds: number) {
     }
   }
   state.orbs = state.orbs.filter((orb) => orb.secondsLeft > 0);
+}
+
+/** Some orbs hang in the air at first, and then fly to where the player is. */
+function letHangingOrbGo(orb: Orb, deltaSeconds: number) {
+  if (!orb.waitSeconds) {
+    return;
+  }
+  orb.waitSeconds = Math.max(0, orb.waitSeconds - deltaSeconds);
+  if (orb.waitSeconds === 0) {
+    const { hero } = state;
+    const distance = hypot(hero.x - orb.x, hero.y - orb.y) || 1;
+    orb.velocityX = ((hero.x - orb.x) / distance) * RELEASED_ORB_SPEED;
+    orb.velocityY = ((hero.y - orb.y) / distance) * RELEASED_ORB_SPEED;
+  }
 }
 
 /** Obstacles and closed gates stop orbs. */
@@ -114,7 +132,7 @@ function isBlocked(orb: Orb) {
 function hitHero(orb: Orb) {
   const { hero } = state;
   const isDodging = hero.dashSeconds > 0;
-  const isTouching = hypot(hero.x - orb.x, hero.y - orb.y) < 21;
+  const isTouching = hypot(hero.x - orb.x, hero.y - orb.y) < (orb.isWhisper ? 17 : 21);
   if (!isTouching || (isDodging && hero.hasDodgedHit)) {
     return;
   }

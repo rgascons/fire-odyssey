@@ -1,4 +1,4 @@
-/** The bosses' numbers. What they do is in enemies/bellringer.ts and enemies/foreman.ts. */
+/** The bosses' numbers. What they do is in enemies/, in a file for each. */
 import type { Boss, BossId, LeapType } from '../types/index.ts';
 
 export const BELLRINGER = {
@@ -126,4 +126,57 @@ export const FOREMAN_HOP: LeapType = {
   height: 90,
 };
 
-export const BOSSES: Record<BossId, Boss> = { bellringer: BELLRINGER, foreman: FOREMAN };
+/** A secret. She waits behind a rare gate in the glacier, and whoever beats her can play her. */
+export const VANSHEE = {
+  name: 'The Vanshee',
+  nameInText: 'the Vanshee',
+  sprite: 'vanshee' as const,
+  isAlone: true,
+  health: 2600,
+  radius: 34,
+  scale: 1.75,
+  speed: 120,
+  /** Not used: her arena is a chamber of the glacier. */
+  arenaRadius: 430,
+
+  // damage, before it is scaled to the point in the run
+  contactDamage: 20,
+  arrival: { name: 'frost ring', radius: 0, damage: 0 },
+  whisperDamage: 14,
+  ringDamage: 28,
+  hauntDamage: 42,
+
+  /** Half the width of the safe gap in a ring, in radians. */
+  ringGap: 0.55,
+
+  // by phase
+  walkSeconds: [0.6, 0.45, 0.3],
+  stuckSeconds: [0.7, 0.55, 0.45],
+  streamSeconds: [2.8, 3.2, 4],
+  /** Radians per second that her stream can turn. Someone close to her is faster than that. */
+  streamTurn: [0.82, 1, 0],
+  ringCounts: [2, 3, 3],
+  echoCounts: [3, 4, 5],
+  /** Seconds between two volleys of an echo. */
+  volleySeconds: [1.3, 1.15, 1],
+  hauntCounts: [1, 1, 2],
+  vanishSeconds: 7,
+  maxReinforcements: [0, 0, 0],
+  reinforcementGroups: [0, 0, 0],
+  reinforcementInterval: 99,
+
+  /** Seconds she is stunned after the flame has found her, and the damage she takes meanwhile. */
+  crashSeconds: 2,
+  crashDamageMultiplier: 1.5,
+
+  colors: ['#cfe9ff', '#8f6fe0'] as [string, string],
+  hint: 'You cannot outrun her song. Run around it',
+  phaseTexts: ['She has more than one voice', 'The last verse'] as [string, string],
+  farewell: 'The song is over',
+};
+
+export const BOSSES: Record<BossId, Boss> = {
+  bellringer: BELLRINGER,
+  foreman: FOREMAN,
+  vanshee: VANSHEE,
+};

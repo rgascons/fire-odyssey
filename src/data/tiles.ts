@@ -151,6 +151,24 @@ export const TILESETS: Record<TileId, Tileset> = {
     slabColors: ['#0d0606', '#2e2425', '#4a3b3a', '#8f7a72'],
     archColor: '#4a3f3f',
   },
+  glacier: {
+    name: 'The Glacier',
+    description: 'Melt your way through. Whatever you come near wakes up',
+    floorPattern: 'snow',
+    pathHalfWidth: 200,
+    obstaclesPerCorner: 0,
+    obstacleKinds: [],
+    sceneryKinds: ['wreck', 'berg', 'berg'],
+    isCarved: true,
+    hasSnowfall: true,
+    lilyPadColors: ['#d9eef7', '#c3e1ee', '#8dbdd2'],
+    isUnderground: true,
+    waterColors: ['#a9d2e4', '#6fa7c2'],
+    tileColors: ['#dfe9f0', '#d3e0e9', '#e8f0f5', '#c8d8e3'],
+    groutColor: '#dbe6ee',
+    slabColors: ['#1d4a63', '#3f7f9e', '#7fb8d2', '#f4fafd'],
+    archColor: '#93c0d4',
+  },
   train: {
     name: 'The last train',
     description: 'It only goes up, into the snow. Waves of monsters, and no way off',
@@ -176,6 +194,7 @@ export const TILESETS: Record<TileId, Tileset> = {
     obstacleKinds: [],
     sceneryKinds: ['stalagmite', 'crystal', 'tree'],
     lilyPadColors: ['#dfe8f2', '#c3d0e0', '#5f7088'],
+    hasSnowfall: true,
     isUnderground: true,
     waterColors: ['#8fa3bd', '#5b6d88'],
     tileColors: ['#a9b6c6', '#9caabb', '#b4c0cf', '#93a1b3'],
@@ -200,7 +219,7 @@ export const TILESETS: Record<TileId, Tileset> = {
   },
 };
 
-/** Every tileset a map can have, which leaves out the camp, the train and the end of its line. */
+/** Every tileset a map can have, which leaves out those with maps of their own. */
 export const MAP_TILE_IDS = keysOf(TILESETS).filter(
-  (id): id is MapTileId => !['camp', 'train', 'summit'].includes(id),
+  (id): id is MapTileId => !['camp', 'train', 'summit', 'glacier'].includes(id),
 );

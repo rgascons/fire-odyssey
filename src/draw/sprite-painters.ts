@@ -136,6 +136,47 @@ export const SPRITE_PAINTERS = {
     context.fill();
   },
   /** A huge miner with a winch on his back. */
+  /** A clear block of ice, to put around something. */
+  iceBlock(context: SpriteContext) {
+    drawPrism(context, 0, 6, 21, 40, '#a9dcf2', 0.86);
+    drawPrism(context, -9, 9, 10, 18, '#c9ecfa', 0.5);
+    drawPrism(context, 12, 9, 9, 24, '#c9ecfa', 0.4);
+    context.fillStyle = '#ffffffcc';
+    context.fillRect(-13, -28, 4, 17);
+    context.fillRect(5, -22, 3, 11);
+  },
+  /** Shaped like the bow of a ship, with iron where it meets the ice. */
+  icebreaker(context: SpriteContext, color: string) {
+    drawPrism(context, 4, 0, 22, 30, color, 1.12);
+    drawPrism(context, 4, -30, 26, 13, shadeColor(color, 0.12), 0.82);
+    drawPrism(context, 4, -42, 11, 13, shadeColor(color, 0.2), 0.8);
+    drawEyes(context, -3, -50, 2);
+    for (const [fill, x] of [
+      ['#8d99a6', -30],
+      ['#c3ced8', -18],
+    ] as const) {
+      context.fillStyle = fill;
+      context.beginPath();
+      context.moveTo(x, -32);
+      context.lineTo(4, -26);
+      context.lineTo(2, 10);
+      context.lineTo(x + 12, 4);
+      context.closePath();
+      context.fill();
+    }
+    context.fillStyle = '#eef6fb';
+    context.fillRect(-30, -35, 36, 5);
+  },
+  /** A sea chest with iron bands. */
+  chest(context: SpriteContext) {
+    drawPrism(context, 0, 2, 27, 20, '#6b4a30', 1);
+    drawPrism(context, 0, -18, 28, 9, '#8a6240', 0.86);
+    context.fillStyle = '#ffd23f';
+    context.fillRect(-20, -15, 7, 11);
+    context.fillRect(12, -13, 5, 9);
+    context.fillStyle = '#c9973f';
+    context.fillRect(-4, -26, 8, 20);
+  },
   hauler(context: SpriteContext, color: string) {
     paintWinch(context);
     drawPrism(context, 0, 0, 23, 32, color, 1.05);
@@ -307,6 +348,77 @@ export const SPRITE_PAINTERS = {
     context.lineTo(40, -108);
     context.stroke();
     drawPrism(context, 0, -72, 5, 10, '#ffd98a', 0.8);
+  },
+  /** The bow of a ship that is stuck in the ice, with what is left of its mast. */
+  wreck(context: SpriteContext) {
+    context.lineCap = 'round';
+    context.strokeStyle = '#4a372a';
+    context.lineWidth = 7;
+    context.beginPath();
+    context.moveTo(4, -28);
+    context.lineTo(17, -122);
+    context.stroke();
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(-14, -84);
+    context.lineTo(39, -98);
+    context.stroke();
+    context.fillStyle = '#c9c2b0';
+    context.beginPath();
+    context.moveTo(-10, -83);
+    context.lineTo(30, -94);
+    context.lineTo(20, -52);
+    context.lineTo(10, -64);
+    context.lineTo(-4, -48);
+    context.closePath();
+    context.fill();
+    const paintSide = (color: string, corners: [number, number][]) => {
+      context.fillStyle = color;
+      context.beginPath();
+      corners.forEach(([x, y]) => context.lineTo(x, y));
+      context.closePath();
+      context.fill();
+    };
+    paintSide('#5b4333', [
+      [-50, -44],
+      [-4, -26],
+      [2, 14],
+      [-30, 2],
+    ]);
+    paintSide('#7a5a42', [
+      [-4, -26],
+      [48, -52],
+      [36, 2],
+      [2, 14],
+    ]);
+    paintSide('#8f6d50', [
+      [-50, -44],
+      [-2, -60],
+      [48, -52],
+      [-4, -26],
+    ]);
+    paintSide('#3a2a20', [
+      [-40, -42],
+      [-3, -54],
+      [38, -49],
+      [-4, -31],
+    ]);
+    context.strokeStyle = '#3a2a2088';
+    context.lineWidth = 2;
+    for (const offset of [10, 20, 30]) {
+      context.beginPath();
+      context.moveTo(-48 + offset * 0.5, -44 + offset);
+      context.lineTo(-3, -26 + offset * 1.1);
+      context.lineTo(47 - offset * 0.3, -52 + offset * 1.4);
+      context.stroke();
+    }
+    drawPrism(context, -18, 14, 20, 9, '#e6f1f7', 0.6);
+    drawPrism(context, 22, 12, 17, 7, '#d3e6ef', 0.6);
+  },
+  berg(context: SpriteContext) {
+    drawPrism(context, -20, 8, 17, 30, '#a9d0e2', 0.3);
+    drawPrism(context, 21, 7, 15, 40, '#bcdcea', 0.25);
+    drawPrism(context, 0, 2, 25, 74, '#d3eaf4', 0.22);
   },
   stalagmite(context: SpriteContext) {
     drawPrism(context, -15, 5, 10, 30, '#453e4d', 0.1);

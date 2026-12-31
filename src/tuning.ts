@@ -19,6 +19,14 @@ export const TUNING = {
   /** Seconds between burns while standing in fire. */
   burnInterval: 0.65,
 
+  // ---------- ice ----------
+  /** How much faster the player gets on ice. */
+  iceSpeed: 1.2,
+  /** How quickly the player gets their way on ice while pressing a direction. Higher is easier. */
+  iceGrip: 4.2,
+  /** And how quickly they come to a stop without pressing any. */
+  iceFriction: 2,
+
   // ---------- the dodge ----------
   dodgeSeconds: 0.2,
   dodgeSpeed: 700,
@@ -55,6 +63,12 @@ export const TUNING = {
     1 + 0.5 * Math.min(progress, 1.5) + 0.2 * Math.max(0, progress - 1.5),
   /** Seconds without progress before the drowned rise. */
   lingerLimit: 35,
+
+  // ---------- the glacier ----------
+  /** How far into an act a chamber counts as, in maps. The first with a fight is 1. */
+  glacierProgress: (chamber: number) => 0.2 + Math.max(0, chamber - 1) * 0.3,
+  /** How much harder monsters hit there. More danger, but no more health. */
+  glacierDamage: 1.15,
 
   // ---------- the last train ----------
   /** How far into an act a wave counts as, in maps. The waves count from 0. */

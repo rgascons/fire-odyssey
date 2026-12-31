@@ -17,7 +17,16 @@ export type ObstacleKind =
   | 'geode'
   | 'cannon';
 export type SceneryKind =
-  'tree' | 'arch' | 'chimney' | 'crystal' | 'redtree' | 'timber' | 'stalagmite' | 'geode';
+  | 'tree'
+  | 'arch'
+  | 'chimney'
+  | 'crystal'
+  | 'redtree'
+  | 'timber'
+  | 'stalagmite'
+  | 'geode'
+  | 'wreck'
+  | 'berg';
 
 /** One piece of walkable ground: a line with rounded ends, `radius` wide on each side. */
 export interface Capsule {
@@ -40,6 +49,18 @@ export interface MoltenStream extends Capsule {
   offsetSeconds: number;
   /** Until it burns monsters again. */
   burnCooldown: number;
+}
+
+/** A place where an Icebreaker has cracked the ice, and then the water there. */
+export interface IceSpot extends Circle {
+  /** Until it breaks. */
+  breakingSeconds: number;
+  /** Until the water has frozen over. 0 while there is still ice. */
+  waterSeconds: number;
+  /** Until the cold hurts elites in it again. */
+  coldCooldown: number;
+  /** Whether it has frozen over, and is about to be forgotten. */
+  isGone?: boolean;
 }
 
 export interface Decoration extends Position {
@@ -95,6 +116,9 @@ export interface GameMap {
   obstacles: Obstacle[];
   /** Only in the smelter. */
   streams: MoltenStream[];
+  /** Only on the frozen sea: its sheets of ice, and where an Icebreaker broke them. */
+  ice: Capsule[];
+  iceSpots: IceSpot[];
   decorations: Decoration[];
   /** Only on the last map. */
   arena?: Circle;

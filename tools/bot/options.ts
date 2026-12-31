@@ -9,6 +9,8 @@ export interface BotOptions {
   /** Start at the boss, or at the camp, with a sample build. */
   startsAtBoss?: boolean;
   startsAtCamp?: boolean;
+  /** Go through the glacier instead. */
+  triesGlacier?: boolean;
   /** Ride the last train instead of crossing an act. */
   ridesTrain?: boolean;
   /** Begin that ride at one of its stations, counted from 1, with a sample build. */
@@ -18,6 +20,8 @@ export interface BotOptions {
   /** Permanent upgrades, and powers to start with. */
   upgrades?: Upgrades;
   powers?: Powers;
+  /** Goes straight to the Vanshee in the glacier. */
+  meetsVanshee?: boolean;
   /** Keepsakes to bring, with their ranks. */
   keepsakes?: Keepsakes;
   /** Set to false to play like someone who has not beaten the first boss yet. */

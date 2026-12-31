@@ -60,6 +60,11 @@ function drawCasting() {
 function drawOrbs() {
   for (const orb of state.orbs) {
     const [x, y] = toScreen(orb.x, orb.y, 16);
+    if (orb.isWhisper) {
+      fillCircle(x, y, 9.5 * zoom, '#ff5fd2');
+      fillCircle(x, y, 7 * zoom, '#2a1038');
+      continue;
+    }
     fillCircle(x, y, 14 * zoom, '#3a0f33');
     fillCircle(x, y, 11.5 * zoom, '#ff5fd2');
     fillCircle(x, y, 5.5 * zoom, '#fff');
@@ -83,7 +88,10 @@ function drawShot(shot: Shot) {
     shot.y - shot.velocityY * TAIL_SECONDS,
     height,
   );
-  if (shot.isIceShard) {
+  if (shot.isWhisper) {
+    fillCircle(...head, 6.5 * zoom, '#b79cff');
+    fillCircle(...head, 4.6 * zoom, '#2a1d47');
+  } else if (shot.isIceShard) {
     strokeLine(tail, head, '#3f9fd0', 7 * zoom);
     strokeLine(tail, head, '#e9fbff', 3 * zoom);
   } else {

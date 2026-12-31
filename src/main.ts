@@ -20,17 +20,27 @@ const SECONDS_BETWEEN_HUD_UPDATES = 0.1;
 /** How quickly the camera follows the player. */
 const CAMERA_SPEED = 9;
 /** On the train it shows more of what is ahead, because that is where beams come from. */
-const LOOK_AHEAD_ON_TRAIN = 90;
+const LOOK_AHEAD_ON_TRAIN = { x: 0, y: -90 };
+/** In the glacier, the gates are always to the right on screen. */
+const LOOK_AHEAD_AT_GATES = { x: 85, y: -85 };
 
 let previousFrameTime = 0;
 let secondsToSimulate = 0;
 let hudCooldown = 0;
 
+/** What the camera looks at, compared to the player: a little of what is ahead, where that helps. */
+function lookAhead() {
+  if (state.glacier?.phase === 'choosing') {
+    return LOOK_AHEAD_AT_GATES;
+  }
+  return rideOnTrain() ? LOOK_AHEAD_ON_TRAIN : { x: 0, y: 0 };
+}
+
 function followHero(deltaSeconds: number) {
-  const lookAhead = rideOnTrain() ? LOOK_AHEAD_ON_TRAIN : 0;
+  const ahead = lookAhead();
   const share = 1 - Math.exp(-deltaSeconds * CAMERA_SPEED);
-  camera.x += (state.hero.x - camera.x) * share;
-  camera.y += (state.hero.y - lookAhead - camera.y) * share;
+  camera.x += (state.hero.x + ahead.x - camera.x) * share;
+  camera.y += (state.hero.y + ahead.y - camera.y) * share;
 }
 
 /** The game moves in ticks of a fixed length, so it plays the same on slow and fast screens. */

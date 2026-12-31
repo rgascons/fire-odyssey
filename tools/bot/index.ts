@@ -16,8 +16,13 @@ const { EVOLUTION_UNLOCK_ACT } = await import('../../src/data/evolutions.ts');
 const { camera } = await import('../../src/draw/view.ts');
 const { updateEffects } = await import('../../src/game/effects.ts');
 const { readyEvolutions } = await import('../../src/game/evolutions.ts');
-const { createBustedBuild, createSampleBuild, startPractice } =
-  await import('../../src/game/practice.ts');
+const {
+  createBustedBuild,
+  createSampleBuild,
+  startGlacierTrial,
+  startPractice,
+  startVansheeTrial,
+} = await import('../../src/game/practice.ts');
 const { bringKeepsakes, practiceBag } = await import('../../src/game/keepsakes.ts');
 const { isBossFightActive } = await import('../../src/enemies/boss.ts');
 const { startRide, startRideAtStation } = await import('../../src/game/ride.ts');
@@ -28,6 +33,7 @@ const { createEmptyBank, replaceBank } = await import('../../src/save/bank.ts');
 const { BossFighter } = await import('./boss-fight.ts');
 const { LampWatcher } = await import('./lamp-watcher.ts');
 const { answerDialog } = await import('./menus.ts');
+const { crossGlacier } = await import('./glacier.ts');
 const { rideTrain } = await import('./ride.ts');
 const { crossMap, walkThroughCamp } = await import('./travel.ts');
 
@@ -46,7 +52,11 @@ function startBotRun(options: BotOptions) {
     actsBeaten: options.canEvolve === false ? 0 : EVOLUTION_UNLOCK_ACT,
   });
   practiceBag.splice(0, Infinity, ...keysOf(options.keepsakes ?? {}));
-  if (options.ridesTrain) {
+  if (options.meetsVanshee) {
+    startVansheeTrial(options.classId ?? 'lamplighter');
+  } else if (options.triesGlacier) {
+    startGlacierTrial(options.classId ?? 'lamplighter');
+  } else if (options.ridesTrain) {
     if (options.startsAtStation) {
       startRideAtStation(options.classId, options.startsAtStation);
     } else {
@@ -75,6 +85,8 @@ function playTick(options: BotOptions, fighter: InstanceType<typeof BossFighter>
   const { hero } = state;
   if (isBossFightActive()) {
     fighter.act();
+  } else if (state.glacier) {
+    crossGlacier(options);
   } else if (state.ride) {
     rideTrain(options);
   } else if (state.map.isCamp) {

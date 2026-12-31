@@ -10,16 +10,17 @@ import type {
   SpecialId,
 } from '../types/index.ts';
 import { keysOf, pickRandom, random, takeRandom } from '../core/utils.ts';
-import { CLASSES, DEFAULT_CLASS } from '../data/classes.ts';
+import { DEFAULT_CLASS, startingPowersOf } from '../data/classes.ts';
 import { RIDE_ACT } from '../data/waves.ts';
 import { ITEM_SLOTS, SPECIAL_EFFECTS } from '../data/items.ts';
 import { MAX_POWER_RANK } from '../data/powers.ts';
 import { campStageOf, lastStageOf } from '../data/acts.ts';
 import { camera } from '../draw/view.ts';
 import { TUNING } from '../tuning.ts';
-import { updateProgressBar } from '../ui/hud.ts';
+import { updateHud, updateLoadoutBar, updateProgressBar } from '../ui/hud.ts';
 import { progressAt, updatePathfinding } from '../world/paths.ts';
 import { readyEvolutions } from './evolutions.ts';
+import { enterGlacier, skipToVanshee } from './glacier.ts';
 import { makeItem } from './items.ts';
 import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { playOpening } from './opening.ts';
@@ -32,12 +33,11 @@ import { recalculateTotals } from './totals.ts';
 /** How far in front of the boss's gate the player starts. */
 const DISTANCE_FROM_BOSS_GATE = 330;
 
-/** Four powers with their ranks spread by luck, one of them the class's own. */
+/** Four powers with their ranks spread by luck, among them the class's own. */
 function pickSamplePowers(classId: ClassId, act: number, ranksToSpend: number) {
-  const { startingPower } = CLASSES[classId];
-  const powers: Powers = { [startingPower]: 1 };
-  const availablePowers = powersOfAct(act).filter((id) => id !== startingPower);
-  const chosenPowers: PowerId[] = [startingPower];
+  const chosenPowers: PowerId[] = startingPowersOf(classId);
+  const powers: Powers = Object.fromEntries(chosenPowers.map((id) => [id, 1]));
+  const availablePowers = powersOfAct(act, classId).filter((id) => !powers[id]);
   while (chosenPowers.length < 4) {
     chosenPowers.push(takeRandom(availablePowers));
   }
@@ -121,13 +121,15 @@ function makeBustedItem(slot: SlotId, effect: SpecialId, bonuses: Item['bonuses'
  * carry, every evolution, and matching items.
  */
 export function createBustedBuild(classId: ClassId = DEFAULT_CLASS, act = 1): Build {
-  const powers = Object.fromEntries(powersOfAct(act).map((id) => [id, MAX_POWER_RANK])) as Powers;
+  const powers = Object.fromEntries(
+    powersOfAct(act, classId).map((id) => [id, MAX_POWER_RANK]),
+  ) as Powers;
   return {
     classId,
     level: 60,
     gold: 0,
     powers,
-    evolutions: evolutionsOfAct(act),
+    evolutions: evolutionsOfAct(act, classId),
     items: {
       weapon: makeBustedItem('weapon', 'echo', { damage: 13, critical: 10 }),
       ring: makeBustedItem('ring', 'ignite', { damage: 13, cooldown: 10 }),
@@ -181,6 +183,46 @@ export function startWithOpening(classId: ClassId) {
   bringKeepsakes(packedKeepsakes(true));
   state.record.startedFrom = 'practice';
   playOpening(true);
+}
+
+/**
+ * Tries out the glacier, which is going to be the beginning of act 3. The player starts from nothing,
+ * with the powers and most of the monsters of the mines, because act 3 has few of its own yet.
+ */
+export function startGlacierTrial(classId: ClassId) {
+  startRun(classId, 2);
+  bringKeepsakes(packedKeepsakes(true));
+  state.record.startedFrom = 'glacier';
+  enterGlacier();
+  updateLoadoutBar();
+  updateHud(); // the first choice already covers it
+}
+
+/** What a player has halfway through the glacier. */
+const GLACIER_BUILD = {
+  level: 9,
+  ranks: 6,
+  items: 2,
+  stats: { damage: 1, health: 2, cooldown: 1 },
+};
+
+/** Meets the Vanshee without having to be lucky, with a build as it would be by then. */
+export function startVansheeTrial(classId: ClassId) {
+  startGlacierTrial(classId);
+  const { level, ranks, items, stats } = GLACIER_BUILD;
+  useBuild({
+    classId,
+    level,
+    gold: 0,
+    powers: pickSamplePowers(classId, 2, ranks),
+    items: pickSampleItems(items, 2),
+    health: 999,
+    stats: { ...stats },
+  });
+  state.record.startedFrom = 'vanshee';
+  skipToVanshee(3);
+  updateLoadoutBar();
+  updateHud();
 }
 
 /** Empties the last map and puts the player right outside the arena. */

@@ -115,7 +115,7 @@ export function draw(now: number) {
   }
   drawAir(now);
   drawNight();
-  if (isAtSummit()) {
+  if (TILESETS[state.route.tile].hasSnowfall) {
     drawSnow(now);
   }
   if (ride) {

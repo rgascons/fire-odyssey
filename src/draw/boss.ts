@@ -3,9 +3,10 @@ import type { BossEnemy, BossFight, Point } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { clamp, TAU } from '../core/utils.ts';
 import { BELLRINGER } from '../data/boss.ts';
+import { ECHO_REACH } from '../enemies/vanshee.ts';
 import { bossFights, state } from '../game/state.ts';
 import { drawWarning } from './ground.ts';
-import { fillPolygon, strokeArc, traceSlice } from './shapes.ts';
+import { drawDisc, fillPolygon, strokeArc, traceSlice } from './shapes.ts';
 
 /** The slice where the coming shockwave has its gap. */
 function drawSafeGap(boss: BossEnemy) {
@@ -84,6 +85,12 @@ function drawGroundOf(fight: BossFight) {
   for (const { x, y, radius, secondsLeft, totalSeconds, kind } of fight.hazards) {
     if (secondsLeft <= totalSeconds) {
       drawWarning(x, y, radius, 1 - secondsLeft / totalSeconds, kind ?? 'slam');
+    }
+  }
+  for (const { x, y, thaw } of fight.echoes) {
+    drawDisc(x, y, ECHO_REACH, '#ffb04a14', '#ffb04a88', 2.5);
+    if (thaw > 0) {
+      drawDisc(x, y, ECHO_REACH * thaw, '#ffb04a66', null, 0);
     }
   }
   context.lineCap = 'butt'; // so the edges of the gap are straight

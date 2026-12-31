@@ -27,6 +27,7 @@ const PAINTERS: Record<Tileset['floorPattern'], Painter> = {
   leaf: paintLeaves,
   rubble: paintRubble,
   planks: paintPlanks,
+  snow: paintSnow,
 };
 
 /** The floor of a tileset, painted the first time it is needed. */
@@ -191,6 +192,29 @@ function paintPlanks(context: CanvasRenderingContext2D, colors: string[]) {
         context.fillRect(nailX, y + 20, 4, 4);
       }
     }
+  }
+}
+
+/** Soft drifts, and a few prints that somebody left. */
+function paintSnow(context: CanvasRenderingContext2D, colors: string[]) {
+  const nextRandom = createPatternRandom(23);
+  for (let drift = 0; drift < 26; drift++) {
+    const x = nextRandom() * PATTERN_SIZE;
+    const y = nextRandom() * PATTERN_SIZE;
+    const width = 26 + nextRandom() * 40;
+    const height = 8 + nextRandom() * 14;
+    context.fillStyle = colors[drift % colors.length];
+    for (const offsetX of [-PATTERN_SIZE, 0, PATTERN_SIZE]) {
+      for (const offsetY of [-PATTERN_SIZE, 0, PATTERN_SIZE]) {
+        context.beginPath();
+        context.ellipse(x + offsetX, y + offsetY, width, height, 0.5, 0, TAU);
+        context.fill();
+      }
+    }
+  }
+  context.fillStyle = '#ffffff';
+  for (let glint = 0; glint < 30; glint++) {
+    context.fillRect(nextRandom() * PATTERN_SIZE, nextRandom() * PATTERN_SIZE, 3, 3);
   }
 }
 

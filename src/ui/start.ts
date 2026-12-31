@@ -23,8 +23,7 @@ function introductionHtml() {
 
 /** Says so if a ticket is waiting to be used. */
 function keepsakeButtonText() {
-  const tickets = ticketsLeft();
-  const count = tickets > 0 ? `, ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} to use` : '';
+  const count = ticketsLeft() > 0 ? ', 1 ticket to use' : '';
   return `Keepsakes${count}${keyHint('K')}`;
 }
 

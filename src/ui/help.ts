@@ -4,7 +4,6 @@
  */
 import { isAndroidApp, isPracticeEnabled, isTouchScreen } from '../core/flags.ts';
 import { EVOLUTION_RANK } from '../data/evolutions.ts';
-import { KEEPSAKES_PER_RUN } from '../data/keepsakes.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
 import { bank, isRideUnlocked } from '../save/bank.ts';
 import { keepsRunLogs, store } from '../save/store.ts';
@@ -42,7 +41,7 @@ function trainText() {
 /** Empty until the first ticket, for the same reason. In practice they are there from the start. */
 function keepsakeText() {
   return hasKeepsakes() || isPracticeEnabled()
-    ? `Passives that bend the rules. Bring ${KEEPSAKES_PER_RUN} on every run. Each class finds a ticket at every station of the last train, a ticket unlocks one, and gold improves it.`
+    ? `Passives that bend the rules. One comes along on every run. Your first ride to the end of the line gives a ticket, which unlocks one for good, and gold improves it.`
     : '';
 }
 

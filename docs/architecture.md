@@ -56,6 +56,8 @@ There are three systems of coordinates:
 
 Then a grid is laid over it. Several times a second, [`src/world/paths.ts`](../src/world/paths.ts) spreads out from the player's cell and notes how many steps away every other cell is. Monsters simply walk to a neighbor with fewer steps, so finding the way costs the same for ten monsters as for a hundred.
 
+The glacier is a run with `state.glacier` set. [`src/game/glacier.ts`](../src/game/glacier.ts) leads from chamber to chamber, [`src/game/thawing.ts`](../src/game/thawing.ts) has everything that the flame melts, and [`src/world/glacier-map.ts`](../src/world/glacier-map.ts) the ground. Only one chamber exists at a time, plus the tunnel out of it. Where an Icebreaker has broken the ice, [`src/world/ice.ts`](../src/world/ice.ts) closes the cells of the grid around the water, so that monsters look for another way.
+
 ## The last train
 
 A ride is a run with `state.ride` set, and `state.stage` counts its waves. `startFullRide` begins one that counts, and `startRide` one for practice. [`src/game/update.ts`](../src/game/update.ts) then uses a shorter list of updates, where [`src/game/ride.ts`](../src/game/ride.ts) replaces zones, gates and the exit.
@@ -69,7 +71,7 @@ The last wave is a boss fight in a map of its own: [`src/game/finale.ts`](../src
 - [`horde.ts`](../src/enemies/horde.ts) fills each zone with sleeping groups, and sends ambushes and the drowned. Which monsters an act has is in [`horde-mixes.ts`](../src/enemies/horde-mixes.ts).
 - [`director.ts`](../src/enemies/director.ts) saves up credits over time and spends them on roaming elite packs.
 - [`enemies.ts`](../src/enemies/enemies.ts) moves everyone. What only some of them do is in `leaps.ts`, `acolyte.ts` and `modifiers.ts`, and for the mines in `digger.ts`, `shield.ts`, `lamplight.ts` and `powder.ts`. Yellow elites with an attack of their own are in `hauler.ts` and `twins.ts`, with their cord in `cord.ts`.
-- [`boss.ts`](../src/enemies/boss.ts) runs the boss fight. What each boss does is in [`bellringer.ts`](../src/enemies/bellringer.ts) and [`foreman.ts`](../src/enemies/foreman.ts): state machines with one function per state, which share [`boss-moves.ts`](../src/enemies/boss-moves.ts). Two can fight at once: each `BossFight` then has the other as its `partner`, and `bossFights()` lists both.
+- [`boss.ts`](../src/enemies/boss.ts) runs the boss fight. What each boss does is in [`bellringer.ts`](../src/enemies/bellringer.ts), [`foreman.ts`](../src/enemies/foreman.ts) and [`vanshee.ts`](../src/enemies/vanshee.ts), whose arena is a chamber of the glacier: state machines with one function per state, which share [`boss-moves.ts`](../src/enemies/boss-moves.ts). Two can fight at once: each `BossFight` then has the other as its `partner`, and `bossFights()` lists both.
 
 ## Drawing
 

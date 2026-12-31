@@ -10,14 +10,15 @@ export type PowerId =
   | 'smoke'
   | 'kegs'
   | 'pickaxes'
-  | 'lantern';
+  | 'lantern'
+  | 'whispers';
 /** Powers that can evolve. An evolution goes by the name of the power it came from. */
 export type EvolutionId =
-  'bolt' | 'scythes' | 'frost' | 'bells' | 'burningWake' | 'chain' | 'smoke';
+  'bolt' | 'scythes' | 'frost' | 'bells' | 'burningWake' | 'chain' | 'smoke' | 'whispers';
 
 /** Who the player is on a run. */
 export type ClassId =
-  'lamplighter' | 'reaper' | 'ringer' | 'winterling' | 'sapper' | 'delver' | 'canary';
+  'lamplighter' | 'reaper' | 'ringer' | 'winterling' | 'sapper' | 'delver' | 'canary' | 'vanshee';
 
 export type SlotId = 'weapon' | 'armor' | 'ring' | 'amulet';
 /**
@@ -86,8 +87,8 @@ export type BoonId =
 
 export type MapTileId =
   'causeway' | 'church' | 'foundry' | 'salt' | 'orchard' | 'mine' | 'shaft' | 'cavern' | 'smelter';
-/** The camp, the train and the end of its line are not places that a map can have. */
-export type TileId = MapTileId | 'camp' | 'train' | 'summit';
+/** The camp, the train, the end of its line and the glacier are not places that a map can have. */
+export type TileId = MapTileId | 'camp' | 'train' | 'summit' | 'glacier';
 
 export type HordeKind =
   | 'grunt'
@@ -99,13 +100,24 @@ export type HordeKind =
   | 'powderCarrier'
   | YellowKind;
 /** What a yellow elite can be. Except for brutes, these only exist as elites. */
-export type YellowKind = 'brute' | 'hauler' | 'twin';
+export type YellowKind = 'brute' | 'hauler' | 'twin' | 'icebreaker';
 /** Which monsters an act has. See enemies/horde-mixes.ts. */
 export type HordeMixId = 'drowned' | 'miners' | 'boarders';
 export type MonsterKind = HordeKind | 'boss';
 export type EliteKind = 'blue' | 'yellow';
-export type BossId = 'bellringer' | 'foreman';
-export type BossAttackId = 'slam' | 'charge' | 'bells' | 'orbs' | 'frost' | 'burrow' | 'rocks';
+export type BossId = 'bellringer' | 'foreman' | 'vanshee';
+export type BossAttackId =
+  | 'slam'
+  | 'charge'
+  | 'bells'
+  | 'orbs'
+  | 'frost'
+  | 'burrow'
+  | 'rocks'
+  | 'stream'
+  | 'pulse'
+  | 'vanish'
+  | 'haunt';
 
 export type Point = [x: number, y: number];
 export type Range = [min: number, max: number];

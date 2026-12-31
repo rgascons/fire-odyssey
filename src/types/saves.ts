@@ -12,13 +12,11 @@ export interface Bank {
   unlockedClasses: ClassId[];
   /** The highest act whose boss was defeated in a full run, or 0. Bosses unlock new things. */
   actsBeaten: number;
-  /** How many stations of the last train each class has reached. Each was worth a ticket. */
-  stationsReached: Partial<Record<ClassId, number>>;
   /** The keepsakes that were unlocked, with their ranks. */
   keepsakes: Keepsakes;
   /** The ones that come along on the next full run. */
   packedKeepsakes: KeepsakeId[];
-  /** Whether the last train has reached the end of its line in a full run. */
+  /** Whether the last train has reached the end of its line in a full run. That gives a ticket. */
   hasFinishedRide: boolean;
   /** Whether the player has read what the last flame is for. */
   hasSeenOpening: boolean;
@@ -67,7 +65,7 @@ export interface RunRecord {
   /** Milliseconds. */
   startedAt: number;
   /** Only 'start' counts. All others are practice, and 'train' is a ride for practice. */
-  startedFrom: 'start' | 'practice' | 'boss' | 'busted' | 'train';
+  startedFrom: 'start' | 'practice' | 'boss' | 'busted' | 'train' | 'glacier' | 'vanshee';
   /** Whether this was a ride on the last train. */
   isRide?: boolean;
   act: number;

@@ -26,8 +26,8 @@ function leapTypeOf(enemy: LeapingEnemy): MonsterLeapType | null {
   if (enemy.elite && enemy.modifiers.includes('blinking')) {
     return null; // these teleport instead
   }
-  if (enemy.kind === 'hauler') {
-    return null; // he throws his hook
+  if (enemy.kind === 'hauler' || enemy.kind === 'icebreaker') {
+    return null; // they have a hook and a charge
   }
   if (enemy.elite === 'yellow') {
     return enemy.kind === 'twin' ? LEAP_TYPES.twin : LEAP_TYPES.elite;

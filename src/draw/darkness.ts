@@ -44,7 +44,7 @@ function collectLights(ride: Ride): Light[] {
   add(hero, state.powers.lantern ? lanternRadius() * 1.5 : HERO_LIGHT);
   add({ x: 0, y: -TRAIN_HALF_LENGTH }, 260, 0.75); // the furnace
   state.firePatches.forEach((patch) => add(patch, patch.radius * 2.4, 0.9));
-  state.shots.forEach((shot) => add(shot, 75, 0.8));
+  state.shots.filter(({ isWhisper }) => !isWhisper).forEach((shot) => add(shot, 75, 0.8));
   state.orbs.forEach((orb) => add(orb, 75, 0.8));
   state.wisps.forEach((wisp) => add(wisp, 120, 0.8));
   state.pickaxes.forEach((pickaxe) => add(pickaxe, 60, 0.7));

@@ -48,6 +48,9 @@ export interface Hero extends Position {
   /** When burning ground may hurt the player again. */
   nextFireHitAt: number;
   lastGround?: Capsule;
+  /** How fast it still slides over ice, in map units per second. */
+  slideX: number;
+  slideY: number;
 }
 
 // ---------- monsters ----------
@@ -184,6 +187,10 @@ export interface EnemyBase extends Position {
   hasLandedLeap?: boolean;
   /** Only for Haulers: the hook while it is in use. */
   hook?: Hook | null;
+  /** Only for Icebreakers: the charge while it lasts. */
+  charge?: Charge | null;
+  /** The block of ice it is locked in. At 1 it has thawed. */
+  ice?: { thaw: number };
   /** Only for Haulers: hangs over the edge of the train until then, and takes more damage. */
   hangingUntil?: number;
   /** Close to a lampkeeper, and so hard to hurt. */
@@ -208,6 +215,8 @@ export interface EnemyBase extends Position {
   /** Smoke makes its hits weaker until then. */
   weakenedUntil: number;
   frozenUntil: number;
+  /** While it sings for the player: see game/whispers.ts. */
+  song?: { secondsLeft: number; angle: number; cooldown: number };
 
   lastGround?: Capsule;
 }
@@ -277,7 +286,21 @@ export type BossState =
   /** Under the ground, coming out of it, and calling down rocks. */
   | 'tunnel'
   | 'burst'
-  | 'rocks';
+  | 'rocks'
+  /** Only the Vanshee: frozen, singing, about to burst with frost, and hidden among her echoes. */
+  | 'sleep'
+  | 'stream'
+  | 'pulse'
+  | 'vanish';
+
+/** One of several Vanshees, of which only one is real. */
+export interface Echo extends Position {
+  isReal: boolean;
+  /** How far the player's flame has found out whether it is her, from 0 to 1. */
+  thaw: number;
+  /** Until it sings again. */
+  cooldown: number;
+}
 
 export interface Shockwave extends Circle {
   speed: number;
@@ -326,6 +349,10 @@ export interface BossFight {
   landingPlace: Position;
   /** Where the next ring of orbs begins. */
   orbAngle: number;
+  /** Which way a stream of whispers turns, 1 or -1, and how long until the next one leaves. */
+  spin: number;
+  streamCooldown: number;
+  echoes: Echo[];
   /** The direction he is about to charge in. */
   chargeAngle: number | null;
   hasChargeHit: boolean;
@@ -355,6 +382,9 @@ export interface Shot extends Position {
   /** If set, it leaves fire behind; this counts the distance since the last patch. */
   distanceSinceFire?: number;
   isIceShard?: boolean;
+  isWhisper?: boolean;
+  /** The share of its speed that it passes on to whoever it hits. */
+  push?: number;
   /** What the run log calls it. */
   source?: string;
 }
@@ -378,6 +408,19 @@ export interface Pickaxe extends Position {
 }
 
 /** A cloud that hunts on its own. */
+/** The charge of an Icebreaker down a marked lane. */
+export interface Charge {
+  phase: 'aim' | 'rush';
+  secondsLeft: number;
+  directionX: number;
+  directionY: number;
+  distanceLeft: number;
+  /** Charges that follow right after this one. */
+  chargesLeft: number;
+  hasHitHero?: boolean;
+  alreadyHit: Set<Enemy>;
+}
+
 /** The ghost of another class, who came along uninvited. */
 export interface Stowaway extends Position {
   classId: ClassId;
@@ -399,6 +442,9 @@ export interface Orb extends Position {
   /** What the run log calls it. */
   name?: string;
   shooter?: Enemy;
+  /** It hangs in the air for this long, and then flies at the player. */
+  waitSeconds?: number;
+  isWhisper?: boolean;
 }
 
 export interface FirePatch extends Circle {

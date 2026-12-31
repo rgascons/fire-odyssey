@@ -15,23 +15,17 @@ import { keysOf } from '../src/core/utils.ts';
 import { CLASSES } from '../src/data/classes.ts';
 import { describeKeepsake, KEEPSAKES, keepsakeRankPrice } from '../src/data/keepsakes.ts';
 import { POWERS } from '../src/data/powers.ts';
-import { STATION_NAMES } from '../src/data/waves.ts';
 import { spawnEnemy, spawnPack } from '../src/enemies/spawn.ts';
 import { damageHero } from '../src/game/combat.ts';
 import { startDodge } from '../src/game/dodge.ts';
 import { neededRank, readyEvolutions } from '../src/game/evolutions.ts';
 import { healWithText } from '../src/game/healing.ts';
-import {
-  bringKeepsakes,
-  collectTicket,
-  practiceBag,
-  purseMultiplier,
-} from '../src/game/keepsakes.ts';
+import { bringKeepsakes, practiceBag, purseMultiplier } from '../src/game/keepsakes.ts';
 import { spawnDrop } from '../src/game/loot.ts';
 import { freePowerSlots } from '../src/game/power-pool.ts';
 import { rechargeFactor } from '../src/game/powers.ts';
 import { createBustedBuild, createSampleBuild, startPractice } from '../src/game/practice.ts';
-import { startRide } from '../src/game/ride.ts';
+import { startFullRide, startRide } from '../src/game/ride.ts';
 import { finishRun, startFullRun } from '../src/game/run.ts';
 import { boardStowaway, stowawayRank } from '../src/game/stowaway.ts';
 import { recalculateTotals } from '../src/game/totals.ts';
@@ -86,54 +80,39 @@ describe('every keepsake', () => {
   });
 });
 
-describe('tickets', () => {
-  test('are found once per class and station', () => {
-    const run = startTestRun();
-    run.classId = 'ringer';
-    assert.match(collectTicket(STATION_NAMES[0]), /A ticket!/);
-    assert.match(collectTicket(STATION_NAMES[0]), /already has the ticket/);
-    assert.equal(ticketsLeft(), 1);
-    assert.match(collectTicket(STATION_NAMES[1]), /second/);
-    run.classId = 'delver';
-    assert.match(collectTicket(STATION_NAMES[0]), /A ticket!/);
-    assert.equal(ticketsLeft(), 3);
-    assert.equal(run.ticketsEarned, 3);
-  });
-
-  test('are not found in practice, where every ride still is', () => {
-    startRide('ringer');
-    assert.match(collectTicket(STATION_NAMES[0]), /Practice earns no tickets/);
+describe('the ticket', () => {
+  test('is only given for the first ride to the end of the line', () => {
     assert.equal(ticketsLeft(), 0);
+    assert.equal(bankModule.recordRideWin(), true);
+    assert.equal(ticketsLeft(), 1);
+    assert.equal(bankModule.recordRideWin(), false);
+    assert.equal(ticketsLeft(), 1);
   });
 
-  test('from four classes are enough for all twelve', () => {
-    assert.equal(ALL_IDS.length, 12);
-    assert.ok(STATION_NAMES.length * 4 >= ALL_IDS.length);
-    assert.ok(keysOf(CLASSES).length > 4, 'so nobody needs every class');
-  });
-
-  test('unlock a keepsake for good, and the first three come along', () => {
+  test('unlocks one keepsake for good, which comes along', () => {
     const { bank } = bankModule;
     unlockKeepsake('loadedDice');
     assert.deepEqual(bank.keepsakes, {}, 'not without a ticket');
-    bank.stationsReached = { ringer: 3, delver: 1 };
-    for (const id of ['loadedDice', 'hourglass', 'ramsHorn', 'fatPurse'] as const) {
-      unlockKeepsake(id);
-    }
+    bank.hasFinishedRide = true;
+    unlockKeepsake('loadedDice');
+    unlockKeepsake('hourglass');
+    assert.deepEqual(bank.keepsakes, { loadedDice: 1 });
+    assert.deepEqual(bank.packedKeepsakes, ['loadedDice']);
     assert.equal(ticketsLeft(), 0);
-    assert.equal(bank.keepsakes.fatPurse, 1);
-    assert.deepEqual(bank.packedKeepsakes, ['loadedDice', 'hourglass', 'ramsHorn']);
   });
 
-  test('are announced at the end of the run', () => {
-    startTestRun();
-    collectTicket(STATION_NAMES[0]);
-    finishRun('died');
+  test('is announced at the end of the ride, until it is used', () => {
+    startFullRide('ringer');
+    game.state.isFirstRideWin = bankModule.recordRideWin();
+    finishRun('won');
     assert.match(dialogElement.innerHTML, /You found a ticket/);
     choose('k');
-    assert.match(dialogElement.innerHTML, /1 ticket, /);
+    assert.match(dialogElement.innerHTML, /You have one ticket/);
+    choose('unlock:lodestone');
+    choose('unlock:lodestone');
     choose('g');
-    assert.match(dialogElement.innerHTML, /The flame leaves you/);
+    assert.match(dialogElement.innerHTML, /The end of the line/);
+    assert.doesNotMatch(dialogElement.innerHTML, /You found a ticket/);
   });
 });
 
@@ -146,7 +125,7 @@ describe('the shelf', () => {
     openClassChoice(() => {});
     assert.doesNotMatch(dialogElement.innerHTML, /Keepsakes/);
 
-    bankModule.bank.stationsReached = { ringer: 1 };
+    bankModule.bank.hasFinishedRide = true;
     openStartScreen();
     assert.match(dialogElement.innerHTML, /Keepsakes, 1 ticket to use/);
   });
@@ -159,33 +138,42 @@ describe('the shelf', () => {
       return dialogElement.innerHTML;
     };
     assert.doesNotMatch(openHelp(), /Keepsakes/);
-    bankModule.bank.stationsReached = { ringer: 1 };
+    bankModule.bank.hasFinishedRide = true;
     assert.match(openHelp(), /<dt>Keepsakes/);
     replaceBank(createEmptyBank());
     setAddress(context, '?practice');
     assert.match(openHelp(), /<dt>Keepsakes/, 'in practice they are all there to try');
   });
 
-  test('unlocks, improves and packs, and a fourth has to wait', () => {
+  test('asks twice before it uses the ticket, and then improves for gold', () => {
     startTestRun();
     const { bank } = bankModule;
-    bank.stationsReached = { ringer: 3, delver: 1 };
+    bank.hasFinishedRide = true;
     bank.gold = keepsakeRankPrice(2) + 5;
     openKeepsakeScreen(openStartScreen);
-    for (const id of ['stowaway', 'lodestone', 'hourglass', 'fatPurse']) {
-      choose(`unlock:${id}`);
-    }
+    choose('unlock:lodestone');
+    choose('unlock:stowaway');
+    assert.deepEqual(bank.keepsakes, {}, 'another one is a new question');
+    assert.match(dialogElement.innerHTML, /Really this one/);
+    choose('unlock:stowaway');
+    assert.deepEqual(bank.keepsakes, { stowaway: 1 });
     choose('improve:stowaway');
     assert.equal(bank.keepsakes.stowaway, 2);
     assert.equal(bank.gold, 5);
     choose('improve:stowaway');
     assert.equal(bank.keepsakes.stowaway, 2, 'not without the gold');
+  });
 
-    choose('pack:fatPurse');
-    assert.ok(!bank.packedKeepsakes.includes('fatPurse'));
-    choose('pack:hourglass');
-    choose('pack:fatPurse');
-    assert.deepEqual(bank.packedKeepsakes, ['stowaway', 'lodestone', 'fatPurse']);
+  test('takes one along, in place of another from before there was only one ticket', () => {
+    startTestRun();
+    const { bank } = bankModule;
+    bank.keepsakes = { stowaway: 1, lodestone: 2 };
+    openKeepsakeScreen(openStartScreen);
+    choose('pack:stowaway');
+    choose('pack:lodestone');
+    assert.deepEqual(bank.packedKeepsakes, ['lodestone']);
+    choose('pack:lodestone');
+    assert.deepEqual(bank.packedKeepsakes, []);
   });
 
   test('can be opened for practice from the cheats', (context) => {
@@ -550,15 +538,15 @@ test('stored names are all different', async () => {
     flame: true,
     rode: true,
     keep: { dice: 2, glass: 7, unknown: 3 },
-    bag: ['dice', 'unknown', 'horn'],
+    bag: ['dice', 'glass', 'unknown', 'horn'],
   };
   await bankModule.loadBank();
   const { bank } = bankModule;
-  assert.deepEqual(bank.stationsReached, { ringer: 2, delver: 3 }, 'no more than there are');
   assert.equal(bank.hasSeenOpening, true);
   assert.equal(bank.hasFinishedRide, true);
   assert.deepEqual(bank.keepsakes, { loadedDice: 2, hourglass: 3 });
-  assert.deepEqual(bank.packedKeepsakes, ['loadedDice'], 'the horn is not theirs');
+  assert.deepEqual(bank.packedKeepsakes, ['loadedDice'], 'one of theirs, and not all three');
+  assert.equal(ticketsLeft(), 0, 'they have more than one already');
 
   const everything = Object.fromEntries(ALL_IDS.map((id) => [id, 1])) as Record<KeepsakeId, number>;
   replaceBank({ ...createEmptyBank(), keepsakes: everything, packedKeepsakes: ['ramsHorn'] });

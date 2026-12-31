@@ -1,0 +1,183 @@
+/** The frozen things of the glacier: gates, cannons and their lanes, the chest, and warmth. */
+import type { Enemy, FrozenCannon, FrozenGate, Glacier, Point } from '../types/index.ts';
+import { context } from '../core/dom.ts';
+import { TAU } from '../core/utils.ts';
+import { ENCOUNTERS, REWARDS } from '../data/encounters.ts';
+import { CHARGE_LENGTH, CHARGE_WIDTH } from '../enemies/icebreaker.ts';
+import { state } from '../game/state.ts';
+import { BLAST_SECONDS, LANE_LENGTH, LANE_WIDTH, WARMTH_RADIUS } from '../game/thawing.ts';
+import { drawDisc, drawOutlinedText, strokeLine, traceSlice } from './shapes.ts';
+import { drawSprite, getSprite } from './sprites.ts';
+import { toScreen, viewWidth, zoom } from './view.ts';
+
+const FLAME_COLOR = '#ffb04a';
+const FONT = '"Alegreya Sans",sans-serif';
+
+/** A ring around something frozen that fills as it thaws. */
+function drawThaw(x: number, y: number, radius: number, thaw: number) {
+  drawDisc(x, y, radius, '#ffffff14', '#ffffff88', 2.5);
+  if (thaw > 0) {
+    traceSlice(x, y, radius, -Math.PI / 2, -Math.PI / 2 + TAU * thaw);
+    context.fillStyle = `${FLAME_COLOR}77`;
+    context.fill();
+  }
+}
+
+/** How far the flame warms, which is what everything here is about. */
+function drawWarmth(now: number) {
+  const { x, y } = state.hero;
+  const radius = WARMTH_RADIUS + Math.sin(now / 230) * 3;
+  const gradient = context.createRadialGradient(x, y, radius * 0.2, x, y, radius);
+  gradient.addColorStop(0, `${FLAME_COLOR}40`);
+  gradient.addColorStop(1, `${FLAME_COLOR}08`);
+  context.fillStyle = gradient;
+  context.beginPath();
+  context.arc(x, y, radius, 0, TAU);
+  context.fill();
+  drawDisc(x, y, radius, null, `${FLAME_COLOR}66`, 2);
+}
+
+/** Where a cannon will fire: hardly visible while it is frozen, and bright just before the shot. */
+function drawLane(cannon: FrozenCannon, now: number) {
+  const { x, y, directionX, directionY, fuseSeconds, blastSeconds } = cannon;
+  const start: Point = [x + directionX * 40, y + directionY * 40];
+  const end: Point = [x + directionX * LANE_LENGTH, y + directionY * LANE_LENGTH];
+  context.lineCap = 'butt';
+  if (blastSeconds > 0) {
+    const share = blastSeconds / BLAST_SECONDS;
+    context.globalAlpha = share;
+    strokeLine(start, end, '#ff8a2e', LANE_WIDTH * 2);
+    strokeLine(start, end, '#ffe0a0', LANE_WIDTH * 1.1 * share);
+    context.globalAlpha = 1;
+  } else if (fuseSeconds > 0) {
+    const isBright = Math.floor(now / 90) % 2 === 0;
+    strokeLine(start, end, isBright ? '#ffb04a66' : '#ffb04a33', LANE_WIDTH * 2);
+  } else {
+    strokeLine(start, end, '#2f5e7822', LANE_WIDTH * 2);
+  }
+  context.lineCap = 'round';
+}
+
+/** The lane of an Icebreaker, which gets brighter until it charges. */
+function drawChargeLane({ x, y, charge }: Enemy, now: number) {
+  if (!charge || charge.phase !== 'aim') {
+    return;
+  }
+  const { directionX, directionY, secondsLeft } = charge;
+  const end: Point = [x + directionX * CHARGE_LENGTH, y + directionY * CHARGE_LENGTH];
+  const urgency = 1 - secondsLeft;
+  context.lineCap = 'butt';
+  strokeLine([x, y], end, '#5a0f0a44', CHARGE_WIDTH * 2 + 8);
+  const alpha = Math.round((0.25 + 0.35 * urgency + 0.1 * Math.sin(now / 50)) * 255);
+  strokeLine([x, y], end, `#ff3b2a${alpha.toString(16).padStart(2, '0')}`, CHARGE_WIDTH * 2);
+  context.lineCap = 'round';
+}
+
+/** What lies on the ground, in ground coordinates. */
+export function drawGlacierGround(now: number, glacier: Glacier) {
+  drawWarmth(now);
+  glacier.cannons.forEach((cannon) => drawLane(cannon, now));
+  for (const { x, y, thaw, restSeconds, fuseSeconds } of glacier.cannons) {
+    if (restSeconds === 0 && fuseSeconds <= 0) {
+      drawThaw(x, y, 46, thaw);
+    }
+  }
+  for (const { x, y, thaw } of glacier.gates) {
+    drawThaw(x, y, 78, thaw);
+  }
+  if (glacier.chest) {
+    drawThaw(glacier.chest.x, glacier.chest.y, WARMTH_RADIUS * 0.62, glacier.chest.thaw);
+  }
+  state.enemies.forEach((enemy) => drawChargeLane(enemy, now));
+}
+
+/** Everything of it that stands up, with how far back it is. */
+export function glacierDrawables(now: number, glacier: Glacier) {
+  const things = [
+    ...glacier.gates.map((gate) => ({ ...gate, draw: () => drawGate(gate, now) })),
+    ...glacier.cannons.map((cannon) => ({ ...cannon, draw: () => drawCannon(cannon) })),
+  ];
+  const { chest } = glacier;
+  if (chest) {
+    things.push({ ...chest, draw: () => drawChest(chest) } as (typeof things)[number]);
+  }
+  return things;
+}
+
+/** Whether the player stands behind something tall at a place. */
+function isBehind(x: number, y: number) {
+  const { hero } = state;
+  const isFarther = hero.x + hero.y < x + y;
+  return isFarther && Math.hypot(hero.x - x, hero.y - y) < 190;
+}
+
+function drawGate({ x, y, thaw, reward }: FrozenGate, now: number) {
+  const shake = thaw > 0 ? Math.sin(now / 25) * 2 * thaw : 0;
+  // clear enough to see the player behind it
+  context.globalAlpha = isBehind(x, y) ? 0.5 : 0.92 - 0.35 * thaw;
+  drawSprite(getSprite('berg'), x + shake, y - shake, { scale: 1.5 - 0.3 * thaw });
+  context.globalAlpha = 1;
+  // what waits behind it glows through the ice
+  const [screenX, screenY] = toScreen(x, y, 52);
+  context.globalAlpha = 0.5 + 0.2 * Math.sin(now / 300 + x);
+  context.fillStyle = REWARDS[reward].color;
+  context.beginPath();
+  context.arc(screenX, screenY, 17 * zoom, 0, TAU);
+  context.fill();
+  context.globalAlpha = 1;
+}
+
+/** A block of ice around something, which thins as it thaws. */
+function drawIceAround(x: number, y: number, thaw: number, scale: number) {
+  context.globalAlpha = 0.66 * (1 - thaw * 0.7);
+  drawSprite(getSprite('iceBlock'), x, y, { scale });
+  context.globalAlpha = 1;
+}
+
+function drawCannon({
+  x,
+  y,
+  thaw,
+  directionX,
+  directionY,
+  restSeconds,
+  fuseSeconds,
+}: FrozenCannon) {
+  drawSprite(getSprite('cannon'), x, y, { scale: 0.95, isFlipped: directionX - directionY < 0 });
+  if (restSeconds === 0 && fuseSeconds <= 0) {
+    drawIceAround(x, y, thaw, 1.35);
+  }
+}
+
+function drawChest({ x, y, thaw }: { x: number; y: number; thaw: number }) {
+  drawSprite(getSprite('chest'), x, y, { scale: 1.25 });
+  drawIceAround(x, y, thaw, 1.75);
+}
+
+/** A monster that is locked in ice. */
+export function drawIceBlock(enemy: Enemy) {
+  if (enemy.ice) {
+    drawIceAround(enemy.x, enemy.y, enemy.ice.thaw, 1.02 * enemy.scale);
+  }
+}
+
+// ---------- words ----------
+
+/** Over every gate: what waits there, and what it brings. */
+export function drawGlacierLabels({ gates, chest }: Glacier) {
+  context.textAlign = 'center';
+  const isNarrow = viewWidth < 560;
+  for (const gate of gates) {
+    const [x, y] = toScreen(gate.x, gate.y, 116);
+    const { name, color } = REWARDS[gate.reward];
+    context.font = `800 ${isNarrow ? 15 : 18}px ${FONT}`;
+    drawOutlinedText(ENCOUNTERS[gate.encounter].name, x, y, '#f3ead8', 4);
+    context.font = `800 ${isNarrow ? 14 : 16}px ${FONT}`;
+    drawOutlinedText(name, x, y + (isNarrow ? 17 : 20), color, 4);
+  }
+  if (chest) {
+    const [x, y] = toScreen(chest.x, chest.y, 92);
+    context.font = `800 17px ${FONT}`;
+    drawOutlinedText(`${Math.floor(chest.thaw * 100)}%`, x, y, '#ffd23f', 4);
+  }
+}

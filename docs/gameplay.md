@@ -44,9 +44,9 @@ A class is bought with gold, once, and stays unlocked for good.
 
 ## Keepsakes
 
-Keepsakes are permanent passives that change a rule instead of raising a number. They belong to the player, not to a class, and three of them come along on every run.
+Keepsakes are permanent passives that change a rule instead of raising a number. They belong to the player, not to a class, and one comes along on every run.
 
-**Tickets** unlock them, one each. Every class finds one ticket at each of the three stations of [the last train](#the-last-train), once, and keeps it even if the ride goes wrong afterwards. There are always more tickets than needed: four classes that ride to the last station have enough for all twelve. Practice earns no tickets, but every keepsake is free to try there: choose them under Cheats on the start screen.
+**A ticket** unlocks one. The first ride to the end of the line, on [the last train](#the-last-train), gives the only ticket there is so far, so the player has to choose one of the twelve for good. Practice earns no ticket, but every keepsake is free to try there: choose them under Cheats on the start screen.
 
 **Gold** improves them twice, for 1,200 and 3,500.
 
@@ -87,12 +87,12 @@ Every place plays differently. These are the ones in the mines:
 
 **Powers** fire by themselves and go up to rank 8. At rank 5, some can **evolve** if the player also owns their partner. This has to be [unlocked](#what-bosses-unlock) first, and the pause screen shows the recipes:
 
-| Power            | Partner      | Evolution      | What changes                                               |
-| ---------------- | ------------ | -------------- | ---------------------------------------------------------- |
-| Ember bolt       | Burning wake | Comets         | Bolts leave burning ground wherever they fly               |
-| Circling scythes | Censer smoke | Reaper's wheel | The scythes grow huge, and smoke drags monsters in         |
-| Frost pulse      | Ember bolt   | Glass winter   | The pulse freezes, and slowed monsters shatter into shards |
-| Falling bells    | Arc chain    | Storm bells    | Every bell that lands sends out lightning                  |
+| Power            | Partner      | Evolution      | What changes                                                |
+| ---------------- | ------------ | -------------- | ----------------------------------------------------------- |
+| Ember bolt       | Burning wake | Comets         | Bolts leave burning ground wherever they fly                |
+| Circling scythes | Censer smoke | Reaper's wheel | The scythes grow huge, and smoke drags monsters in          |
+| Frost pulse      | Ember bolt   | Glass winter   | Monsters freeze, and shatter when they die frozen or slowed |
+| Falling bells    | Arc chain    | Storm bells    | Every bell that lands sends out lightning                   |
 
 Three powers only appear from act 2 on, and with them three more evolutions:
 
@@ -215,6 +215,46 @@ After wave 11 the train stops in the mountains, and the player steps off onto a 
 - **When one falls,** the other fights on alone, and the player gains a level. The ride is won when both have fallen. It does not count as beating act 1 or 2.
 
 The waves are in [`src/data/waves.ts`](../src/data/waves.ts), and the numbers of bends and beams in [`src/world/twists.ts`](../src/world/twists.ts).
+
+## The frozen sea
+
+Act 3 is still being built. It always begins with a glacier, which can be tried out: choose Cheats, with `?practice` in the address. It has six chambers and takes about three minutes. Like in every act, the player begins at level 1, and monsters get stronger and more numerous with every chamber.
+
+- **Choosing the way:** every chamber has two or three frozen gates at its far side. Each shows an encounter and the reward for it. The flame melts the one the player stands at, and the others are gone. Behind it the player melts a tunnel to the next chamber, and everything behind them freezes shut.
+- **The flame thaws** whatever comes within its warm circle:
+  - **Monsters** in ice break out after about a second. Nothing can hurt them before that, so everyone gets to fight back.
+  - **Cannons** light their fuse, fire along their marked lane, and freeze again. Hardly anyone in the lane survives, except for elites and the player.
+- **Rewards** come once a chamber is clear: a yellow item, a power, two levels or gold, and in the last three chambers also healing. Monsters leave nothing but XP.
+- **The ice** in the middle of a chamber is a little faster and slippery. It holds everyone except for an Icebreaker.
+
+| Encounter       | What waits there                                                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frozen crew     | Six groups in ice, and later a blue pack                                                                                                                         |
+| Broadside       | The largest crowd, three cannons, and one or two blue packs                                                                                                      |
+| Old grudge      | A yellow elite and a blue pack, and later two yellow elites                                                                                                      |
+| Captain's chest | A chest that takes eleven seconds near the flame to melt. Until then monsters keep coming, and then they stay. A blue pack comes along, and later a yellow elite |
+| The Icebreaker  | Always the last one, with a blue pack                                                                                                                            |
+
+**The Icebreaker,** a yellow elite, marks a lane and charges down it twice in a row, or three times in its own chamber. It crushes its own side as well as the player, and breaks the ice on its way. The open water hurts and slows the player and swallows ordinary monsters, until it freezes over after nine seconds. Against a wall the Icebreaker is stunned for longer.
+
+The encounters are in [`src/data/encounters.ts`](../src/data/encounters.ts), and what the flame does in [`src/game/thawing.ts`](../src/game/thawing.ts).
+
+### A secret in the glacier
+
+_This gives away something that players are meant to find._
+
+On one way through the glacier in eight, there is a gate where someone is singing. It can lead to any chamber from the second to the fifth. Behind it the **Vanshee** is frozen in the ice, and the player's flame wakes her. She fights alone, in three phases:
+
+- **Her stream** of dark whispers turns after the player. Nobody can outrun it from far away, but close to her they can. In the last phase it has three arms, and turns like a wheel.
+- **Frost rings** run outwards, each with a safe gap.
+- **She vanishes** among echoes of herself. They sing at the player, and only she is silent. Holding the flame to her stuns her, and she takes 50% more damage. A wrong echo bursts into whispers.
+- **She dashes** along a marked lane, from the second phase on. The whispers she leaves behind hang in the air, and then all fly at the player.
+
+Whoever beats her gets a yellow item, and can play her from then on, in every act. Her gate does not come back after that. Practice unlocks nothing, but she can be fought and played there.
+
+**As a class** she begins with two powers: the frost pulse and Whispers, a stream of tiny shots that only she can have. At rank 5, Whispers becomes the **Keening:** the pulse freezes monsters, and while they are frozen they pour out whispers in all directions.
+
+Her fight is in [`src/enemies/vanshee.ts`](../src/enemies/vanshee.ts), and her power in [`src/game/whispers.ts`](../src/game/whispers.ts).
 
 ## What bosses unlock
 

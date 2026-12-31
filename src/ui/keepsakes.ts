@@ -1,4 +1,4 @@
-/** The shelf of keepsakes: unlocking them, improving them, and choosing three for the next run. */
+/** The shelf of keepsakes: unlocking one, improving it, and choosing what comes along. */
 import type { Actions, KeepsakeId } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { keysOf } from '../core/utils.ts';
@@ -25,11 +25,13 @@ import { acceptInputAfter, dialogElement, openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint, paragraphHtml } from './html.ts';
 import { bankStatusText } from './upgrades.ts';
 
-/** Shorter than usual, so that three can be packed quickly. */
+/** Shorter than usual, because nothing here happens by surprise. */
 const INPUT_DELAY_MILLISECONDS = 90;
 
 let isPractice = false;
 let goBack = () => {};
+/** The one the player is about to use the only ticket on. It takes a second press. */
+let chosenId: KeepsakeId | null = null;
 
 /** The keepsakes that come along, which are others in practice. */
 function currentBag() {
@@ -45,14 +47,15 @@ export function hasKeepsakes() {
   return ticketsLeft() > 0 || keysOf(bank.keepsakes).length > 0;
 }
 
-/** Takes a keepsake along, or leaves it at home. */
+/** Takes a keepsake along in place of another, or leaves it at home. */
 function togglePacked(id: KeepsakeId) {
   const bag = currentBag();
   const index = bag.indexOf(id);
   if (index >= 0) {
     bag.splice(index, 1);
-  } else if (bag.length < KEEPSAKES_PER_RUN) {
+  } else {
     bag.push(id);
+    bag.splice(0, bag.length - KEEPSAKES_PER_RUN);
   }
   if (!isPractice) {
     void saveBank();
@@ -61,16 +64,13 @@ function togglePacked(id: KeepsakeId) {
 
 function packButtonHtml(id: KeepsakeId) {
   if (!isOwned(id)) {
-    return buttonHtml(`unlock:${id}`, 'Unlock for a ticket', {
-      isDisabled: !canUnlockKeepsake(id),
-    });
+    const caption = chosenId === id ? 'Really this one? It is for good' : 'Unlock for a ticket';
+    return buttonHtml(`unlock:${id}`, caption, { isDisabled: !canUnlockKeepsake(id) });
   }
   if (currentBag().includes(id)) {
     return buttonHtml(`pack:${id}`, 'Leave at home', { isSecondary: true });
   }
-  return buttonHtml(`pack:${id}`, 'Take along', {
-    isDisabled: currentBag().length >= KEEPSAKES_PER_RUN,
-  });
+  return buttonHtml(`pack:${id}`, 'Take along');
 }
 
 /** What the next rank would change. Nothing in practice, where gold is of no use. */
@@ -112,15 +112,24 @@ function keepsakeCardHtml(id: KeepsakeId) {
 }
 
 function statusHtml() {
-  const count = `<b>${currentBag().length} of ${KEEPSAKES_PER_RUN} come along.</b>`;
   if (isPractice) {
-    return `<p>${count} In practice they are all free.</p>`;
+    return '<p>One comes along on every run. In practice they are all free.</p>';
   }
-  const tickets = ticketsLeft();
-  const ticketText = `<b class="gold">${tickets} ${tickets === 1 ? 'ticket' : 'tickets'}, ${bank.gold} gold.</b>`;
-  return `
-    <p>${ticketText} ${count}</p>
-    <p>Every class finds one ticket at each station of the last train.</p>`;
+  const hint =
+    ticketsLeft() > 0
+      ? '<b class="gold">You have one ticket.</b> It unlocks one of these for good.'
+      : 'One comes along on every run.';
+  return `<p>${hint} <b class="gold">${bank.gold} gold.</b></p>`;
+}
+
+/** Uses the ticket, but only if the player presses twice. It is the only one for a long time. */
+function unlockWhenSure(id: KeepsakeId) {
+  if (chosenId === id) {
+    unlockKeepsake(id);
+    chosenId = null;
+  } else {
+    chosenId = id;
+  }
 }
 
 /** Does something with a keepsake, and shows the shelf again where the player was looking. */
@@ -140,7 +149,7 @@ export function refreshKeepsakeScreen() {
   const actions: Actions = { g: goBack, x: goBack, p: goBack };
   for (const id of ids) {
     if (canUnlockKeepsake(id)) {
-      actions[`unlock:${id}`] = thenRefresh(() => unlockKeepsake(id), sounds.item);
+      actions[`unlock:${id}`] = thenRefresh(() => unlockWhenSure(id), sounds.item);
     }
     if (isOwned(id)) {
       actions[`pack:${id}`] = thenRefresh(() => togglePacked(id), sounds.gem);
@@ -166,6 +175,7 @@ export function refreshKeepsakeScreen() {
 export function openKeepsakeScreen(onBack: () => void, isForPractice = false) {
   goBack = onBack;
   isPractice = isForPractice;
+  chosenId = null;
   refreshKeepsakeScreen();
 }
 
@@ -178,7 +188,7 @@ export function packedKeepsakesHtml(isForPractice: boolean) {
   const icons = joinHtml(ids, (id) => `<span>${KEEPSAKES[id].icon}${KEEPSAKES[id].name}</span>`);
   return `
     <div class="packed-keepsakes">
-      ${icons || '<span>No keepsakes come along yet</span>'}
+      ${icons || '<span>No keepsake comes along yet</span>'}
       ${buttonHtml('k', `Keepsakes${keyHint('K')}`, { isSecondary: true })}
     </div>`;
 }

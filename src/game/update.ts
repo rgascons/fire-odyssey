@@ -12,7 +12,9 @@ import { openBonusPick, openLevelUp, openStartingPick } from '../ui/levelup.ts';
 import { updateCamp } from '../world/camp.ts';
 import { updateGoals } from '../world/goals.ts';
 import { updateFirePatches, updateTelegraphs } from '../world/hazards.ts';
+import { updateIce } from '../world/ice.ts';
 import { updateStreams } from '../world/streams.ts';
+import { updateGlacier } from './glacier.ts';
 import { updateHero } from './hero.ts';
 import { timeShareFor, updateKeepsakes } from './keepsakes.ts';
 import { updateDrops } from './loot.ts';
@@ -55,6 +57,29 @@ const RIDE_UPDATES: typeof MAP_UPDATES = [
   updateRide,
   updateBoss, // only at the end of the line
 ];
+
+/** And in the glacier, where the player melts their own way. */
+const GLACIER_UPDATES: typeof MAP_UPDATES = [
+  updatePowers,
+  runDelayedActions,
+  updateEnemies,
+  updateTelegraphs,
+  updateShots,
+  updateOrbs,
+  updateFirePatches,
+  updateIce,
+  updateDrops,
+  updateBoss,
+  updateGlacier,
+];
+
+/** What has to be updated depends on where the player is. */
+function currentUpdates() {
+  if (state.glacier) {
+    return GLACIER_UPDATES;
+  }
+  return state.ride ? RIDE_UPDATES : MAP_UPDATES;
+}
 
 /** Opens the next choice that is waiting for the player. Returns whether there was one. */
 function openPendingChoice() {
@@ -115,7 +140,7 @@ export function updateGame(deltaSeconds: number) {
     updateCamp();
     return;
   }
-  for (const update of state.ride ? RIDE_UPDATES : MAP_UPDATES) {
+  for (const update of currentUpdates()) {
     update(deltaSeconds * timeShareFor(update));
     if (state.isOver) {
       return;

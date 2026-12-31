@@ -3,6 +3,7 @@ import type { Position } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot, ISO_SCALE_X, ISO_SCALE_Y } from '../core/utils.ts';
 import { TUNING } from '../tuning.ts';
+import { isOnIce } from '../world/ice.ts';
 import { explode } from './combat.ts';
 import { emitParticles } from './effects.ts';
 import { ramEnemies } from './keepsakes.ts';
@@ -60,6 +61,12 @@ export function startDodge() {
   hero.dashX = direction.x / length;
   hero.dashY = direction.y / length;
   hero.dashSeconds = TUNING.dodgeSeconds;
+  if (isOnIce(hero)) {
+    // the momentum of the dodge carries on over the ice
+    const speed = TUNING.playerSpeed * state.totals.speed * TUNING.iceSpeed;
+    hero.slideX = hero.dashX * speed;
+    hero.slideY = hero.dashY * speed;
+  }
   hero.dodgesReady = Math.min(hero.dodgesReady, state.totals.maxDodges) - 1;
   if (hero.dodgeCooldown <= 0) {
     startCooldown();

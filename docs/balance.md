@@ -153,7 +153,9 @@ And this is what evolving adds, with the partner at rank 1:
 | Comets         | 138    | 149   | 8%   |
 | Storm bells    | 149    | 159   | 7%   |
 
-Frost and chain are weak alone, and gain the most by evolving.
+Frost and chain are weak alone, and gain the most by evolving. With Glass winter, the shards do 41% of all damage.
+
+The Vanshee's Whispers do 96 to 98 on their own at rank 5. With frost at rank 1 that is 119, and as the Keening 161, which is 35% more.
 
 ### Evolutions
 
@@ -201,8 +203,31 @@ Whole rides on 2026-12-26 with many upgrades, no help, and one keepsake at rank 
 | Perfect timing | 51%       | Sixth finger | 37%       |
 
 - **Bots do not understand three of them.** They never roll the Loaded dice, do not plan six powers for the Sixth finger, and dodge too badly for the Cracked bell. People should get more out of those.
-- **Three at their highest rank are very strong together:** Stowaway, Red whistle and Fat purse won 36 of 36 rides, and Cracked bell, Hourglass and Wool blanket 68% of 37. That takes three tickets and 14,100 gold. Act 3 has to be hard enough for it.
+- **Three at their highest rank were too strong together:** Stowaway, Red whistle and Fat purse won 36 of 36 rides. That was one reason to let players have only one.
 - The Fat purse is stronger on the train than elsewhere, because there is no store to spend the gold in. This was measured before elites aboard carried less gold, so it is weaker now.
+
+### The glacier
+
+On 2026-12-31, from level 1, with many upgrades and 7 in 10 attacks dodged: 75 runs each, so give or take 6 points.
+
+| Bot                                    | Crossed it |
+| -------------------------------------- | ---------- |
+| Ringer, no help                        | 28%        |
+| Reaper, no help                        | 41%        |
+| Vanshee, no help                       | 53%        |
+| Delver with the usual help (half back) | 93%        |
+
+It takes two and a half to three minutes, and ends at level 10 to 12. Hardly anyone is lost before the fourth chamber. Grunts do most of the damage. When healing was offered in every chamber, the Ringer crossed it in 26% of 50 runs and the Reaper in 59%. With the Stowaway at rank 3, the Ringer crossed it in 76%.
+
+**The Vanshee,** met in the fourth chamber with a build of level 9, about 90 fights each. They last about a minute, and she is lost to in her second and third phase, nearly always to her stream.
+
+| Bot                                    | Beat her |
+| -------------------------------------- | -------- |
+| Ringer, no help                        | 43%      |
+| Vanshee, no help                       | 84%      |
+| Ringer with the usual help (half back) | 89%      |
+
+Bots know after a moment which echo is silent, and find her about once in 15 seconds. That is probably harder for people.
 
 ### Yellow elites
 

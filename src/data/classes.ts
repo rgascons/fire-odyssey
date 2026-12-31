@@ -1,7 +1,7 @@
 /**
  * Classes: who the player is on this run. They differ only in the power they begin with, which is
  * always part of an evolution, and in how they look. See draw/hero-painters.ts for the looks.
- * They are offered in this order.
+ * They are offered in this order. The Vanshee is a secret: see enemies/vanshee.ts.
  */
 import type { ClassId, HeroClass } from '../types/index.ts';
 
@@ -51,7 +51,21 @@ export const CLASSES: Record<ClassId, HeroClass> = {
     price: 1450,
     firstAct: 2,
   },
+  vanshee: {
+    name: 'Vanshee',
+    description: 'Sang to the ships until the sea froze to listen. Goes where she likes.',
+    startingPower: 'whispers',
+    secondPower: 'frost',
+    price: 0,
+    isSecret: true,
+  },
 };
+
+/** The powers a class begins with. */
+export function startingPowersOf(id: ClassId) {
+  const { startingPower, secondPower } = CLASSES[id];
+  return secondPower ? [startingPower, secondPower] : [startingPower];
+}
 
 /** Free for everyone. Stands on the start screen, and is suggested first. */
 export const DEFAULT_CLASS: ClassId = 'lamplighter';

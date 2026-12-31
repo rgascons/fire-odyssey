@@ -31,7 +31,7 @@ export function isLitLamp(enemy: Enemy) {
   if (enemy.isBoss) {
     return enemy.fight.lampOffSeconds === 0 && !enemy.isBuried && !enemy.isDead;
   }
-  return enemy.kind === 'lampkeeper' && !enemy.isDead;
+  return enemy.kind === 'lampkeeper' && !enemy.isDead && !enemy.ice;
 }
 
 /**

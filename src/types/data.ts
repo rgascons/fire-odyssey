@@ -1,5 +1,5 @@
 /** The shape of the tables in src/data/. */
-import type { BonusId, BossId, HordeMixId, MapTileId, PowerId, Range } from './ids.ts';
+import type { BonusId, BossId, ClassId, HordeMixId, MapTileId, PowerId, Range } from './ids.ts';
 import type { ObstacleKind, SceneryKind } from './map.ts';
 
 export interface Power {
@@ -9,6 +9,8 @@ export interface Power {
   icon: string;
   /** The first act it appears in. Act 1 unless this is given. */
   firstAct?: number;
+  /** Set if it only turns up in the runs of this class. */
+  onlyFor?: ClassId;
   /** What its card says when it is new. */
   firstText: string;
   /** What its card says about reaching the given rank. */
@@ -47,7 +49,9 @@ export interface Boss {
   name: string;
   /** For the middle of a sentence. */
   nameInText: string;
-  sprite: 'boss' | 'foreman';
+  sprite: 'boss' | 'foreman' | 'vanshee';
+  /** Nobody comes to help, and its health grows with the run instead of being the same. */
+  isAlone?: boolean;
   health: number;
   radius: number;
   /** Size on screen. */
@@ -92,8 +96,12 @@ export interface HeroClass {
   description: string;
   /** The power every run with this class begins with. It is always part of an evolution. */
   startingPower: PowerId;
+  /** Another one it begins with. Only for the Vanshee. */
+  secondPower?: PowerId;
   /** Gold that unlocks it for good. Free ones cost 0. */
   price: number;
+  /** Cannot be bought, and is not mentioned anywhere until the player has it. */
+  isSecret?: boolean;
   /** The first act it can play, and that has to be open to buy it. Act 1 unless this is given. */
   firstAct?: number;
 }
@@ -181,7 +189,7 @@ export interface Monster {
 export interface Tileset {
   name: string;
   description: string;
-  floorPattern: 'slab' | 'check' | 'plate' | 'hex' | 'leaf' | 'rubble' | 'planks';
+  floorPattern: 'slab' | 'check' | 'plate' | 'hex' | 'leaf' | 'rubble' | 'planks' | 'snow';
   pathHalfWidth: number;
   /** How sharply the path turns, in radians. */
   bendRange?: Range;
@@ -193,6 +201,10 @@ export interface Tileset {
   obstacleKinds: ObstacleKind[];
   /** Whether molten metal runs across the path. */
   hasStreams?: boolean;
+  /** Whether its paths are cut into something, instead of standing out of the water. */
+  isCarved?: boolean;
+  /** Whether it snows. */
+  hasSnowfall?: boolean;
   /** Share of the ambushes that come from ahead. Three in four unless this is given. */
   ambushesFromAhead?: number;
   /** Whether rows of columns stand along the path. */

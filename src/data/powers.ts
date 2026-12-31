@@ -110,6 +110,16 @@ export const POWERS: Record<PowerId, Power> = {
     rankText: (rank) =>
       `Wider light. Monsters in it take ${Math.round(9 + 5 * rank)}% more damage.`,
   },
+  whispers: {
+    name: 'Whispers',
+    color: '#b79cff',
+    icon: makeIcon(
+      '<g fill="#3a2a66" stroke="#b79cff" stroke-width="1.8"><circle cx="5" cy="18" r="3.4"/><circle cx="11" cy="13" r="2.8"/><circle cx="16" cy="8.5" r="2.3"/><circle cx="20" cy="4.5" r="1.8"/></g>',
+    ),
+    onlyFor: 'vanshee',
+    firstText: 'A dark stream at the nearest enemy. Each whisper is weak, but they never stop.',
+    rankText: (rank) => (rank % 4 === 0 ? 'One more stream, more damage.' : 'More damage, faster.'),
+  },
 };
 
 /** Powers at this rank are no longer offered. */

@@ -1,12 +1,13 @@
 /** Words and signs over the picture: elite names, numbers, hints, and the arrow to the next goal. */
-import type { EliteEnemy, HordeKind, Point, Station } from '../types/index.ts';
+import type { EliteEnemy, Glacier, HordeKind, Point, Station } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { clamp, hypot } from '../core/utils.ts';
 import { campStageOf, stageName } from '../data/acts.ts';
-import { FURIOUS, HOOKING, LEAPING, MODIFIERS } from '../data/modifiers.ts';
+import { FURIOUS, HOOKING, LEAPING, MODIFIERS, RAMMING } from '../data/modifiers.ts';
 import { isBossFightActive } from '../enemies/boss.ts';
 import { currentAct, state } from '../game/state.ts';
 import { CANNON_OFFSET, isDocked } from '../world/rival-train.ts';
+import { drawGlacierLabels } from './glacier.ts';
 import { drawOutlinedText } from './shapes.ts';
 import { isOnScreen, toScreen, viewHeight, viewWidth, zoom } from './view.ts';
 
@@ -22,6 +23,7 @@ const BAR_HEIGHTS: Record<HordeKind, number> = {
   lampkeeper: 66,
   powderCarrier: 48,
   hauler: 70,
+  icebreaker: 78,
   twin: 60,
 };
 const TAG_SPACING = 8;
@@ -98,6 +100,9 @@ function drawHealthBar(elite: EliteEnemy, [x, y]: Point) {
 function yellowTags({ kind, modifiers, isFurious }: EliteEnemy) {
   if (kind === 'hauler') {
     return [HOOKING];
+  }
+  if (kind === 'icebreaker') {
+    return [RAMMING];
   }
   if (isFurious) {
     return [FURIOUS];
@@ -192,11 +197,27 @@ function nextGoal(): Point {
   return gate ? [gate.x, gate.y] : map.exit;
 }
 
+/** The chest, the next chamber, or whoever is still frozen when nobody else is left. */
+function goalInGlacier({ phase, number, chambers, chest, monstersLeft }: Glacier): Point | null {
+  if (phase === 'digging') {
+    return [chambers[number + 1].x, chambers[number + 1].y];
+  }
+  if (chest) {
+    return [chest.x, chest.y];
+  }
+  const isQuiet = monstersLeft === 0 && state.enemies.every(({ ice }) => ice);
+  const [frozen] = state.enemies;
+  return phase === 'fighting' && isQuiet && frozen ? [frozen.x, frozen.y] : null;
+}
+
 /** On the train there is only one place to go: the cannon of the second one. */
 function currentGoal(): Point | null {
   const { ride, map, isOver } = state;
   if (isOver || map.isCamp || isBossFightActive()) {
     return null;
+  }
+  if (state.glacier) {
+    return goalInGlacier(state.glacier);
   }
   if (ride) {
     const hasGoal = ride.rival?.hasCannon && isDocked(ride.rival);
@@ -244,5 +265,8 @@ export function drawLabels() {
   drawEliteTags();
   drawFloatingTexts();
   drawHints();
+  if (state.glacier) {
+    drawGlacierLabels(state.glacier);
+  }
   drawArrow();
 }
