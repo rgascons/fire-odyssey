@@ -40,6 +40,35 @@ export function playTone(
   oscillator.stop(now + seconds);
 }
 
+/**
+ * A roar: noise through a filter that opens or closes. Unlike a deep tone, the small speaker of a
+ * phone can play it.
+ */
+function playRoar(seconds: number, volume: number, startCutoff: number, endCutoff: number) {
+  if (!audioContext || isMuted) {
+    return;
+  }
+  const now = audioContext.currentTime;
+  const { sampleRate } = audioContext;
+  const buffer = audioContext.createBuffer(1, Math.ceil(sampleRate * seconds), sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let index = 0; index < samples.length; index++) {
+    samples[index] = Math.random() * 2 - 1;
+  }
+  const source = audioContext.createBufferSource();
+  source.buffer = buffer;
+  const filter = audioContext.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(startCutoff, now);
+  filter.frequency.exponentialRampToValueAtTime(endCutoff, now + seconds);
+  const gain = audioContext.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+  source.connect(filter).connect(gain).connect(audioContext.destination);
+  source.start(now);
+}
+
 /** Plays tones one after another. */
 function playMelody(
   frequencies: number[],
@@ -89,6 +118,20 @@ export const sounds = {
   },
   /** Something enormous under the ice. */
   rumble: () => playTone(44, 1.2, 'sawtooth', 0.1, 62, 'rumble', 0.5),
+  /** Gloom falls: a blow that everyone feels, and something large that wakes up. */
+  darknessBreaksOut: () => {
+    playRoar(4.2, 0.55, 2800, 110);
+    playTone(128, 2.8, 'sawtooth', 0.3, 30, 'break out', 1);
+    playTone(64, 3.8, 'square', 0.11, 27, 'break out low', 1);
+    playTone(311, 3.4, 'sine', 0.05, 147, 'break out voice', 1);
+    playTone(330, 3.4, 'sine', 0.05, 139, 'break out second voice', 1);
+  },
+  /** And then it races away over the ice. */
+  darknessRaces: () => {
+    playRoar(3.6, 0.46, 260, 2200);
+    playTone(52, 3.2, 'sawtooth', 0.13, 92, 'race', 1);
+    playTone(98, 2.4, 'triangle', 0.14, 46, 'race low', 1);
+  },
   /** A great lamp that catches fire. */
   ignite: () => {
     playTone(70, 0.6, 'sawtooth', 0.07, 210, 'ignite', 0.3);

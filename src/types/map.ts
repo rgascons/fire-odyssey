@@ -20,7 +20,8 @@ export type ObstacleKind =
   | 'stern'
   | 'crate'
   | 'lighthouse'
-  | 'cannon';
+  | 'cannon'
+  | 'helm';
 export type SceneryKind =
   | 'tree'
   | 'arch'

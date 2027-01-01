@@ -2,6 +2,7 @@
 export type * from './data.ts';
 export type * from './entities.ts';
 export type * from './glacier.ts';
+export type * from './gloom.ts';
 export type * from './lake.ts';
 export type * from './ids.ts';
 export type * from './map.ts';

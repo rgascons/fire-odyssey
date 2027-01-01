@@ -1,5 +1,5 @@
 /** A run from start to finish: creating it, moving between stages, and ending it. */
-import type { ClassId, Hero, PaceCounters, Route, RunState } from '../types/index.ts';
+import type { ClassId, Hero, PaceCounters, Position, Route, RunState } from '../types/index.ts';
 import { average, pickRandom } from '../core/utils.ts';
 import { sounds } from '../core/sound.ts';
 import { DEFAULT_CLASS, startingPowersOf } from '../data/classes.ts';
@@ -8,6 +8,7 @@ import { ACTS, campStageOf, lastStageOf } from '../data/acts.ts';
 import { BOONS, CURSES } from '../data/routes.ts';
 import { TILESETS } from '../data/tiles.ts';
 import { camera } from '../draw/view.ts';
+import { startFrozenBossFight } from '../enemies/boss.ts';
 import { guardHealthLevel, populateZone } from '../enemies/horde.ts';
 import { spawnPack } from '../enemies/spawn.ts';
 import { bank, forfeitGold, saveBank } from '../save/bank.ts';
@@ -16,6 +17,7 @@ import { TUNING } from '../tuning.ts';
 import { showMessage, updateHud, updateLoadoutBar, updateProgressBar } from '../ui/hud.ts';
 import { openRouteChoice } from '../ui/routes.ts';
 import { openResultScreen } from '../ui/result.ts';
+import { createDeckMap, deckEntrance } from '../world/deck-map.ts';
 import { createLakeMap } from '../world/lake-map.ts';
 import { generateMap } from '../world/map.ts';
 import { updatePathfinding } from '../world/paths.ts';
@@ -265,6 +267,23 @@ function fixedRoute(isCamp: boolean, isLake: boolean): Route | undefined {
   return isCamp ? { tile: 'camp' } : undefined;
 }
 
+/** Puts the player on the deck of Gloom's ship, which is where the way over the lake ends. */
+export function boardShip() {
+  state.route = { tile: 'deck' };
+  const stage = lastStageOf(currentAct());
+  Object.assign(state, createStageState(stage, state.time, state.level, state.kills));
+  recalculateTotals();
+  state.map = createDeckMap();
+  placeHeroAtStart(state.hero, deckEntrance());
+  state.bestProgress = 1; // as strong as at the end of the lake
+  startFrozenBossFight('gloom', state.map.arena!);
+  state.bossFight!.boss!.ice = { thaw: 0, isThick: true };
+  updatePathfinding();
+  announceStage();
+  updateLoadoutBar();
+  updateProgressBar();
+}
+
 /** Builds a stage and puts the player at its start. Without a route, the current one is kept. */
 export function enterStage(stage: number, route: Route = state.route) {
   const act = currentAct();
@@ -304,13 +323,13 @@ export function enterStage(stage: number, route: Route = state.route) {
   updateProgressBar();
 }
 
-function placeHeroAtStart(hero: Hero) {
-  hero.x = 0;
-  hero.y = 0;
-  hero.previousX = 0;
-  hero.previousY = 0;
+function placeHeroAtStart(hero: Hero, { x, y }: Position = { x: 0, y: 0 }) {
+  hero.x = x;
+  hero.y = y;
+  hero.previousX = x;
+  hero.previousY = y;
   if (state.stowaway) {
-    Object.assign(state.stowaway, { x: 0, y: 0 });
+    Object.assign(state.stowaway, { x, y });
   }
   hero.slowSeconds = 0;
   hero.dashSeconds = 0;
@@ -320,8 +339,8 @@ function placeHeroAtStart(hero: Hero) {
   hero.dodgeCooldown = 0;
   // more than anyone can hold: the first tick lowers it to the player's maximum
   hero.dodgesReady = Infinity;
-  camera.x = 0;
-  camera.y = 0;
+  camera.x = x;
+  camera.y = y;
 }
 
 function postGateGuards() {
@@ -370,6 +389,11 @@ export function completeStage() {
   state.hero.health = Math.max(1, state.hero.health);
   if (state.stage !== campStage) {
     summarizeStage();
+  }
+  if (state.lake) {
+    setTimeout(saveRun, 0);
+    boardShip();
+    return;
   }
   if (state.stage === lastStageOf(currentAct())) {
     finishRun('won');

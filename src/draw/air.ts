@@ -1,5 +1,5 @@
 /** Things in the air: falling bells, orbs, bolts, lightning and sparks. */
-import type { ArcEffect, Point, Shot } from '../types/index.ts';
+import type { ArcEffect, Hazard, Point, Shot } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { CAST_SECONDS } from '../enemies/acolyte.ts';
 import { isDrinking } from '../enemies/snuffers.ts';
@@ -32,6 +32,17 @@ function drawFallingRock({ x, y, secondsLeft }: { x: number; y: number; secondsL
   });
 }
 
+/** A cannonball that comes down steeply, with its glow behind it. */
+function drawFallingShell({ x, y, secondsLeft }: Hazard) {
+  const at = (seconds: number) => toScreen(x, y, Math.max(0, seconds) * BELL_SPEED * 1.2);
+  for (const delay of [0.14, 0.1, 0.06]) {
+    fillCircle(...at(secondsLeft + delay), (17 - delay * 70) * zoom, '#ff8a2e66');
+  }
+  fillCircle(...at(secondsLeft), 15 * zoom, '#1d1a22');
+  const [shineX, shineY] = at(secondsLeft);
+  fillCircle(shineX - 5 * zoom, shineY - 5 * zoom, 4 * zoom, '#8a8f98');
+}
+
 /** Whatever a boss lets fall onto the arena. */
 function drawFallingHazards() {
   for (const hazard of bossFights().flatMap(({ hazards }) => hazards)) {
@@ -42,6 +53,8 @@ function drawFallingHazards() {
       drawFallingBell(hazard, 1.7, '#1f5c58', '#7fd6c8');
     } else if (hazard.kind === 'rock') {
       drawFallingRock(hazard);
+    } else if (hazard.kind === 'shell') {
+      drawFallingShell(hazard);
     }
   }
 }

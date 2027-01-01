@@ -3,7 +3,14 @@
  * that runs every tick while he is in it. Walking ends by starting an attack; attacks end by
  * leaving him stuck for a moment, which is the player's opening.
  */
-import type { BossAttackId, BossEnemy, BossFight, BossState, HordeKind } from '../types/index.ts';
+import type {
+  BossAttackId,
+  BossEnemy,
+  BossFight,
+  BossState,
+  HordeKind,
+  Position,
+} from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
 import { hypot, random, randomBetween } from '../core/utils.ts';
 import { damageHero } from '../game/combat.ts';
@@ -20,6 +27,7 @@ interface Helper {
   kind: HordeKind;
   isDrowned?: boolean;
   isIronclad?: boolean;
+  post?: Position;
 }
 
 /** Everything that sets one boss apart from another, besides his numbers. */

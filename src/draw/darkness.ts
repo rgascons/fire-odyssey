@@ -9,6 +9,7 @@ import { state } from '../game/state.ts';
 import { BEAM_LENGTH, LIGHT_RADIUS } from '../world/lighthouses.ts';
 import { TRAIN_HALF_LENGTH } from '../world/train.ts';
 import { tunnelDarkness } from '../world/tunnel.ts';
+import { addGloomLights, darknessOnDeck } from './gloom.ts';
 import { fillCircle } from './shapes.ts';
 import { isOnScreen, toScreen, viewHeight, viewWidth, zoom } from './view.ts';
 
@@ -16,6 +17,8 @@ const HERO_LIGHT = 165;
 /** How dark it gets, and in which color. A night must not be too dark for a phone in daylight. */
 const TUNNEL = { color: '#05060a', opacity: 0.955 };
 const NIGHT = { color: '#050c1c', opacity: 0.8 };
+/** What gets out whenever the ice around Gloom bursts. */
+const LEAK = { color: '#14042a', opacity: 0.84 };
 const NIGHT_HERO_LIGHT = 235;
 /** The darkness is painted this much smaller than the screen, which nobody can tell. */
 const RESOLUTION = 0.5;
@@ -39,7 +42,7 @@ interface Light extends Position {
   strength: number;
 }
 
-type AddLight = (place: Position, radius: number, strength?: number) => void;
+export type AddLight = (place: Position, radius: number, strength?: number) => void;
 
 /** What glows on the train. */
 function addTrainLights(ride: Ride, add: AddLight) {
@@ -102,6 +105,7 @@ export function collectLights(ride: Ride | null): Light[] {
     }
   }
   state.enemies.forEach((enemy) => addLightsOf(enemy, add));
+  addGloomLights(add);
   return lights;
 }
 
@@ -168,6 +172,8 @@ export function drawDarkness(ride: Ride | null) {
     cover(ride, tunnelDarkness(ride), TUNNEL);
   } else if (TILESETS[state.route.tile].isDark) {
     cover(null, 1, NIGHT);
+  } else if (state.bossFight?.gloom) {
+    cover(null, darknessOnDeck(), LEAK);
   }
 }
 

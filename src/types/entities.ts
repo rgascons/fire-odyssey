@@ -12,6 +12,7 @@ import type {
   Position,
   YellowKind,
 } from './ids.ts';
+import type { GloomFight } from './gloom.ts';
 import type { Capsule, Gate, Obstacle } from './map.ts';
 import type { Item } from './run.ts';
 
@@ -191,13 +192,15 @@ export interface EnemyBase extends Position {
   hook?: Hook | null;
   /** Only for Icebreakers: the charge while it lasts. */
   charge?: Charge | null;
-  /** The block of ice it is locked in. At 1 it has thawed. */
-  ice?: { thaw: number };
+  /** The block of ice it is locked in. At 1 it has thawed. Thick ice is Gloom's: see enemies/gloom.ts. */
+  ice?: { thaw: number; isThick?: boolean };
   /** Whether a Snuffer has frozen it again, which happens only once, and which one it was. */
   hasBeenRefrozen?: boolean;
   frozenBy?: Enemy;
   /** Only for Snuffers: until the raised snuffer comes down. */
   snuffSeconds?: number;
+  /** Where it stands guard, instead of going after the player. */
+  post?: Position;
   /** Only for Snuffers: whether it has taken part in the fight yet. */
   hasJoined?: boolean;
   /** Only for Haulers: hangs over the edge of the train until then, and takes more damage. */
@@ -302,7 +305,15 @@ export type BossState =
   | 'sleep'
   | 'stream'
   | 'pulse'
-  | 'vanish';
+  | 'vanish'
+  /** Only Gloom: what it does with its anchor, its cannons, its eye and its ship. */
+  | 'swing'
+  | 'broadside'
+  | 'throw'
+  | 'haul'
+  | 'whirl'
+  | 'ram'
+  | 'sideSlam';
 
 /** One of several Vanshees, of which only one is real. */
 export interface Echo extends Position {
@@ -331,7 +342,7 @@ export interface Hazard extends Circle {
   /** What the run log calls it. */
   name: string;
   /** What falls onto it. Nothing if this is unset. */
-  kind?: 'bell' | 'rock';
+  kind?: 'bell' | 'rock' | 'shell';
 }
 
 export interface BossFight {
@@ -376,6 +387,8 @@ export interface BossFight {
   collapse: { secondsLeft: number; totalSeconds: number; radius: number } | null;
   /** The hole he is stuck in. */
   trap: Obstacle | null;
+  /** What only Gloom has. */
+  gloom: GloomFight | null;
 }
 
 // ---------- things in flight and on the ground ----------

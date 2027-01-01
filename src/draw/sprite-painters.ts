@@ -471,6 +471,116 @@ export const SPRITE_PAINTERS = {
       context.stroke();
     }
   },
+  /** 'One Eye' Gloom: a long coat, a hat full of snow and a frozen beard. The eye is drawn on top. */
+  gloom(context: SpriteContext, color: string) {
+    drawPrism(context, 0, 0, 27, 34, shadeColor(color, -0.25), 0.86);
+    drawPrism(context, 0, -33, 24, 27, color, 1.08);
+    // the collar, and the shoulders with snow on them
+    drawPrism(context, 0, -58, 29, 7, shadeColor(color, 0.12), 0.9);
+    drawPrism(context, -21, -64, 7, 3, '#eef6fb', 0.7);
+    drawPrism(context, 21, -64, 7, 3, '#eef6fb', 0.7);
+    drawPrism(context, 0, -64, 15, 20, '#8fa3b3', 0.95);
+    // a beard of icicles
+    context.fillStyle = '#dff1f9';
+    for (const [x, y, length] of [
+      [-12, -68, 13],
+      [-7, -65, 20],
+      [-1, -62, 25],
+      [5, -65, 19],
+      [11, -68, 12],
+    ]) {
+      context.beginPath();
+      context.moveTo(x - 4, y);
+      context.lineTo(x + 4, y);
+      context.lineTo(x, y + length);
+      context.fill();
+    }
+    // the hat, turned up on three sides
+    drawPrism(context, 0, -83, 30, 6, '#1b2333', 1.12);
+    drawPrism(context, 0, -88, 17, 15, '#232d40', 0.75);
+    drawPrism(context, 0, -102, 13, 3, '#eef6fb', 0.7);
+    context.strokeStyle = '#c9a24a';
+    context.lineWidth = 2.5;
+    context.beginPath();
+    context.moveTo(-33, -87);
+    context.lineTo(0, -71);
+    context.lineTo(33, -87);
+    context.stroke();
+  },
+  /** The wheel that Gloom's hands are frozen to, on its post. */
+  helm(context: SpriteContext) {
+    drawPrism(context, 0, 12, 12, 8, '#4a3a42');
+    drawPrism(context, 0, 6, 6, 26, '#6b5560', 0.9);
+    context.lineCap = 'round';
+    context.strokeStyle = '#8a6a4c';
+    context.lineWidth = 4;
+    for (let spoke = 0; spoke < 8; spoke++) {
+      const angle = (spoke * TAU) / 8 + 0.2;
+      context.beginPath();
+      context.moveTo(0, -25);
+      context.lineTo(Math.cos(angle) * 27, -25 + Math.sin(angle) * 27);
+      context.stroke();
+    }
+    context.strokeStyle = '#6d4f38';
+    context.lineWidth = 6;
+    context.beginPath();
+    context.arc(0, -25, 19, 0, TAU);
+    context.stroke();
+    context.strokeStyle = '#dff1f9';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(0, -25, 20, Math.PI * 1.1, Math.PI * 1.8);
+    context.stroke();
+    drawPrism(context, 0, -21, 5, 7, '#c9a24a', 0.9);
+  },
+  /** A mast that broke off, with a torn sail frozen to it. */
+  mast(context: SpriteContext) {
+    drawPrism(context, 0, 3, 13, 7, '#4b3d49');
+    drawPrism(context, 0, -3, 7, 118, '#5e4c5a', 0.7);
+    context.strokeStyle = '#4b3d49';
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(-42, -84);
+    context.lineTo(40, -98);
+    context.stroke();
+    context.fillStyle = '#8b92a3cc';
+    context.beginPath();
+    context.moveTo(-38, -84);
+    context.lineTo(34, -96);
+    context.lineTo(25, -54);
+    context.lineTo(12, -64);
+    context.lineTo(0, -44);
+    context.lineTo(-14, -60);
+    context.lineTo(-29, -50);
+    context.fill();
+    context.fillStyle = '#e9f3f9';
+    context.fillRect(-40, -90, 26, 4);
+  },
+  /** One post of the rail around the deck. */
+  rail(context: SpriteContext) {
+    drawPrism(context, 0, 0, 5, 22, '#54445a', 0.9);
+    drawPrism(context, 0, -21, 7, 4, '#e4eef5', 0.8);
+  },
+  /** The anchor at the end of its chain. */
+  anchor(context: SpriteContext) {
+    context.lineCap = 'round';
+    for (const [color, width] of [
+      ['#232a33', 12],
+      ['#8a95a3', 7],
+    ] as const) {
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.beginPath();
+      context.moveTo(0, -44);
+      context.lineTo(0, 2);
+      context.moveTo(-13, -34);
+      context.lineTo(13, -34);
+      context.moveTo(-25, -14);
+      context.quadraticCurveTo(-20, 4, 0, 3);
+      context.quadraticCurveTo(20, 4, 25, -14);
+      context.stroke();
+    }
+  },
   /** The ship of 'One Eye' Gloom, in the ice up to its deck. One of its windows is lit. */
   gloomShip(context: SpriteContext) {
     context.strokeStyle = '#2a2230';

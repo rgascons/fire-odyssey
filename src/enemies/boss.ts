@@ -1,6 +1,6 @@
 /**
  * A boss fight: how it starts, its three phases, and how it ends. What each boss does during it is
- * in bellringer.ts, foreman.ts and vanshee.ts, and their numbers are in data/boss.ts.
+ * in bellringer.ts, foreman.ts, vanshee.ts and gloom.ts, and their numbers are in data/boss.ts.
  */
 import type { BossEnemy, BossFight, BossId, Circle, Position } from '../types/index.ts';
 import { sounds } from '../core/sound.ts';
@@ -30,10 +30,11 @@ import { callHelpers, fellEveryone, getArena } from './arena.ts';
 import { BELLRINGER_BEHAVIOR } from './bellringer.ts';
 import { type BossBehavior, startWalking, updateHazards } from './boss-moves.ts';
 import { FOREMAN_BEHAVIOR } from './foreman.ts';
+import { createGloomFight, GLOOM_BEHAVIOR } from './gloom.ts';
 import { setMaxHealth, spawnEnemy } from './spawn.ts';
 import { VANSHEE_BEHAVIOR } from './vanshee.ts';
 
-const PHASE_COUNT = 3;
+export const PHASE_COUNT = 3;
 const LAST_PHASE = PHASE_COUNT - 1;
 const FALL_SECONDS = 1.5;
 /** Seconds after his death before the exit opens, so the player sees him fall. */
@@ -49,6 +50,7 @@ function behaviorOf({ id }: BossFight): BossBehavior {
     bellringer: BELLRINGER_BEHAVIOR,
     foreman: FOREMAN_BEHAVIOR,
     vanshee: VANSHEE_BEHAVIOR,
+    gloom: GLOOM_BEHAVIOR,
   };
   return behaviors[id];
 }
@@ -76,9 +78,13 @@ export function bossHealthShare(fight = state.bossFight) {
   return boss ? Math.max(0, boss.health / boss.maxHealth) : 1;
 }
 
-/** His health at which the given phase ends. */
-function phaseEndHealth(boss: BossEnemy, phase: number) {
-  return (boss.maxHealth * (LAST_PHASE - phase)) / PHASE_COUNT;
+function isLastPhase({ phase }: BossFight) {
+  return phase >= LAST_PHASE;
+}
+
+/** His health at which the current phase ends. */
+function phaseEndHealth({ maxHealth, fight }: BossEnemy) {
+  return (maxHealth * (LAST_PHASE - fight.phase)) / PHASE_COUNT;
 }
 
 /**
@@ -86,8 +92,7 @@ function phaseEndHealth(boss: BossEnemy, phase: number) {
  * of one until the next has begun.
  */
 export function bossHealthFloor(boss: BossEnemy) {
-  const { phase } = boss.fight;
-  return phase < LAST_PHASE ? phaseEndHealth(boss, phase) - 1 : 0;
+  return isLastPhase(boss.fight) ? 0 : phaseEndHealth(boss) - 1;
 }
 
 function logBossEvent(fight: BossFight, step: string) {
@@ -138,6 +143,7 @@ function createFight(id: BossId, { x, y }: Position): BossFight {
     landingPlace: { x, y },
     collapse: null,
     trap: null,
+    gloom: id === 'gloom' ? createGloomFight() : null,
   };
 }
 
@@ -363,7 +369,7 @@ function sendReinforcements(fight: BossFight, deltaSeconds: number) {
 
 function isPhaseOver(boss: BossEnemy, fight: BossFight) {
   const isBusy = boss.leap?.phase === 'air' || fight.state === 'charge';
-  return fight.phase < LAST_PHASE && !isBusy && boss.health <= phaseEndHealth(boss, fight.phase);
+  return !isLastPhase(fight) && !isBusy && boss.health <= phaseEndHealth(boss);
 }
 
 function hitOnContact(boss: BossEnemy, fight: BossFight, distance: number, deltaSeconds: number) {

@@ -21,6 +21,7 @@ export const BOSS_COLORS: Record<Boss['sprite'], string> = {
   boss: '#2f6f6a',
   foreman: '#8a5a34',
   vanshee: '#4a3d78',
+  gloom: '#2c3a52',
 };
 
 export const MONSTER_COLORS: Record<HordeKind, string> = {

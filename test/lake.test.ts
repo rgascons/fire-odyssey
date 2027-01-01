@@ -11,7 +11,6 @@ import { startGlacierTrial, startLakeTrial } from '../src/game/practice.ts';
 import { completeStage, enterStage } from '../src/game/run.ts';
 import { TICK_SECONDS, updateGame } from '../src/game/update.ts';
 import type { Lake, RunState } from '../src/types/index.ts';
-import { dialogElement } from '../src/ui/dialog.ts';
 import { distanceToGround } from '../src/world/geometry.ts';
 import { waterAt } from '../src/world/ice.ts';
 import { createLakeMap } from '../src/world/lake-map.ts';
@@ -197,10 +196,14 @@ describe('the way aboard', () => {
     assert.equal(run.enemies.length, 0);
   });
 
-  test('ends the act for now', () => {
+  test('leads onto the deck of Gloom’s ship, with the player as they are', () => {
+    run.hero.health = 41;
     completeStage();
-    assert.equal(run.record.result, 'won');
-    assert.match(dialogElement.innerHTML, /as far as this act goes so far/);
+    assert.equal(run.isOver, false);
+    assert.equal(run.route.tile, 'deck');
+    assert.equal(run.bossFight!.id, 'gloom');
+    assert.equal(run.lake, null);
+    assert.equal(run.hero.health, 41);
   });
 });
 

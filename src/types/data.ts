@@ -57,7 +57,7 @@ export interface Boss {
   name: string;
   /** For the middle of a sentence. */
   nameInText: string;
-  sprite: 'boss' | 'foreman' | 'vanshee';
+  sprite: 'boss' | 'foreman' | 'vanshee' | 'gloom';
   /** Nobody comes to help, and its health grows with the run instead of being the same. */
   isAlone?: boolean;
   health: number;

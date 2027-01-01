@@ -8,6 +8,7 @@ import {
   createBustedBuild,
   createSampleBuild,
   startAfterGlacier,
+  startDeckTrial,
   startGlacierTrial,
   startLakeTrial,
   startPractice,
@@ -131,6 +132,21 @@ const CHEAT_GROUPS: { title: string; cheats: Cheat[] }[] = [
         id: 'lake',
         name: 'The frozen lake, and the ship',
         open: practice(startLakeTrial, 3),
+      },
+      {
+        id: 'gloom',
+        name: '‘One Eye’ Gloom',
+        open: practice((id) => startDeckTrial(id), 3),
+      },
+      {
+        id: 'gloomLoose',
+        name: '‘One Eye’ Gloom, off the wheel',
+        open: practice((id) => startDeckTrial(id, 1), 3),
+      },
+      {
+        id: 'gloomShip',
+        name: '‘One Eye’ Gloom, and the whole ship',
+        open: practice((id) => startDeckTrial(id, 2), 3),
       },
       {
         id: 'vanshee',

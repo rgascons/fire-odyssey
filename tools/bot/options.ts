@@ -22,6 +22,12 @@ export interface BotOptions {
   powers?: Powers;
   /** Starts on the frozen lake. */
   startsOnLake?: boolean;
+  /** Starts on the deck of Gloom's ship. */
+  startsOnDeck?: boolean;
+  /** In this phase of the fight there, counted from 0. */
+  startsInPhase?: number;
+  /** Melts the ice around Gloom without caring whether the eye is on it. */
+  ignoresEye?: boolean;
   /** Goes straight for the ship, instead of visiting the islands on the way. */
   rushesShip?: boolean;
   /** Ends the run as soon as the bot gets to this stage, to only look at what comes before. */

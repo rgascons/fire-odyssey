@@ -16,6 +16,7 @@ import { ITEM_SLOTS, SPECIAL_EFFECTS } from '../data/items.ts';
 import { MAX_POWER_RANK } from '../data/powers.ts';
 import { campStageOf, lastStageOf } from '../data/acts.ts';
 import { camera } from '../draw/view.ts';
+import { PHASE_COUNT } from '../enemies/boss.ts';
 import { TUNING } from '../tuning.ts';
 import { updateHud, updateLoadoutBar, updateProgressBar } from '../ui/hud.ts';
 import { progressAt, updatePathfinding } from '../world/paths.ts';
@@ -25,7 +26,7 @@ import { makeItem } from './items.ts';
 import { bringKeepsakes, packedKeepsakes } from './keepsakes.ts';
 import { playOpening } from './opening.ts';
 import { evolutionsOfAct, powersOfAct } from './power-pool.ts';
-import { enterStage, startRun } from './run.ts';
+import { boardShip, enterStage, startRun } from './run.ts';
 import { currentAct, state } from './state.ts';
 import { boardStowaway } from './stowaway.ts';
 import { recalculateTotals } from './totals.ts';
@@ -249,6 +250,39 @@ export function startLakeTrial(classId: ClassId) {
   state.record.startedFrom = 'lake';
   enterStage(lastStageOf(currentAct()));
   state.hero.health = state.totals.maxHealth * LAKE_HEALTH;
+  updateHud();
+}
+
+/** What bots have when they board Gloom's ship, and the share of their health that is left. */
+const DECK_BUILD = {
+  level: 35,
+  ranks: 20,
+  items: 4,
+  stats: { damage: 4, health: 4, cooldown: 3, area: 2, armor: 2, critical: 2 },
+};
+
+/** Starts on the deck of Gloom's ship, with a build as it would be by then. Phases count from 0. */
+export function startDeckTrial(classId: ClassId, phase = 0) {
+  startRun(classId, 3);
+  bringKeepsakes(packedKeepsakes(true));
+  const { level, ranks, items, stats } = DECK_BUILD;
+  useBuild({
+    classId,
+    level,
+    gold: 0,
+    powers: pickSamplePowers(classId, 3, ranks),
+    items: pickSampleItems(items, 3),
+    health: 999,
+    stats: { ...stats },
+  });
+  state.record.startedFrom = 'deck';
+  boardShip();
+  const { boss } = state.bossFight!;
+  if (phase > 0) {
+    // a phase begins as soon as the health says so
+    boss!.health = boss!.maxHealth * (1 - phase / PHASE_COUNT) - 1;
+  }
+  state.hero.health = state.totals.maxHealth;
   updateHud();
 }
 

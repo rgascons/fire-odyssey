@@ -6,6 +6,7 @@ import type { BossEnemy, BossFight, Circle, Point, Position } from '../../src/ty
 import { isBossProtected } from '../../src/enemies/boss.ts';
 import { startDodge } from '../../src/game/dodge.ts';
 import { bossFights, state } from '../../src/game/state.ts';
+import { dangerOnDeck, isAboutToBeHitOnDeck } from './gloom.ts';
 import type { BotOptions } from './options.ts';
 import { angleBetween, distanceToHero, steer } from './steering.ts';
 
@@ -44,8 +45,15 @@ export class BossFighter {
   private readonly noticing: Reactions;
   private readonly dodging: Reactions;
   private readonly preferredDistance: number;
+  private readonly ignoresEye: boolean;
 
-  constructor({ noticeChance = 0.9, dodgeChance = 0.8, staysClose = false }: BotOptions) {
+  constructor({
+    noticeChance = 0.9,
+    dodgeChance = 0.8,
+    staysClose = false,
+    ignoresEye = false,
+  }: BotOptions) {
+    this.ignoresEye = ignoresEye;
     this.noticing = new Reactions(noticeChance);
     this.dodging = new Reactions(dodgeChance);
     this.preferredDistance = staysClose ? 95 : 185;
@@ -122,6 +130,10 @@ export class BossFighter {
   }
 
   private dangerOfBoss(x: number, y: number, boss: BossEnemy, fight: BossFight, isTarget: boolean) {
+    if (fight.gloom) {
+      const notices = (attack: object) => this.noticing.succeedsFor(attack);
+      return dangerOnDeck(x, y, boss, fight.gloom, notices, this.ignoresEye);
+    }
     const search = this.dangerOfSearch(x, y, fight);
     if (search !== null) {
       return search;
@@ -184,7 +196,17 @@ export class BossFighter {
     return null;
   }
 
-  private isAboutToBeHit({ boss, hazards }: BossFight) {
+  private isAboutToBeHit({ boss, hazards, gloom }: BossFight) {
+    if (boss && gloom) {
+      const succeedsFor = (attack: object) => this.dodging.succeedsFor(attack);
+      const isMarked = hazards.some(
+        (mark) =>
+          mark.secondsLeft < DODGE_LEAD_SECONDS &&
+          distanceToHero(mark) < mark.radius + 8 &&
+          succeedsFor(mark),
+      );
+      return isMarked || isAboutToBeHitOnDeck(boss, gloom, DODGE_LEAD_SECONDS, succeedsFor);
+    }
     const isHitBy = (attack: Position, radius: number, secondsLeft: number) =>
       secondsLeft < DODGE_LEAD_SECONDS &&
       distanceToHero(attack) < radius + 8 &&

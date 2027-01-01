@@ -148,7 +148,7 @@ export function drawIce(now: number) {
   context.lineCap = 'round';
   strokeIce(RIM_COLOR, 5);
   strokeIce(ICE_COLOR, 0);
-  if (state.lake) {
+  if (state.route.tile === 'lake') {
     drawWideIce();
   } else {
     drawStreaks();

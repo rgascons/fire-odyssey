@@ -96,9 +96,15 @@ export function updateHud() {
 
 /** The name and health of a boss. Two at once stand side by side. */
 function bossBarHtml(fight: BossFight) {
-  const isProtected = !fight.isWon && isBossProtected(fight);
-  const note = isProtected && !fight.partner ? ': protected by his lamp' : '';
-  const classes = [isProtected ? 'is-protected' : '', fight.isWon ? 'is-beaten' : ''].join(' ');
+  const isFrozen = Boolean(fight.gloom && fight.boss?.ice);
+  const isProtected = !fight.isWon && (isFrozen || isBossProtected(fight));
+  const protection = isFrozen ? 'frozen' : 'protected by his lamp';
+  const note = isProtected && !fight.partner ? `: ${protection}` : '';
+  const classes = [
+    isProtected ? 'is-protected' : '',
+    isFrozen ? 'is-frozen' : '',
+    fight.isWon ? 'is-beaten' : '',
+  ].join(' ');
   return `
     <section class="${classes}">
       <b>${bossOf(fight).name}${note}</b>

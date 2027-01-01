@@ -195,9 +195,9 @@ function drawGate({ x, y, thaw, reward }: FrozenGate, now: number) {
 }
 
 /** A block of ice around something, which thins as it thaws. */
-function drawIceAround(x: number, y: number, thaw: number, scale: number) {
+function drawIceAround(x: number, y: number, thaw: number, scale: number, height = 0) {
   context.globalAlpha = 0.66 * (1 - thaw * 0.7);
-  drawSprite(getSprite('iceBlock'), x, y, { scale });
+  drawSprite(getSprite('iceBlock'), x, y, { scale, height });
   context.globalAlpha = 1;
 }
 
@@ -222,9 +222,11 @@ function drawChest({ x, y, thaw }: { x: number; y: number; thaw: number }) {
 }
 
 /** A monster that is locked in ice. */
-export function drawIceBlock(enemy: Enemy) {
+export function drawIceBlock(enemy: Enemy, height = 0) {
   if (enemy.ice) {
-    drawIceAround(enemy.x, enemy.y, enemy.ice.thaw, 1.02 * enemy.scale);
+    // Gloom has been out here for a very long time
+    const thickness = enemy.isBoss && enemy.fight.gloom ? 1.5 - 0.3 * enemy.ice.thaw : 1.02;
+    drawIceAround(enemy.x, enemy.y, enemy.ice.thaw, thickness * enemy.scale, height);
   }
 }
 

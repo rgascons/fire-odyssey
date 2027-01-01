@@ -73,6 +73,10 @@ function describeEnding(result: RunResult) {
   }
   const act = currentAct();
   const boss = currentBoss();
+  if (state.bossFight?.gloom) {
+    const left = Math.ceil(bossHealthShare() * 100);
+    return left > 0 ? `Gloom had ${left}% health left.` : 'Gloom fell.';
+  }
   if (!boss && result === 'won') {
     return 'You went as far as this act goes so far.';
   }

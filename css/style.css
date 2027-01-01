@@ -328,6 +328,15 @@ button:disabled {
   color: #c9a2ff;
 }
 
+/* Only the flame gets through the ice. */
+#boss-bar .is-frozen i {
+  background: #5fa9c9;
+}
+
+#boss-bar .is-frozen b {
+  color: #c9f1ff;
+}
+
 #boss-bar div::before,
 #boss-bar div::after {
   content: '';

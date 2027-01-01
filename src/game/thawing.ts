@@ -55,7 +55,7 @@ export function freezeSolid(enemy: Enemy) {
 export function thawMonsters(deltaSeconds: number) {
   for (const enemy of state.enemies) {
     const { ice } = enemy;
-    if (!ice || !isWarm(enemy)) {
+    if (!ice || ice.isThick || !isWarm(enemy)) {
       continue;
     }
     ice.thaw += deltaSeconds / MONSTER_SECONDS;

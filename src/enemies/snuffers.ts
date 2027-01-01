@@ -59,11 +59,12 @@ export function snufferMovement({ snuffSeconds }: Enemy, distance: number) {
   return distance < STAND_DISTANCE ? 'stand' : 'approach';
 }
 
-/** Dims the flame while a Snuffer is near, and lets them work. */
+/** Dims the flame while a Snuffer is near or Gloom's eye is on the player, and lets them work. */
 export function updateSnuffers(deltaSeconds: number) {
   const snuffers = state.enemies.filter(isAwakeSnuffer) as HordeEnemy[];
-  const isDimmed = snuffers.some(isDrinking);
-  if (isDimmed && state.warmth === 1) {
+  const isDrunkFrom = snuffers.some(isDrinking);
+  const isDimmed = isDrunkFrom || Boolean(state.bossFight?.gloom?.seesHero);
+  if (isDrunkFrom && state.warmth === 1) {
     sounds.snuff();
     explainOnce();
   }

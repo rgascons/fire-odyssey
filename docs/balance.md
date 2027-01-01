@@ -270,6 +270,23 @@ On 2027-01-01, with what bots have when they get there (level 30, 18 ranks of po
 
 The seconds count runs that were lost as well. About one in six bots that get to the ship falls during the last stand. The shadow comes up four to six times and catches a bot about once. Cold water and the shadow do the most harm. About 93 monsters are awake at the worst moment.
 
+### 'One Eye' Gloom
+
+All three phases on 2027-01-01: a build of level 35 with 21 ranks of powers, and the usual help, which bots against the other bosses do not get. 17 to 19 fights each, by bots who hide from the eye.
+
+| Player        | The whole fight | Only the ship | The ice bursts |
+| ------------- | --------------- | ------------- | -------------- |
+| No upgrades   | 47%, in 163 s   | 22%, in 92 s  | 9.6 times      |
+| Some upgrades | 94%, in 142 s   | 100%, in 85 s | 8.5 times      |
+| Many upgrades | 100%, in 165 s  | 100%, in 66 s | 10.2 times     |
+| All upgrades  | 100%, in 102 s  | 100%, in 39 s | 6.9 times      |
+
+With so few fights, each of these is give or take 12 points. It is about a coin flip without upgrades, as intended, and lasts much longer than the other bosses. Gloom had half as much health at first, and bots won 53% of 40 fights in 104 seconds. The maintainer played it and asked for twice as much.
+
+The side slam does the most damage, before the anchor, the whirling eye and the cannons. The crew does hardly any. Bots leave the light in time, so the shells hit them less than they will hit people. They also know how fast the eye turns and where a lane is, so all of this may be harder for people.
+
+Bots who do not care about the eye won 22% of the first two phases without upgrades, and never beat the ship.
+
 ### Yellow elites
 
 One at a time on the train, about 300 fights or more each, with 7 in 10 attacks dodged. All of them last about 17 seconds.
@@ -292,7 +309,7 @@ One at a time on the train, about 300 fights or more each, with 7 in 10 attacks 
 
 ## What each place pays
 
-Measured on 2027-01-01 with many upgrades but no Greed, the usual help, and 7 to 11 runs each, so these are rough. Act 3 still ends at the lake, without a boss. "At home" is after the bonus of the place, `goldWorth` in `src/data/acts.ts`.
+Measured on 2027-01-01 with many upgrades but no Greed, the usual help, and 7 to 11 runs each, so these are rough. Act 3 still ended at the lake then, without its boss, so measure it again. "At home" is after the bonus of the place, `goldWorth` in `src/data/acts.ts`.
 
 | Place      | Bonus | Won  | A win at home, without spending at the camp | A win at home, as bots spend | Minutes |
 | ---------- | ----- | ---- | ------------------------------------------- | ---------------------------- | ------- |

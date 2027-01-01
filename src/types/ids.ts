@@ -98,7 +98,7 @@ export type MapTileId =
   | 'graveyard'
   | 'lighthouses';
 /** The camp, the train, the end of its line and the glacier are not places that a map can have. */
-export type TileId = MapTileId | 'camp' | 'train' | 'summit' | 'glacier' | 'lake';
+export type TileId = MapTileId | 'camp' | 'train' | 'summit' | 'glacier' | 'lake' | 'deck';
 
 export type HordeKind =
   | 'grunt'
@@ -118,7 +118,7 @@ export type YellowKind = 'brute' | 'hauler' | 'twin' | 'icebreaker';
 export type HordeMixId = 'drowned' | 'miners' | 'boarders' | 'frozen';
 export type MonsterKind = HordeKind | 'boss';
 export type EliteKind = 'blue' | 'yellow';
-export type BossId = 'bellringer' | 'foreman' | 'vanshee';
+export type BossId = 'bellringer' | 'foreman' | 'vanshee' | 'gloom';
 export type BossAttackId =
   | 'slam'
   | 'charge'
@@ -130,7 +130,13 @@ export type BossAttackId =
   | 'stream'
   | 'pulse'
   | 'vanish'
-  | 'haunt';
+  | 'haunt'
+  | 'swing'
+  | 'broadside'
+  | 'throw'
+  | 'whirl'
+  | 'ram'
+  | 'sideSlam';
 
 export type Point = [x: number, y: number];
 export type Range = [min: number, max: number];

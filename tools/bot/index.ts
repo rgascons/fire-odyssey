@@ -19,6 +19,7 @@ const { readyEvolutions } = await import('../../src/game/evolutions.ts');
 const {
   createBustedBuild,
   createSampleBuild,
+  startDeckTrial,
   startGlacierTrial,
   startLakeTrial,
   startAfterGlacier,
@@ -47,7 +48,9 @@ const ORB_DAMAGE = BELLRINGER.orbDamage;
 
 /** Starts somewhere in act 3, if the options ask for that. */
 function startOnFrozenSea({ classId = 'lamplighter', ...options }: BotOptions) {
-  if (options.startsOnLake) {
+  if (options.startsOnDeck) {
+    startDeckTrial(classId, options.startsInPhase);
+  } else if (options.startsOnLake) {
     startLakeTrial(classId);
   } else if (options.startsAfterGlacier) {
     startAfterGlacier(classId, options.startsAfterGlacier);

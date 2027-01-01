@@ -52,9 +52,12 @@ function drawLowHealthWarning() {
   }
 }
 
-/** A golden glow that fades while the game picks up speed again after a second wind. */
+/**
+ * A golden glow that fades while the game picks up speed again after a second wind. When a boss
+ * falls in slow motion, there is nothing golden about it.
+ */
 function drawSecondWindGlow() {
-  if (state.slowMotionSeconds > 0) {
+  if (state.slowMotionSeconds > 0 && !state.bossFight?.isWon) {
     drawVignette('#ffc02e', Math.min(1, state.slowMotionSeconds / SECOND_WIND_SECONDS));
   }
 }

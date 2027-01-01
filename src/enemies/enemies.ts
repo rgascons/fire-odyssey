@@ -27,6 +27,8 @@ const WAKE_DISTANCE = 430;
 const FORGET_DISTANCE = 1350;
 /** Closer than this, monsters walk straight at the player instead of following the path. */
 const DIRECT_WALK_DISTANCE = 150;
+/** A guard this close to its post stays there. */
+const ARRIVAL_DISTANCE = 12;
 const BURN_TICK_SECONDS = 0.5;
 const CONTACT_COOLDOWN = 0.7;
 /** The share of a push that is left after every tick. On ice, monsters slide much farther. */
@@ -225,16 +227,27 @@ function chooseMovement(
   }
 }
 
+/** The way for those who do not simply go after the player: twins, and guards. */
+function placeToBe(enemy: HordeEnemy | EliteEnemy): Point | null {
+  if (enemy.post) {
+    const dx = enemy.post.x - enemy.x;
+    const dy = enemy.post.y - enemy.y;
+    const distance = hypot(dx, dy);
+    return distance < ARRIVAL_DISTANCE ? [0, 0] : [dx / distance, dy / distance];
+  }
+  return enemy.elite && enemy.kind === 'twin' ? flankingDirection(enemy) : null;
+}
+
 function walk(enemy: HordeEnemy | EliteEnemy, distance: number, deltaSeconds: number) {
   const { hero } = state;
-  const flank = enemy.elite && enemy.kind === 'twin' ? flankingDirection(enemy) : null;
+  const flank = placeToBe(enemy);
   let [directionX, directionY] = flank ?? directionFor(enemy, distance);
   let speed = enemy.speed;
   speed *= enemy.slowSeconds > 0 ? 0.5 : 1;
   speed *= hasRouteEffect('swift') ? 1.2 : 1;
   speed *= enemy.isBuried ? TUNNEL_SPEED : 1;
 
-  const movement = chooseMovement(enemy, distance, deltaSeconds);
+  const movement = flank && enemy.post ? 'approach' : chooseMovement(enemy, distance, deltaSeconds);
   if (movement === 'retreat') {
     directionX = -(hero.x - enemy.x) / distance;
     directionY = -(hero.y - enemy.y) / distance;

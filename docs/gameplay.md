@@ -220,7 +220,7 @@ The waves are in [`src/data/waves.ts`](../src/data/waves.ts), and the numbers of
 
 ## The frozen sea
 
-Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and at last the frozen lake. Only the fight against 'One Eye' Gloom is missing.
+Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and at last the frozen lake. The lake leads to the ship of 'One Eye' Gloom, the boss of the act.
 
 ### The glacier
 
@@ -279,6 +279,34 @@ The frozen lake, always the last map. It has no path and no gates: only ice, and
 - **The way aboard is frozen.** The player's flame melts it in eleven seconds, if they stay close. Meanwhile four waves come, one of them with elites, and the shadow does not let them stand still. Then they can board the ship.
 
 On the whole frozen sea, monsters hit 30% harder than elsewhere.
+
+### 'One Eye' Gloom
+
+The boss of act 3, in three phases. The fight begins on the deck of Gloom's ship, which the player boards from the lake. In the first phase the captain is frozen to the wheel in the middle of it, and can turn, but not walk.
+
+- **The ice** lets nothing through, and only the player's flame melts it, in 4.5 seconds close by. Whoever steps away loses nothing. Then it bursts, and everything hurts Gloom for 6 seconds, until the ice is back.
+- **The eye** looks around, and follows whoever it sees. In its cold light the ice grows back, the flame is small and powers recharge slower. Up close the player can run around Gloom faster than it turns, and from far away they cannot. Twice while the ice melts, Gloom feels where the warmth comes from, and looks there after a short warning.
+- **The anchor** sweeps a marked part of the deck, and **the cannons** fire across it in two volleys, the second one where there was room during the first. Both go to where the eye last saw the player, and hit the crew as well.
+- **Darkness** leaks out with every burst, and the deck gets darker. Attacks always glow.
+
+**In the second phase** Gloom tears loose from the wheel and walks after the player, or to where it last saw them. All of the above goes on, the ice takes a second longer to melt, and more comes with it:
+
+- **Two Snuffers** guard the blind side and turn with it. They make the flame smaller and powers slower. New ones come 6 seconds after the last has fallen.
+- **The thrown anchor** lands where the eye last saw the player. Then Gloom hauls it back along a marked lane, which goes on past Gloom to the blind side.
+- **The whirl:** the eye narrows, arrows show which way it will turn, and it goes around once. Nobody can hide from it, only dodge through the light. It hurts, slows, and takes back a fifth of the thaw.
+
+**In the third phase** the ship breaks loose, and everyone is thrown onto the open ice. Now the ship is what the player fights, with Gloom on its deck. It sails through the ice, turns slowly after the player, and never stops for long.
+
+- **One side is lit, and the other is dark.** The ice around Gloom only melts while the player runs along the dark side, close to the hull. They are faster than the ship.
+- **The cannons** shell the player for as long as the light is on them, often a little ahead of where they run.
+- **The light changes sides** halfway through every melt, when Gloom feels the warmth, and every 6 to 11 seconds by surprise. It flickers for almost a second before. Then the player has to get around the ship.
+- **The side slam:** a strip along the dark side is marked, and then the whole ship lurches into it.
+- **The ram:** a lane ahead of the bow is marked, and then the ship goes full speed ahead. Whoever it hits is thrown aside. After that it is stuck in the ice for two seconds, and the player can catch up.
+- **The anchor** is thrown and hauled back from here as well.
+
+When Gloom falls, the darkness gets out: everything goes dark and shakes, and then it races back along the way the player came, and the empty ship drifts on. So far that changes nothing in the other acts.
+
+The fight is in [`src/enemies/gloom.ts`](../src/enemies/gloom.ts) and the files next to it that begin with `gloom-`, and the deck in [`src/world/deck-map.ts`](../src/world/deck-map.ts).
 
 ### A secret in the glacier
 

@@ -26,6 +26,7 @@ import { isLitLamp } from '../enemies/lamplight.ts';
 import { bossFights, bossOf, state } from '../game/state.ts';
 import { drawPrism } from './blocks.ts';
 import { drawIceBlock, frozenDrawables, glacierDrawables, isBehind } from './glacier.ts';
+import { deckDrawables, drawEye, gloomHeight, isLookingLeft } from './gloom.ts';
 import { lakeDrawables } from './lake.ts';
 import { drawBossLamp } from './lamps.ts';
 import { drawAt, fillCircle, fillPolygon, strokeLine } from './shapes.ts';
@@ -108,6 +109,9 @@ function monsterHeight(enemy: Enemy) {
   }
   if (isHanging(enemy)) {
     return -HANGING_DEPTH;
+  }
+  if (enemy.isBoss && enemy.fight.gloom?.ship) {
+    return gloomHeight(enemy.fight.gloom);
   }
   if (enemy.isBoss && enemy.fight.id === 'vanshee') {
     return enemy.ice ? 0 : floatingHeight(state.time);
@@ -220,7 +224,8 @@ function drawMonsterBody(enemy: Enemy, now: number) {
     hasCrown: enemy.elite !== undefined,
   });
   // they face the player, who is to the right on screen when x - y is larger
-  const isFlipped = hero.x - hero.y < enemy.x - enemy.y;
+  const gloom = enemy.isBoss ? enemy.fight.gloom : null;
+  const isFlipped = gloom ? isLookingLeft(gloom) : hero.x - hero.y < enemy.x - enemy.y;
   drawSprite(sprite, enemy.x, enemy.y, {
     height: monsterHeight(enemy),
     scale: enemy.scale,
@@ -236,7 +241,10 @@ function drawMonsterBody(enemy: Enemy, now: number) {
     drawSprite(ice, enemy.x, enemy.y, { scale: 0.8 * enemy.scale });
     context.globalAlpha = 1;
   }
-  drawIceBlock(enemy);
+  drawIceBlock(enemy, gloom ? gloomHeight(gloom) : 0);
+  if (enemy.isBoss && gloom) {
+    drawEye(enemy, gloom, now);
+  }
   if (enemy.stunSeconds > 0.05 && !enemy.leap) {
     drawStunStars(enemy, now);
   }
@@ -248,7 +256,7 @@ function drawMonsterBody(enemy: Enemy, now: number) {
 function drawStunStars(enemy: Enemy, now: number) {
   let height = enemy.kind === 'brute' ? 58 : 34;
   if (enemy.isBoss) {
-    height = 175;
+    height = 175 + monsterHeight(enemy);
   }
   const [x, y] = toScreen(enemy.x, enemy.y, height);
   context.fillStyle = '#ffe28a';
@@ -525,6 +533,16 @@ function paintItemBeam(color: string) {
 
 // ---------- all together ----------
 
+/** What only stands in some places. */
+function placeDrawables(now: number) {
+  return [
+    ...frozenDrawables(now),
+    ...(state.glacier ? glacierDrawables(now, state.glacier) : []),
+    ...(state.lake ? lakeDrawables(now, state.lake) : []),
+    ...(state.bossFight?.gloom ? deckDrawables(now) : []),
+  ];
+}
+
 /** On this kind of map, things with a larger x + y are closer to the viewer. */
 function collectDrawables(now: number): Drawable[] {
   const { map, hero } = state;
@@ -535,12 +553,7 @@ function collectDrawables(now: number): Drawable[] {
   for (const enemy of state.enemies) {
     add(enemy.x, enemy.y, () => drawMonster(enemy, now));
   }
-  const frozenThings = [
-    ...frozenDrawables(now),
-    ...(state.glacier ? glacierDrawables(now, state.glacier) : []),
-    ...(state.lake ? lakeDrawables(now, state.lake) : []),
-  ];
-  for (const { x, y, draw } of frozenThings) {
+  for (const { x, y, draw } of placeDrawables(now)) {
     add(x, y, draw);
   }
   for (const obstacle of map.obstacles) {

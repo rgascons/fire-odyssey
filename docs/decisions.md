@@ -117,11 +117,29 @@ What is known about the world is in [The story](story.md).
 - **A chest that stays shut is no farm.** Monsters keep coming until it is open, so only about as many as an honest try brings give XP. The rest are only trouble.
 - **An open chest does not end the fight.** Monsters who disappear by themselves feel like a win that was taken away.
 
+## 'One Eye' Gloom
+
+- **One rule: stay close, where the eye cannot see you.** Only the player's flame melts the ice, so no build can skip it, and the whole act has taught it by then.
+- **The eye freezes the ice again.** At first it only made the flame weaker and aimed the attacks. Bots who ignored it won more often than those who hid, 90% against 74%, so the rule did not matter. Now they win about a quarter of their fights without upgrades, and need three times as long.
+- **Gloom feels the warmth.** Without that, the player could follow behind the eye all the time.
+- **Closer is safer.** Up close the player is faster than the eye, so being brave pays off.
+- **Attacks go to where the eye last saw the player,** so slipping out of sight is a way to dodge them. The anchor first swept nearly half of the deck, and hit those who hid more than those who did not.
+- **The second phase makes the hiding place dangerous.** The first one teaches players to hide, so then the hauled anchor comes past Gloom, Snuffers stand there, and the whirling eye finds everyone. The anchor that Gloom drags along hurts nobody: having to watch the floor is no fun.
+- **The same rule for the whole fight, and a new shape for it.** Out of sight and close: behind a turning eye, then behind somebody who walks, and then beside a ship with one dark side.
+- **Whoever stands in the light is bombarded.** In a first version the shells were one attack of several, so the player could stand in the light and nothing happened. The maintainer noticed at once.
+- **The light also changes sides by surprise,** and not only when the ice gets warm. That was the maintainer's idea.
+- **The dark side is where the ship slams.** Without that, nobody ever died in the last phase.
+- **The fall of Gloom is the loudest moment in the game.** It is what corrupts the earlier acts, so nobody may miss it. Part of its sound is noise and not only deep tones, which the speaker of a phone cannot play.
+- **Gloom has more health than a boss needs by the numbers.** The ice decides when it can be hurt, so with less health the fight was over before its phases could be enjoyed. The maintainer asked for twice as much after playing it.
+- **A ram hits once.** At first the bow pushed the player along and hit them three times, which nobody would have survived.
+- **Red is for what hits.** The light of the eye turns icy when it finds the player, and not orange as at first, because it was easy to confuse with the cannons.
+
 ## Decided, but not built yet
 
-- **The way through act 3:** the glacier, two random maps with the camp between them, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins. Act 3 opens for real once all of that is there.
+- **The way through act 3:** the glacier, two random maps with the camp between them, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins. All of that is there now. What is left before act 3 opens for real is to play and tune it as a whole.
 - **A second ticket** is for sale at the store of act 4, once, for a lot of gold. Then two keepsakes come along. Act 3 gives none, so it is balanced for one.
-- **'One Eye' Gloom, the boss of act 3.** Thick ice covers the captain, and only the player's flame melts it, so the player has to stay close for a while. No build can skip that, and the whole act has taught it by then. In the last phase the ship breaks loose and plows through the arena. An idea to try: a side on which Gloom sees nothing.
+- **The first win against 'One Eye' Gloom unlocks the Anchor.** It is the power that Gloom fights with.
+- **The darkness that gets out corrupts the earlier acts.** The ice held it back, and the player's flame melts the ice. That is why some leaks out with every burst, and all of it when Gloom falls. This can be seen already, but it does not change the other acts yet.
 - **Two powers from act 3 on:** the Anchor, which drags behind the player and sweeps up monsters in turns, and the Flare, which draws monsters to where it lands. Each gets an evolution, and later a class.
 
 - **Two difficulties.** The harder one opens after act 5, the last one.

@@ -37,6 +37,7 @@ import {
 import { drawBossGround } from './boss.ts';
 import { drawFrozenGround, drawGlacierGround } from './glacier.ts';
 import { drawIce } from './ice.ts';
+import { drawGloomGround } from './gloom.ts';
 import { drawLakeGround } from './lake.ts';
 import { drawLampDarkness } from './lamps.ts';
 import { drawDisc, strokeArc, strokeLine, traceSlice } from './shapes.ts';
@@ -77,6 +78,7 @@ const WARNING_STYLES = {
   slam: { shade: '#5a0f0a55', outline: '#fff3e0', outlineWidth: 4, fill: '#ff3b2a99' },
   bell: { shade: '#06343466', outline: '#7fd6c8', outlineWidth: 4, fill: '#12968abb' },
   powder: { shade: '#5a2a0a44', outline: POWDER_COLOR, outlineWidth: 4, fill: '#ff8a2e77' },
+  shell: { shade: '#5a0f0a66', outline: '#fff3e0', outlineWidth: 4, fill: '#ff5a2e99' },
   rock: { shade: '#14101a66', outline: '#c9bfd6', outlineWidth: 4, fill: '#8f82a0aa' },
   /** Runners leap often and hurt least, so theirs stay in the background. */
   runner: { shade: '#3a1a1433', outline: '#f0c9a888', outlineWidth: 2, fill: '#b8604a77' },
@@ -229,10 +231,10 @@ function drawHoles() {
   }
 }
 
-/** Rings carved into the floor of the boss arena. Nobody carved the glacier. */
+/** Rings carved into the floor of the boss arena. Nobody carved the glacier, or Gloom's deck. */
 function drawArena() {
   const { arena } = state.map;
-  if (!arena || state.glacier) {
+  if (!arena || state.glacier || state.bossFight?.gloom) {
     return;
   }
   const { x, y, radius } = arena;
@@ -554,6 +556,7 @@ export function drawGround(now: number) {
   drawLeapWarnings();
   drawYellowWarnings();
   drawBossGround();
+  drawGloomGround(now);
   drawTelegraphs();
   drawGroundEffects();
   state.enemies.forEach(drawEnemyShadow);

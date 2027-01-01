@@ -175,8 +175,64 @@ export const VANSHEE = {
   farewell: 'The song is over',
 };
 
+/** The captain of the frozen ship, which fights along in the last phase. */
+export const GLOOM = {
+  name: '‘One Eye’ Gloom',
+  nameInText: '‘One Eye’ Gloom',
+  sprite: 'gloom' as const,
+  health: 24000,
+  radius: 44,
+  scale: 1.75,
+  /** Once it has left the wheel. */
+  speed: 120,
+  /** Not used: the deck has a shape of its own. */
+  arenaRadius: 630,
+
+  // damage, before it is scaled to the point in the run
+  contactDamage: 12,
+  arrival: { name: 'anchor', radius: 0, damage: 0 },
+  anchorDamage: 20,
+  cannonDamage: 17,
+  throwDamage: 20,
+  haulDamage: 17,
+  whirlDamage: 14,
+  ramDamage: 22,
+  shellDamage: 14,
+
+  /** How fast the ship is, and turns, in radians per second. The player can just keep up. */
+  shipSpeed: 108,
+  shipTurn: 0.34,
+  ramSpeed: 600,
+
+  /** Radians per second that the eye turns: looking around, after someone, and towards warmth. */
+  searchTurn: 0.8,
+  trackTurn: 1,
+  feelTurn: 2.5,
+
+  // by phase
+  /** Seconds of warmth until the ice bursts, if nothing interrupts it. */
+  iceSeconds: [4.5, 5.5, 4.5],
+  walkSeconds: [1.3, 0.8, 1],
+  stuckSeconds: [0.5, 0.5, 0.6],
+  maxReinforcements: [30, 28, 44],
+  reinforcementGroups: [11, 10, 16],
+  reinforcementInterval: 3.5,
+
+  /** Seconds in sight of the eye until melted ice is whole again. */
+  refreezeSeconds: 9,
+  /** Seconds until the ice is back after it has burst. */
+  openSeconds: 6,
+  crashDamageMultiplier: 1,
+
+  colors: ['#9fd8ee', '#5a3f8a'] as [string, string],
+  hint: 'Melt the ice, but stay out of its sight',
+  phaseTexts: ['Gloom tears loose from the wheel', 'The ship breaks loose'] as [string, string],
+  farewell: 'The darkness gets out',
+};
+
 export const BOSSES: Record<BossId, Boss> = {
   bellringer: BELLRINGER,
   foreman: FOREMAN,
   vanshee: VANSHEE,
+  gloom: GLOOM,
 };
