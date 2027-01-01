@@ -101,3 +101,8 @@ function nextRankCaption(id: PowerId) {
   const rank = state.powers[id] ?? 0;
   return rank ? `Rank ${rank} to ${rank + 1}` : 'New power';
 }
+
+/** A golden stamp for places whose gold is worth more at home. Act 1 has none. */
+export function goldStampHtml(worth: number) {
+  return worth > 1 ? `<b class="stamp">${Math.round(worth * 100)}% gold</b>` : '';
+}

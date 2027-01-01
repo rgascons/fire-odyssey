@@ -37,6 +37,8 @@ Versions follow `GAME_VERSION` in `src/save/log.ts`, which is also in every run 
 
 ### Changed
 
+- Gold from farther away is worth more at home: 150% from act 2, and 200% from act 3. A golden stamp shows it where you choose an act, and again on the result screen.
+- From the third rank on, permanent upgrades cost much more: 5,000 to 9,500 gold. Improving a keepsake costs 4,000 and 12,000 now. What you have already bought stays yours.
 - When Glass winter shatters a monster, you can hear and see it.
 - The start screen is short: only the controls and the buttons. The rules are behind a "How to play" button, there and on the pause screen.
 - On touch screens, menus no longer mention keys, and the start screen explains the touch controls.

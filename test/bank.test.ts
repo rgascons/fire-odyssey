@@ -3,9 +3,11 @@ import './helpers.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 import { keysOf } from '../src/core/utils.ts';
+import { ACTS, campStageOf } from '../src/data/acts.ts';
 import { upgradeRankPrice, UPGRADES } from '../src/data/upgrades.ts';
 import { createSampleBuild, startPractice } from '../src/game/practice.ts';
-import { startFullRun, startRun } from '../src/game/run.ts';
+import { finishRun, startFullRun, startRun } from '../src/game/run.ts';
+import { state } from '../src/game/state.ts';
 import type { Store } from '../src/types/index.ts';
 import { openNewRun } from '../src/ui/acts.ts';
 import { acceptInputAfter, chooseAction, dialogElement } from '../src/ui/dialog.ts';
@@ -35,21 +37,22 @@ function createMemoryStore(documents: Documents = {}) {
 
 beforeEach(() => replaceBank(createEmptyBank()));
 
+/** What bots without Greed bring home from a win in act 1, if they spend nothing at the camp. */
+const ACT_1_WIN = 4960;
+
 describe('prices', () => {
-  test('ranks cost 1, 3, 6, 10 and 15 times the first', () => {
+  test('the first two ranks are cheap, and then they get serious', () => {
     const prices = [1, 2, 3, 4, 5].map((rank) => upgradeRankPrice('damage', rank));
-    const multiples = prices.map((price) => price / UPGRADES.damage.basePrice);
-    assert.deepEqual(multiples, [1, 3, 6, 10, 15]);
+    assert.deepEqual(prices, [250, 750, 6250, 7750, 9500]);
+    assert.equal(upgradeRankPrice('headStart', 3), 6000);
   });
 
-  test('the whole shop costs 51,000 gold', () => {
-    let total = 0;
-    for (const id of keysOf(UPGRADES)) {
-      for (let rank = 1; rank <= UPGRADES[id].maxRank; rank++) {
-        total += upgradeRankPrice(id, rank);
-      }
+  test('without Greed, a win in act 1 cannot pay for a third rank, but one in act 2 can', () => {
+    for (const id of keysOf(UPGRADES).filter((candidate) => UPGRADES[candidate].maxRank > 2)) {
+      assert.ok(upgradeRankPrice(id, 2) < ACT_1_WIN / 2, id);
+      assert.ok(upgradeRankPrice(id, 3) > ACT_1_WIN, id);
+      assert.ok(upgradeRankPrice(id, 3) < ACT_1_WIN * ACTS[1].goldWorth, id);
     }
-    assert.equal(total, 51000);
   });
 
   test('the next rank is priced by how many the player has', () => {
@@ -58,10 +61,42 @@ describe('prices', () => {
     assert.equal(nextRankPrice('health'), upgradeRankPrice('health', 4));
   });
 
-  test('no rank costs more than a single won run brings back', () => {
+  test('no rank costs more than a single win in act 3 brings back', () => {
+    const win = ACT_1_WIN * ACTS[2].goldWorth;
     for (const id of keysOf(UPGRADES)) {
-      assert.ok(upgradeRankPrice(id, UPGRADES[id].maxRank) <= 4000, id);
+      assert.ok(upgradeRankPrice(id, UPGRADES[id].maxRank) <= win, id);
     }
+  });
+});
+
+describe('gold from far away', () => {
+  const finishWith = (gold: number, act: number) => {
+    replaceBank({ ...createEmptyBank(), actsBeaten: 2 });
+    startFullRun('ringer', act);
+    state.gold = gold;
+    // as if the player had left at the camp, where no boss has to be named
+    state.stage = campStageOf(ACTS[act - 1]);
+    finishRun('died');
+    return bankModule.bank.gold;
+  };
+
+  test('is worth more at home, and act 1 stays as it was', () => {
+    assert.equal(finishWith(1000, 1), 500);
+    assert.doesNotMatch(dialogElement.innerHTML, /class="stamp"/);
+    assert.equal(finishWith(1000, 2), 750);
+    assert.match(dialogElement.innerHTML, /class="stamp">150% gold/);
+    assert.match(dialogElement.innerHTML, /750 gold brought back/);
+    assert.doesNotMatch(dialogElement.innerHTML, /to spend/, 'the amount is not said twice');
+  });
+
+  test('is announced where the player chooses a place, and the train pays as usual', () => {
+    replaceBank({ ...createEmptyBank(), actsBeaten: 2 });
+    openNewRun();
+    const stamps = [...dialogElement.innerHTML.matchAll(/class="stamp">(.*?)</g)];
+    assert.deepEqual(
+      stamps.map(([, text]) => text),
+      ['150% gold'],
+    );
   });
 });
 

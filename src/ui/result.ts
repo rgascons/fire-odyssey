@@ -17,6 +17,7 @@ import {
   bossOf,
   currentBoss,
   currentStageName,
+  goldWorth,
   isPracticeRun,
   state,
 } from '../game/state.ts';
@@ -24,7 +25,14 @@ import { bank, ticketsLeft } from '../save/bank.ts';
 import { keepsRunLogs } from '../save/store.ts';
 import { openNewRun } from './acts.ts';
 import { openDialog } from './dialog.ts';
-import { buttonHtml, itemCardHtml, joinHtml, keyHint } from './html.ts';
+import {
+  buttonHtml,
+  goldStampHtml,
+  itemCardHtml,
+  joinHtml,
+  keyHint,
+  paragraphHtml,
+} from './html.ts';
 import { openKeepsakeScreen } from './keepsakes.ts';
 import { openUpgradeScreen } from './upgrades.ts';
 
@@ -201,9 +209,7 @@ function ticketHtml() {
 }
 
 function spendingText() {
-  return bank.gold > 0
-    ? `You have ${bank.gold} to spend. What is left when your next run begins is lost.`
-    : '';
+  return bank.gold > 0 ? 'What you do not spend is lost when your next run begins.' : '';
 }
 
 function goldHtml(result: RunResult, goldKept: number, goldLost: number) {
@@ -263,6 +269,7 @@ export function openResultScreen(
   openDialog(
     `<h1>${state.ride && result === 'won' ? 'You made it' : TITLES[result]}</h1>
     <p>${describeEnding(result)} ${goldHtml(result, goldKept, goldLost)}</p>
+    ${isPracticeRun() ? '' : paragraphHtml(goldStampHtml(goldWorth()))}
     ${rewardHtml(result)}
     ${freedClassHtml()}
     ${ticketHtml()}

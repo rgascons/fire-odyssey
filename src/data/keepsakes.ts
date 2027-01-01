@@ -11,8 +11,8 @@ import { makeIcon } from './powers.ts';
 /** How many the player can bring into a run. */
 export const KEEPSAKES_PER_RUN = 1;
 export const MAX_KEEPSAKE_RANK = 3;
-/** Gold for the second and the third rank. The first costs a ticket. */
-const RANK_PRICES = [1200, 3500];
+/** Gold for the second and the third rank, which only act 3 can pay. The first costs a ticket. */
+const RANK_PRICES = [4000, 12000];
 
 function toPercent(share: number) {
   return `${Math.round(share * 100)}%`;

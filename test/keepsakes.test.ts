@@ -220,7 +220,8 @@ describe('the shelf', () => {
 
   test('costs no more for a rank than one good run brings back', () => {
     assert.ok(keepsakeRankPrice(2) < keepsakeRankPrice(3));
-    assert.ok(keepsakeRankPrice(3) <= 4000);
+    assert.ok(keepsakeRankPrice(3) <= 14000, 'a win in act 3 pays for it');
+    assert.ok(keepsakeRankPrice(3) > 10000, 'and one in act 1 never does, with any Greed');
   });
 });
 

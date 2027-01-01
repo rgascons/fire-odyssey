@@ -16,6 +16,7 @@ import type {
 } from '../types/index.ts';
 import { ACTS, mapIndexOf, stageName } from '../data/acts.ts';
 import { BOSSES } from '../data/boss.ts';
+import { RIDE_GOLD_WORTH } from '../data/waves.ts';
 import { TILESETS } from '../data/tiles.ts';
 import { KEEPSAKES } from '../data/keepsakes.ts';
 import { TUNING } from '../tuning.ts';
@@ -133,6 +134,11 @@ export function healthScaleAt(progress: number) {
 /** What enemy health is multiplied by at this point in the run. */
 export function enemyHealthScale() {
   return healthScaleAt(runProgress());
+}
+
+/** What the gold of this run is worth at home, compared to gold from act 1. */
+export function goldWorth() {
+  return state.ride ? RIDE_GOLD_WORTH : currentAct().goldWorth;
 }
 
 /** Adds one to a named count, or more if asked. */

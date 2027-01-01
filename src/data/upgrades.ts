@@ -1,6 +1,6 @@
 /**
  * Permanent upgrades, bought between runs. Gold cannot be saved up, so no rank may cost more than
- * a single good run brings back.
+ * a single good run brings back from the farthest place.
  */
 import type { Upgrade, UpgradeId } from '../types/index.ts';
 
@@ -30,6 +30,7 @@ export const UPGRADES: Record<UpgradeId, Upgrade> = {
     amount: 1,
     maxRank: 3,
     basePrice: 400,
+    latePrices: [6000],
     description: 'Choose one more power at the start',
   },
   secondWind: {
@@ -41,7 +42,18 @@ export const UPGRADES: Record<UpgradeId, Upgrade> = {
   },
 };
 
-/** The price of a rank, counting from 1: the base price times 1, 3, 6, 10 and 15. */
+/**
+ * Prices of the third, fourth and fifth rank, compared to the first. The first two are for act 1.
+ * Without Greed, a win there cannot pay for the third, but one in act 2 can, and the last ones need
+ * act 3.
+ */
+const LATE_FACTORS = [25, 31, 38];
+
+/** The price of a rank, counting from 1. */
 export function upgradeRankPrice(id: UpgradeId, rank: number) {
-  return (UPGRADES[id].basePrice * rank * (rank + 1)) / 2;
+  const { basePrice, latePrices } = UPGRADES[id];
+  if (rank < 3) {
+    return basePrice * (rank === 2 ? 3 : 1);
+  }
+  return latePrices?.[rank - 3] ?? basePrice * LATE_FACTORS[rank - 3];
 }

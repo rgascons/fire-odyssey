@@ -3,7 +3,7 @@ import type { Act, Actions, Item, Tileset } from '../types/index.ts';
 import { OPEN_ACTS } from '../data/acts.ts';
 import { describeEffect } from '../data/items.ts';
 import { TILESETS } from '../data/tiles.ts';
-import { RIDE_ACT, RIDE_UNLOCK_ACT } from '../data/waves.ts';
+import { RIDE_ACT, RIDE_GOLD_WORTH, RIDE_UNLOCK_ACT } from '../data/waves.ts';
 import { floorPatternOf } from '../draw/tiles.ts';
 import { startFullRide } from '../game/ride.ts';
 import { startFullRun } from '../game/run.ts';
@@ -11,7 +11,7 @@ import { state } from '../game/state.ts';
 import { bank, isActUnlocked, isRideUnlocked } from '../save/bank.ts';
 import { openClassChoice } from './classes.ts';
 import { openDialog } from './dialog.ts';
-import { buttonHtml, joinHtml, keyHint } from './html.ts';
+import { buttonHtml, goldStampHtml, joinHtml, keyHint } from './html.ts';
 import { openStartScreen } from './start.ts';
 
 /** Somewhere a run can go. The keys 1, 2 and so on choose them in order. */
@@ -22,6 +22,7 @@ interface Destination {
   description: string;
   tileset: Tileset;
   isUnlocked: boolean;
+  goldWorth: number;
   /** What to do to come here, shown until then. */
   condition: string;
   begin: () => void;
@@ -30,7 +31,7 @@ interface Destination {
 /** Suggested the next time. At first that is the farthest the player can go. */
 let lastDestination: number | null = null;
 
-function actDestination({ name, description, tiles }: Act, index: number): Destination {
+function actDestination({ name, description, goldWorth, tiles }: Act, index: number): Destination {
   const act = index + 1;
   return {
     place: `Act ${act}`,
@@ -38,6 +39,7 @@ function actDestination({ name, description, tiles }: Act, index: number): Desti
     description,
     tileset: TILESETS[tiles[0]],
     isUnlocked: isActUnlocked(act),
+    goldWorth,
     condition: `Beat act ${act - 1} to come here`,
     begin: () => openClassChoice((id) => startFullRun(id, act), { act, isFullRun: true }),
   };
@@ -47,11 +49,12 @@ function actDestination({ name, description, tiles }: Act, index: number): Desti
 function listDestinations(): Destination[] {
   const destinations = OPEN_ACTS.map(actDestination);
   destinations.splice(RIDE_UNLOCK_ACT, 0, {
-    place: `After act ${RIDE_UNLOCK_ACT}`,
+    place: 'Interlude',
     name: TILESETS.train.name,
     description: TILESETS.train.description,
     tileset: TILESETS.train,
     isUnlocked: isRideUnlocked(),
+    goldWorth: RIDE_GOLD_WORTH,
     condition: `Beat act ${RIDE_UNLOCK_ACT} to catch it`,
     begin: () => openClassChoice(startFullRide, { act: RIDE_ACT, isFullRun: true }),
   });
@@ -59,13 +62,14 @@ function listDestinations(): Destination[] {
 }
 
 function destinationCardHtml(destination: Destination, key: number) {
-  const { place, name, description, tileset, isUnlocked, condition } = destination;
+  const { place, name, description, goldWorth, tileset, isUnlocked, condition } = destination;
   floorPatternOf(tileset); // painting the floor also makes its preview picture
   const background = tileset.previewUrl
     ? `url(${tileset.previewUrl}) 0 0/84px`
     : tileset.groutColor;
   return `
     <button class="card route" data-action="${key}" ${isUnlocked ? '' : 'disabled'}>
+      ${goldStampHtml(goldWorth)}
       <i style="background:${background};border-color:${tileset.waterColors[0]}"></i>
       <span>${place}</span>
       <strong>${name}</strong>

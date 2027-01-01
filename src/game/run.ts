@@ -30,6 +30,7 @@ import {
   currentStageName,
   setState,
   state,
+  goldWorth,
   isPracticeRun,
 } from './state.ts';
 import { enterGlacier } from './glacier.ts';
@@ -388,7 +389,7 @@ export function completeStage() {
 export function finishRun(result: 'won' | 'died' | 'quit') {
   state.isOver = true;
   const hasWon = result === 'won';
-  const goldEarned = isPracticeRun() ? 0 : state.gold;
+  const goldEarned = isPracticeRun() ? 0 : Math.round(state.gold * goldWorth());
   const goldLost = hasWon ? 0 : Math.ceil(goldEarned / 2);
   const goldKept = goldEarned - goldLost;
 

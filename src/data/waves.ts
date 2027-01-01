@@ -8,6 +8,9 @@ export const RIDE_ACT = 2;
 /** The train leaves once the boss of this act has been defeated. */
 export const RIDE_UNLOCK_ACT = 2;
 
+/** What gold from the train is worth at home. It pays well for its time already, so no more than act 1. */
+export const RIDE_GOLD_WORTH = 1;
+
 export const WAVES: Wave[] = [
   {
     name: 'All aboard',

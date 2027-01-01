@@ -73,7 +73,7 @@ export function openHelpScreen(goBack: () => void) {
     ['Keepsakes', keepsakeText()],
     [
       'Gold',
-      'Buys permanent upgrades and classes. You lose half if you die, and the rest if you do not spend it before your next run.',
+      'Buys permanent upgrades and classes. Farther places pay more at home. You lose half if you die, and the rest if you do not spend it before your next run.',
     ],
     ['Saving', savingText()],
   ];

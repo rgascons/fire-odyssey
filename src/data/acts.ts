@@ -14,6 +14,7 @@ export const ACTS: Act[] = [
     mapsBeforeCamp: 3,
     boss: 'bellringer',
     startProgress: 0,
+    goldWorth: 1,
     lingerWarning: 'The drowned have seen your light. Move on',
   },
   {
@@ -26,6 +27,7 @@ export const ACTS: Act[] = [
     boss: 'foreman',
     powerLimit: 5,
     startProgress: 0.2,
+    goldWorth: 1.5,
     lingerWarning: 'Something in the dark has smelled smoke. Move on',
   },
   {
@@ -40,6 +42,7 @@ export const ACTS: Act[] = [
     isInTesting: true,
     powerLimit: 5,
     startProgress: 1,
+    goldWorth: 2,
     lingerWarning: 'The cold has found you. Move on',
   },
 ];

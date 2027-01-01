@@ -683,6 +683,49 @@ button.card:focus-visible {
   border-radius: 6px 6px 0 0;
 }
 
+/* gold from far away is worth more */
+.stamp {
+  display: inline-block;
+  padding: 2px 10px 3px;
+  border: 3px double #6b4a00;
+  border-radius: 7px;
+  background: var(--yellow);
+  color: #3a2500;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  box-shadow: 0 0 16px #ffd23f77;
+}
+
+.card.route .stamp {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  transform: rotate(6deg);
+}
+
+/* on the result screen it lands right after the numbers */
+.dialog-box p b.stamp {
+  color: #3a2500;
+  font-size: 21px;
+  animation: stamp 0.35s 0.35s ease-in backwards;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-box p b.stamp {
+    animation: none;
+  }
+}
+
 .class > i {
   display: block;
   height: 128px;

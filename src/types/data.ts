@@ -46,6 +46,8 @@ export interface Act {
   powerLimit?: number;
   /** Monsters are as strong at its start as they are this many maps into act 1. */
   startProgress: number;
+  /** What its gold is worth at home, compared to act 1. Farther places pay more. */
+  goldWorth: number;
   /** Shown when the player stays in one place for too long. */
   lingerWarning: string;
 }
@@ -151,8 +153,10 @@ export interface Upgrade {
   /** What each rank adds. */
   amount: number;
   maxRank: number;
-  /** Price of the first rank. */
+  /** Price of the first rank. The second costs three times as much. */
   basePrice: number;
+  /** From the third rank on, if not the usual prices. */
+  latePrices?: number[];
   description: string;
 }
 

@@ -41,7 +41,8 @@ What is known about the world is in [The story](story.md).
 ## The last train
 
 - **It is a run like any other.** It counts, pays and can be lost, and nothing about it has to be learned again. Finishing it is stored, because act 3 will open with it.
-- **It pays about as much as the mines.** Its many elites once dropped over twice the gold per minute, and then nobody would have had a reason to go anywhere else.
+- **It pays about as much as the mines.** Its many elites once dropped over twice the gold per minute, and then nobody would have had a reason to go anywhere else. Since act 2 pays 150%, the train pays less than that, without a bonus of its own: it is quick, and bots win it nine times out of ten.
+- **It is called an interlude** where the player chooses a place, because it is not an act.
 - **Every other wave gives an item for certain, and not every wave.** With only luck, a ride could end with a single item. The maintainer chose the careful amount, so that finding more is still exciting.
 - **It stops where the player has to choose.** The calm way helps those who are hurt, and the wild way pays with powers, so both are right at times.
 - **The second train is a place, not a delivery.** At first it came several times a wave, dropped its monsters and left, and did not add much. Now it comes once, stays, and gives a reason to cross over.
@@ -70,7 +71,9 @@ What is known about the world is in [The story](story.md).
 
 ## Gold, upgrades and unlocks
 
-- **Gold cannot be saved up.** What is left when a new run begins is lost, there are no refunds, and practice pays nothing. Players should go further in a run, not end runs early to farm. No upgrade rank may cost more than a good run brings back.
+- **Gold cannot be saved up.** What is left when a new run begins is lost, there are no refunds, and practice pays nothing. Players should go further in a run, not end runs early to farm. No upgrade rank may cost more than a good run in the farthest place brings back.
+- **Farther places pay more, and nothing ever pays less.** Players who came back from act 3 won act 1 every time, and one safe win there could buy anything in the game. Cutting the pay of places they had outgrown would have felt like a punishment. So act 2 pays 150% and act 3 pays 200% at home, and there is something bigger to save for. A golden stamp on the card makes it feel good. Once the earlier acts are corrupted, they should pay 200% too.
+- **The third rank of an upgrade is a big step in price.** It gives players a reason to go back to act 2. Ranks 1 and 2 stay cheap, so that nobody new is held up. The last ranks, and the last rank of a keepsake, are for act 3.
 - **Dying costs half the gold.**
 - **An item can be kept only once,** and only after beating the Foreman in a full run. Otherwise one good item would stay forever.
 - **Only full runs unlock anything.**

@@ -24,6 +24,8 @@ Before maps 2 to 4 the player chooses one of three routes. Each leads to a diffe
 
 Winning brings back all of the gold, and dying or giving up half of it. It has to be spent before the next full run begins: what is left then is lost. That way one long run is worth more than many short ones.
 
+Gold from farther away is worth more at home: 150% from act 2, and 200% from act 3. A golden stamp says so on the act's card and on the result screen. Act 1 and the last train pay 100%. At the camp, a coin buys the same everywhere.
+
 ## Classes
 
 Before a run, the player chooses who they are. Classes look different, but play by the same rules: the only difference is the power they begin with. It is always part of an evolution.
@@ -48,7 +50,7 @@ Keepsakes are permanent passives that change a rule instead of raising a number.
 
 **A ticket** unlocks one. The first ride to the end of the line, on [the last train](#the-last-train), gives the only ticket there is so far, so the player has to choose one of the twelve for good. Practice earns no ticket, but every keepsake is free to try there: choose them under Cheats on the start screen.
 
-**Gold** improves them twice, for 1,200 and 3,500.
+**Gold** improves them twice, for 4,000 and 12,000.
 
 | Keepsake       | What it changes                                                                                          | At rank 1, 2 and 3                                |
 | -------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -126,7 +128,7 @@ Five effects are only found from act 2 on:
 
 **The camp** has a healing pool that works once, and a store that sells one power per visit, plus unknown items for as long as the gold lasts.
 
-**Permanent upgrades** are bought with gold between runs. They are final: a refund would be a way to save up gold after all.
+**Permanent upgrades** are bought with gold between runs. They are final: a refund would be a way to save up gold after all. The first two ranks of each cost 200 to 1,200. From the third on they cost 5,000 to 9,500, which is what farther places are for.
 
 ## Monsters
 
@@ -188,7 +190,7 @@ His fight has three phases as well. He has three attacks:
 
 ## The last train
 
-A ride through waves of monsters instead of maps: eleven waves, and then both bosses at once. It leaves once the Foreman has been defeated, and stands next to the acts when the player chooses where to go. A ride is a run like any other. It begins at level 1 with permanent upgrades, keepsakes and a kept item, and has the powers, items and limit of five of act 2. A win brings back all of the gold and a loss half of it. Elites aboard carry less gold than elsewhere, so that a ride pays about as much as the mines. In practice, it can also begin at either station, or right at the bosses.
+A ride through waves of monsters instead of maps: eleven waves, and then both bosses at once. It leaves once the Foreman has been defeated, and stands next to the acts as an interlude when the player chooses where to go. A ride is a run like any other. It begins at level 1 with permanent upgrades, keepsakes and a kept item, and has the powers, items and limit of five of act 2. A win brings back all of the gold and a loss half of it. Elites aboard carry less gold than elsewhere, so that a ride pays about as much as the mines. In practice, it can also begin at either station, or right at the bosses.
 
 - **Waves** end when every monster is gone. Then the player is a magnet for about two seconds: everything on the ground flies to them, nothing can hurt them, and menus wait until it is over. Each wave gives a power to choose and 15% of your health.
 - **Monsters** climb up at the edges, where dust shows them coming. Nobody can dig here, so there are no diggers.

@@ -78,7 +78,7 @@ The same file has the upgrades of made-up players: none, some, many and all. Use
 | A boss, with many upgrades        | Often won. Upgrades may make him easy                         |
 | A boss, with the busted build     | Won, but the Foreman's lamp still has to go out               |
 | A class                           | Fun, and not hopeless. Pricier ones may be stronger           |
-| A price                           | No upgrade rank costs more gold than one good run brings back |
+| A price                           | One good run in the farthest place can pay for any single one |
 
 ## Last results
 
@@ -187,7 +187,7 @@ Wave 5 is meant to be a breather after the fourth. **Bots see in the dark,** so 
 
 A person with many upgrades won the first two rides on record, when there were four waves, and lost about as much health in each wave as bots without help. Before every other wave gave an item, they wore 1 to 3 after the fourth.
 
-**What it pays,** on 2026-12-31 with many upgrades and the usual help: a won ride brings back about 6,000 gold in 11 minutes. A won run through the mines brings back about 5,000 in 15, after 1,600 spent at the camp. Before `rideGoldShare`, a ride brought 9,000.
+**What it pays,** on 2026-12-31 with many upgrades and the usual help: a won ride brings back about 6,000 gold in 11 minutes. A won run through the mines brings back about 5,000 in 15, after 1,600 spent at the camp. Before `rideGoldShare`, a ride brought 9,000. See [What each place pays](#what-each-place-pays) for how that compares now.
 
 ### Keepsakes
 
@@ -289,6 +289,23 @@ One at a time on the train, about 300 fights or more each, with 7 in 10 attacks 
 - **Strong builds skip whatever they can.** A mechanic that matters needs to hold against the busted build, so try that one too.
 - **Monsters that explode need care.** If they go off when they are killed, they clear the map for the player.
 - **A limit on powers makes evolutions rarer,** unless the choices help. In act 2 one choice always completes a pair until the player has one.
+
+## What each place pays
+
+Measured on 2027-01-01 with many upgrades but no Greed, the usual help, and 7 to 11 runs each, so these are rough. Act 3 still ends at the lake, without a boss. "At home" is after the bonus of the place, `goldWorth` in `src/data/acts.ts`.
+
+| Place      | Bonus | Won  | A win at home, without spending at the camp | A win at home, as bots spend | Minutes |
+| ---------- | ----- | ---- | ------------------------------------------- | ---------------------------- | ------- |
+| Act 1      | 100%  | 100% | 5,000                                       | 2,600                        | 12      |
+| Act 2      | 150%  | 57%  | 8,200                                       | 5,800                        | 15      |
+| Last train | 100%  | 91%  | 6,600                                       | 6,600                        | 11      |
+| Act 3      | 200%  | 57%  | 14,100                                      | 11,100                       | 14      |
+
+Before the bonus, any run through act 3, won or lost, brought home about 190 gold a minute, and one through act 1 about 200. Now it is about 670 against 220.
+
+**What it buys.** A third rank costs 5,000 to 6,250, the last ones up to 9,500, and the last rank of a keepsake 12,000. All upgrades together went from 51,000 to 140,700.
+
+**Greed softens this.** Each rank adds 25%, so by calculation two cheap ranks lift a win in act 1 to about 7,400, which does pay for one third rank. The same Greed lifts act 2 to about 12,000, enough for two. With all of Greed, act 1 reaches about 9,900, which never pays for the last rank of a keepsake.
 
 ## Gold for testing
 
