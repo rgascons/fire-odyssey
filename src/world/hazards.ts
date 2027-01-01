@@ -5,7 +5,7 @@ import { MODIFIERS } from '../data/modifiers.ts';
 import { explodePowder } from '../enemies/powder.ts';
 import { canBeHit, damageEnemy, damageHero } from '../game/combat.ts';
 import { emitParticles, emitRing } from '../game/effects.ts';
-import { enemyDamageScale, state } from '../game/state.ts';
+import { enemyDamageScale, fireDamageScale, state } from '../game/state.ts';
 import { TUNING } from '../tuning.ts';
 import { keepOnGround } from './paths.ts';
 
@@ -111,7 +111,7 @@ function burnHero(patch: FirePatch) {
   if (!isHeroWithin(patch) || state.time <= hero.nextFireHitAt) {
     return;
   }
-  if (damageHero(FIRE_DAMAGE * enemyDamageScale(), 'burning ground')) {
+  if (damageHero(FIRE_DAMAGE * fireDamageScale(), 'burning ground')) {
     hero.nextFireHitAt = state.time + TUNING.burnInterval;
   }
 }

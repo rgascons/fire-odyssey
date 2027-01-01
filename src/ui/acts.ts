@@ -40,7 +40,10 @@ function actDestination({ name, description, goldWorth, tiles }: Act, index: num
     tileset: TILESETS[tiles[0]],
     isUnlocked: isActUnlocked(act),
     goldWorth,
-    condition: `Beat act ${act - 1} to come here`,
+    condition:
+      act === RIDE_UNLOCK_ACT + 1
+        ? 'Ride the last train to the end of the line to come here'
+        : `Beat act ${act - 1} to come here`,
     begin: () => openClassChoice((id) => startFullRun(id, act), { act, isFullRun: true }),
   };
 }
@@ -101,7 +104,7 @@ function openDestinationChoice() {
   });
   openDialog(
     `<h2>Where to?</h2>
-    <div class="cards">
+    <div class="cards places">
       ${joinHtml(destinations, (destination, index) => destinationCardHtml(destination, index + 1))}
     </div>
     <p>Every run starts again at level 1.</p>

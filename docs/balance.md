@@ -270,6 +270,31 @@ On 2027-01-01, with what bots have when they get there (level 30, 18 ranks of po
 
 The seconds count runs that were lost as well. About one in six bots that get to the ship falls during the last stand. The shadow comes up four to six times and catches a bot about once. Cold water and the shadow do the most harm. About 93 monsters are awake at the worst moment.
 
+### Act 3 from start to finish
+
+On 2027-01-01, from the glacier to Gloom, with the usual help and six classes: 427 runs, all before the healing at the end of the glacier. None got stuck. Each share is of the bots who got that far.
+
+| Player        | Runs | Won | Lost in the glacier | On map 2 | On map 3 | On the lake | To Gloom |
+| ------------- | ---- | --- | ------------------- | -------- | -------- | ----------- | -------- |
+| Some upgrades | 105  | 2%  | 68%                 | 71%      | 2 of 10  | 4 of 8      | 2 of 4   |
+| Many upgrades | 216  | 32% | 21%                 | 32%      | 20%      | 14%         | 13%      |
+| All upgrades  | 106  | 99% | 0%                  | 1%       | 0%       | 0%          | 0%       |
+
+A win takes a bit over 13 minutes.
+
+Before that, 304 runs were played with hotter fire, a softer Gloom and empty tunnels. What changed since:
+
+- **Fire ends 16% of the lost runs,** and not 29%.
+- **The glacier has 17% of quiet time,** and not 23%.
+- **Gloom stops 13% of the bots with many upgrades,** and not 4%. That is 10 of 79 against 2 of 57, so it may partly be luck.
+- **The glacier itself is harder:** 21% lost in it with many upgrades, and not 14%. That is the crew in the tunnels.
+- **Map 2 is still the wall,** with 32% lost and not 35%, which is no clear difference. It comes right after the glacier and before the camp.
+- **Healing at the end of the glacier hardly helps.** With a quarter of health back after the Icebreaker, 29% of 136 bots with many upgrades were lost on map 2, and 29% of 160 won the act. That is no clear difference.
+- **What decides map 2 is firepower.** In 127 more tries 27% were lost there. Of the third that did the most damage in its first minute it was 9%, and of the third that did the least 40%. For health at the start, those are 19% and 33%. Most are ended by elites, or by the fire that elites leave.
+- **As a whole the act is as hard as before.** Upgrades still decide nearly everything: from many to all, it goes from hard to safe.
+
+Gloom got that much harder by hitting about 30% harder. The table for Gloom alone, below, is from before.
+
 ### 'One Eye' Gloom
 
 All three phases on 2027-01-01: a build of level 35 with 21 ranks of powers, and the usual help, which bots against the other bosses do not get. 17 to 19 fights each, by bots who hide from the eye.
@@ -309,16 +334,16 @@ One at a time on the train, about 300 fights or more each, with 7 in 10 attacks 
 
 ## What each place pays
 
-Measured on 2027-01-01 with many upgrades but no Greed, the usual help, and 7 to 11 runs each, so these are rough. Act 3 still ended at the lake then, without its boss, so measure it again. "At home" is after the bonus of the place, `goldWorth` in `src/data/acts.ts`.
+Measured on 2027-01-01 with many upgrades but no Greed, the usual help, and 7 to 11 runs each, so these are rough. Act 3 was measured again with its boss, in 160 runs. "At home" is after the bonus of the place, `goldWorth` in `src/data/acts.ts`.
 
 | Place      | Bonus | Won  | A win at home, without spending at the camp | A win at home, as bots spend | Minutes |
 | ---------- | ----- | ---- | ------------------------------------------- | ---------------------------- | ------- |
 | Act 1      | 100%  | 100% | 5,000                                       | 2,600                        | 12      |
 | Act 2      | 150%  | 57%  | 8,200                                       | 5,800                        | 15      |
 | Last train | 100%  | 91%  | 6,600                                       | 6,600                        | 11      |
-| Act 3      | 200%  | 57%  | 14,100                                      | 11,100                       | 14      |
+| Act 3      | 200%  | 34%  | 15,200                                      | 12,000                       | 16      |
 
-Before the bonus, any run through act 3, won or lost, brought home about 190 gold a minute, and one through act 1 about 200. Now it is about 670 against 220.
+Before the bonus, any run through act 3, won or lost, brought home about 190 gold a minute, and one through act 1 about 200. Now it is about 510 against 220.
 
 **What it buys.** A third rank costs 5,000 to 6,250, the last ones up to 9,500, and the last rank of a keepsake 12,000. All upgrades together went from 51,000 to 140,700.
 

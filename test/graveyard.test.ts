@@ -196,11 +196,22 @@ describe('act 3', () => {
     assert.ok(atFirst < atTheEnd && atTheEnd < game.enemyHealthScale());
   });
 
-  test('is not on the list of places to go yet', () => {
-    assert.equal(OPEN_ACTS.length, ACTS.length - 1);
-    bankModule.replaceBank({ ...bankModule.createEmptyBank(), actsBeaten: 2 });
-    openNewRun();
-    assert.doesNotMatch(dialogElement.innerHTML, /Frozen Sea|Act 3/);
+  test('opens once the last train has reached the end of its line', () => {
+    assert.equal(OPEN_ACTS.length, ACTS.length);
+    for (const hasFinishedRide of [false, true]) {
+      bankModule.replaceBank({ ...bankModule.createEmptyBank(), actsBeaten: 2, hasFinishedRide });
+      assert.equal(bankModule.isActUnlocked(3), hasFinishedRide);
+      openNewRun();
+      const { innerHTML } = dialogElement;
+      assert.match(innerHTML, /The Frozen Sea/);
+      assert.equal(/Ride the last train to the end/.test(innerHTML), !hasFinishedRide);
+    }
+    bankModule.replaceBank({
+      ...bankModule.createEmptyBank(),
+      actsBeaten: 1,
+      hasFinishedRide: true,
+    });
+    assert.equal(bankModule.isActUnlocked(3), false, 'the Foreman comes first');
   });
 
   test('can be crossed by bots, who never get stuck', () => {

@@ -13,14 +13,14 @@ Every fire has gone out but one. The last flame came down from the sky to the pl
 
 ## The way
 
-| Act       | Place                                            | State                              |
-| --------- | ------------------------------------------------ | ---------------------------------- |
-| 1         | The Drowned Causeway, where the flame comes down | Built                              |
-| 2         | The Bellmetal Mines under it                     | Built                              |
-| Between   | The last train, up into the snow                 | Built                              |
-| 3         | The frozen sea, at the foot of the mountain      | Can be tried out from start to end |
-| 4         | Mount Galleon                                    | An idea                            |
-| 5, finale | The Lamplighter's Tomb                           | An idea                            |
+| Act       | Place                                            | State   |
+| --------- | ------------------------------------------------ | ------- |
+| 1         | The Drowned Causeway, where the flame comes down | Built   |
+| 2         | The Bellmetal Mines under it                     | Built   |
+| Between   | The last train, up into the snow                 | Built   |
+| 3         | The frozen sea, at the foot of the mountain      | Built   |
+| 4         | Mount Galleon                                    | An idea |
+| 5, finale | The Lamplighter's Tomb                           | An idea |
 
 **The frozen sea:** _"Every ship that went looking for fire stopped here."_ The sea once reached up to the mountain, and froze. The train ends in the snow at its edge. The player melts a way through the glacier at its edge, past stranded ships, and goes on over the frozen lake to the ship of 'One Eye' Gloom. The act ends at the foot of Mount Galleon, which has its name from the ship that lies wrecked on it, and looks bigger behind every map. The crews froze with their ships.
 

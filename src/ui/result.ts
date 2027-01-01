@@ -7,7 +7,7 @@ import { formatTime } from '../core/utils.ts';
 import { BELLRINGER } from '../data/boss.ts';
 import { CLASSES } from '../data/classes.ts';
 import { EVOLUTION_RANK, EVOLUTION_UNLOCK_ACT } from '../data/evolutions.ts';
-import { campStageOf } from '../data/acts.ts';
+import { campStageOf, OPEN_ACTS } from '../data/acts.ts';
 import { WAVES } from '../data/waves.ts';
 import { bossHealthShare, isBossFightActive } from '../enemies/boss.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
@@ -139,10 +139,10 @@ function rewardHtml(result: RunResult) {
   if (state.isFirstRideWin) {
     return `
     <div class="card evolution reward">
-      <strong>The end of the line</strong>
+      <strong>New: act 3, the Frozen Sea</strong>
       <div>
-        Ahead of you the sea is frozen, and beyond it stands Mount Galleon. That part of the way is
-        still being built.
+        The line ends here. Ahead of you the sea is frozen, and your flame has to melt the way. It
+        opens now, and its gold is worth twice as much at home.
       </div>
     </div>`;
   }
@@ -163,6 +163,16 @@ function rewardHtml(result: RunResult) {
       <div>
         When you lose a run, choose one of your items to begin the next one with. Each can be kept
         only once.
+      </div>
+    </div>`;
+  }
+  if (state.act === OPEN_ACTS.length) {
+    return `
+    <div class="card evolution reward">
+      <strong>What the ice held back</strong>
+      <div>
+        The darkness is out, and runs back along the way you came. Ahead of you stands Mount
+        Galleon. That part of the way is still being built.
       </div>
     </div>`;
   }

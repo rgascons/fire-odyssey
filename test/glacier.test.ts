@@ -11,6 +11,7 @@ import { startGlacierTrial } from '../src/game/practice.ts';
 import { freezeSolid } from '../src/game/thawing.ts';
 import { input } from '../src/game/state.ts';
 import { TICK_SECONDS, updateGame } from '../src/game/update.ts';
+import { TUNING } from '../src/tuning.ts';
 import type { EliteEnemy, EncounterId, Glacier, RewardId, RunState } from '../src/types/index.ts';
 import { dialogElement } from '../src/ui/dialog.ts';
 import { playRun } from '../tools/bot/index.ts';
@@ -151,6 +152,24 @@ test('healing is only offered in the last three chambers', () => {
       return game.state.glacier!.gates.some(({ reward }) => reward === 'heal');
     }).some(Boolean);
   assert.deepEqual([0, 1, 2, 3, 4].map(offersHealing), [false, false, false, true, true]);
+});
+
+test('the last chamber always gives back a quarter of health, and the others do not', () => {
+  const healedIn = (number: number) => {
+    startGlacierTrial('ringer');
+    run = game.state;
+    glacier = run.glacier!;
+    const { maxHealth } = run.totals;
+    Object.assign(run, { dialogActions: null, startingPicks: 0, enemies: [] });
+    Object.assign(glacier, { number, phase: 'fighting', encounter: 'crew', reward: 'item' });
+    Object.assign(glacier, { monstersLeft: 0, gates: [] });
+    run.hero.health = maxHealth * 0.3;
+    updateGame(TICK_SECONDS);
+    assert.equal(glacier.phase, 'resting');
+    return run.hero.health / maxHealth - 0.3;
+  };
+  assert.ok(healedIn(3) < 0.01);
+  assert.ok(Math.abs(healedIn(6) - 0.25) < 0.01);
 });
 
 test('the tunnel melts in front of the player, and closes behind them', () => {
@@ -398,4 +417,57 @@ test('every encounter says what it is', () => {
   for (const { name, description } of Object.values(ENCOUNTERS)) {
     assert.ok(name && description.length < 80);
   }
+});
+
+describe('the crew in the walls of a tunnel', () => {
+  /** Melts the gate of a chamber, and runs through the tunnel without leaving it. */
+  function runThroughTunnel(number: number) {
+    glacier.number = number;
+    glacier.phase = 'choosing';
+    Object.assign(glacier.gates[0], { encounter: 'grudge', reward: 'gold', thaw: 0 });
+    moveHero(glacier.gates[0]);
+    passTime(1.1);
+    const tunnel = glacier.tunnel!;
+    const inside = new Set<unknown>();
+    const chamber = glacier.chambers[number + 1];
+    const isOutside = ({ x, y }: { x: number; y: number }) =>
+      Math.hypot(x - chamber.x, y - chamber.y) > chamber.radius;
+    const isDigging = () => glacier.phase === 'digging';
+    for (let along = 60; isDigging(); along += 190 * TICK_SECONDS) {
+      const share = along / tunnel.length;
+      moveHero({
+        x: tunnel.start.x + (tunnel.end.x - tunnel.start.x) * share,
+        y: tunnel.start.y + (tunnel.end.y - tunnel.start.y) * share,
+      });
+      passTime(TICK_SECONDS);
+      if (isDigging()) {
+        run.enemies.filter(isOutside).forEach((enemy) => inside.add(enemy));
+      }
+    }
+    return { count: inside.size, isOutside };
+  }
+
+  test('is not in the first one, so that there is time to learn', () => {
+    assert.equal(runThroughTunnel(0).count, 0);
+  });
+
+  test('wakes up as the player runs past, and nobody is left behind', () => {
+    startGlacierTrial('ringer');
+    run = game.state;
+    glacier = run.glacier!;
+    Object.assign(run, { dialogActions: null, startingPicks: 0, powers: {}, items: {} });
+    const { count, isOutside } = withSeed(5, () => runThroughTunnel(2));
+    assert.ok(count >= 8 && count <= 14, `${count}`);
+    passTime(0.2); // newcomers may begin a step too far out
+    assert.equal(run.enemies.filter(isOutside).length, 0, 'or the fight could never end');
+    clearChamber();
+    assert.equal(glacier.phase, 'resting');
+  });
+});
+
+test('everything hits harder in the cold, except for fire', () => {
+  const inTheCold = game.enemyDamageScale() / game.fireDamageScale();
+  assert.ok(Math.abs(inTheCold - TUNING.coldDamage) < 1e-9);
+  startTestRun();
+  assert.equal(game.enemyDamageScale(), game.fireDamageScale());
 });

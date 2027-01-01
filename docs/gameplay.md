@@ -220,17 +220,17 @@ The waves are in [`src/data/waves.ts`](../src/data/waves.ts), and the numbers of
 
 ## The frozen sea
 
-Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and at last the frozen lake. The lake leads to the ship of 'One Eye' Gloom, the boss of the act.
+Act 3 opens once the last train has reached the end of its line. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and at last the frozen lake. The lake leads to the ship of 'One Eye' Gloom, the boss of the act.
 
 ### The glacier
 
 It has six chambers and takes about three minutes. Monsters get stronger and more numerous with every chamber.
 
-- **Choosing the way:** every chamber has two or three frozen gates at its far side. Each shows an encounter and the reward for it. The flame melts the one the player stands at, and the others are gone. Behind it the player melts a tunnel to the next chamber, and everything behind them freezes shut.
+- **Choosing the way:** every chamber has two or three frozen gates at its far side. Each shows an encounter and the reward for it. The flame melts the one the player stands at, and the others are gone. Behind it the player melts a tunnel to the next chamber, and everything behind them freezes shut. From the second tunnel on, some of the crew are frozen into its walls, wake up as the player runs past, and follow them.
 - **The flame thaws** whatever comes within its warm circle:
   - **Monsters** in ice break out after about a second. Nothing can hurt them before that, so everyone gets to fight back.
   - **Cannons** light their fuse as the player runs past, as soon as somebody is in their marked lane. A moment later they fire, and freeze again for nine seconds. Nobody ordinary in the lane survives. Elites lose half of the health they have left and are stunned, and an Icebreaker stops in the middle of its charge. The player is never hit.
-- **Rewards** come once a chamber is clear: a yellow item, a power, two levels or gold, and in the last three chambers also healing. Monsters leave nothing but XP.
+- **Rewards** come once a chamber is clear: a yellow item, a power, two levels or gold, and in the last three chambers also healing. The Icebreaker at the end always gives back a quarter of health as well. Monsters leave nothing but XP.
 - **The ice** in the middle of a chamber is a little faster and slippery. It holds everyone except for an Icebreaker.
 
 | Encounter       | What waits there                                                                                                                                                                                    |
@@ -278,7 +278,7 @@ The frozen lake, always the last map. It has no path and no gates: only ice, and
 - **Four islands** with stranded ships lie to both sides. A yellow elite and its guards sleep at each, and always leave a yellow item. Each has a cannon that points at them. A golden mark shows the way to islands that are still guarded.
 - **The way aboard is frozen.** The player's flame melts it in eleven seconds, if they stay close. Meanwhile four waves come, one of them with elites, and the shadow does not let them stand still. Then they can board the ship.
 
-On the whole frozen sea, monsters hit 30% harder than elsewhere.
+On the whole frozen sea, everything hits 30% harder than elsewhere, except for fire.
 
 ### 'One Eye' Gloom
 
@@ -333,5 +333,6 @@ Defeating the boss of an act for the first time unlocks something for good. Only
 | --- | ---------------------------------------- |
 | 1   | Evolutions with their recipes, and act 2 |
 | 2   | Keeping an item, and the last train      |
+| 3   | Nothing yet                              |
 
 **Keeping an item:** after losing or giving up a full run, the player chooses one of the items they wore, and begins the next full run with it. An item that was kept once cannot be kept again. Whatever was kept is used up as soon as that run begins.

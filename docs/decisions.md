@@ -40,7 +40,7 @@ What is known about the world is in [The story](story.md).
 
 ## The last train
 
-- **It is a run like any other.** It counts, pays and can be lost, and nothing about it has to be learned again. Finishing it is stored, because act 3 will open with it.
+- **It is a run like any other.** It counts, pays and can be lost, and nothing about it has to be learned again. Finishing it is stored, because act 3 opens with it.
 - **It pays about as much as the mines.** Its many elites once dropped over twice the gold per minute, and then nobody would have had a reason to go anywhere else. Since act 2 pays 150%, the train pays less than that, without a bonus of its own: it is quick, and bots win it nine times out of ten.
 - **It is called an interlude** where the player chooses a place, because it is not an act.
 - **Every other wave gives an item for certain, and not every wave.** With only luck, a ride could end with a single item. The maintainer chose the careful amount, so that finding more is still exciting.
@@ -77,7 +77,7 @@ What is known about the world is in [The story](story.md).
 - **Dying costs half the gold.**
 - **An item can be kept only once,** and only after beating the Foreman in a full run. Otherwise one good item would stay forever.
 - **Only full runs unlock anything.**
-- **Every finished place is shown from the start,** and the locked ones are gray, with what opens them. It was built like that without asking, and the maintainer chose to keep it. So once act 3 is open, new players see it too.
+- **Every finished place is shown from the start,** and the locked ones are gray, with what opens them. It was built like that without asking, and the maintainer chose to keep it. So new players see act 3 too.
 - **A new class never means repeating a grind.** Whatever is unlocked counts for all classes.
 
 ## Keepsakes
@@ -92,6 +92,8 @@ What is known about the world is in [The story](story.md).
 ## Act 3: the frozen sea
 
 - **Ice is what everything is trapped in, and not a problem with the floor.** Two versions were tried in which ice slid and broke under the player. The first did not matter, because it only broke for those who stood still. The second broke all the time, and punished players for moving, which is the best part of the game. Now the flame thaws whatever it comes near, and the player decides what that is.
+- **The act is open since 2027-01-01,** after the last train. The maintainer chose to open it and to tune it by playing, because the bots may just be bad at it.
+- **The way through it:** the glacier, two random maps with the camp between them, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins.
 - **The act always begins with the glacier,** at level 1 like the others. A first version began at level 30 with an evolution, and was too easy. More danger comes from harder hits, elites and growing crowds, and not from more health.
 - **The player picks the next encounter, and its reward with it.** They break their way through a glacier, and what they do not choose is gone. That was the maintainer's idea.
 - **The glacier is the first map of the act,** and not a system beside it. So everything after it works as in the other acts.
@@ -104,12 +106,14 @@ What is known about the world is in [The story](story.md).
 - **A cannon must be worth it, and nobody should have to stop for one.** At first the player had to wait beside it, and it only killed what died anyway, so the maintainer ignored them. Now they fire in passing, and are the best answer to elites. There are fewer of them.
 - **A cheat has to start like a real run would.** The one for the graveyard gave 14 ranks of powers and full health, when there are about 9 ranks and 70% health after the glacier. It made the map feel far too easy.
 - **The maps after the glacier are harder by harder hits,** and only a little by more health. With more health, bots killed a quarter fewer monsters per second, which is what players call a slog.
+- **Fire is no hotter in the cold.** Burning ground ended more bot runs in act 3 than anything else, most of them on the first map after the glacier.
+- **The tunnels are not empty.** They were most of the quiet time in the glacier. The first one stays calm, because there the player is still learning what the flame does.
 - **Monsters there only leave XP.** Everything else is a reward for a whole encounter, so that the choice of a gate means something.
 - **Killing Drifts is what builds a giant.** The first idea was that living Drifts merge if they are ignored, but they would never live long enough. Snow itself never hurts or slows anyone, and melts in passing, so that nobody has to watch the floor.
 - **A monster's trick has to be felt and seen.** At first Snuffers only made the warm circle smaller. In half of the cases they did freeze someone, but the maintainer never noticed what they do. Now they slow down powers, the stolen light can be seen, and there are fewer of them who live longer.
 - **Not everything needs the flame.** It only helps against giants, because "nothing else can hurt this" is what makes 'One Eye' Gloom special.
 - **A fight must not end with hide-and-seek.** Monsters who keep their distance come out once they are nearly alone. A bot with short-range powers never caught the last one.
-- **Healing is only offered in the last three chambers.** It came up too often, and made the choice of a gate for the player.
+- **Healing is only offered in the last three chambers.** It came up too often, and made the choice of a gate for the player. The very last one always gives back a quarter, because the map after it was the wall of the act.
 - **The Vanshee turns up in one crossing of eight.** At 5% for every choice it was nearly one in five, which is too often for a secret.
 - **Not even the Vanshee kills in one hit.** Nothing she does takes 100 health at once, which a test makes sure of.
 - **A secret has to be earned.** The Vanshee is hard on purpose, and the menus never mention her before she has been beaten. Her power is hers alone, so that it gives nothing away. She can play every act, because her power comes with her.
@@ -130,6 +134,7 @@ What is known about the world is in [The story](story.md).
 - **Whoever stands in the light is bombarded.** In a first version the shells were one attack of several, so the player could stand in the light and nothing happened. The maintainer noticed at once.
 - **The light also changes sides by surprise,** and not only when the ice gets warm. That was the maintainer's idea.
 - **The dark side is where the ship slams.** Without that, nobody ever died in the last phase.
+- **Gloom hits harder than at first, and has no more health for it.** In whole runs of the act, bots with many upgrades beat Gloom in 96% of the cases, because they get there with strong builds.
 - **The fall of Gloom is the loudest moment in the game.** It is what corrupts the earlier acts, so nobody may miss it. Part of its sound is noise and not only deep tones, which the speaker of a phone cannot play.
 - **Gloom has more health than a boss needs by the numbers.** The ice decides when it can be hurt, so with less health the fight was over before its phases could be enjoyed. The maintainer asked for twice as much after playing it.
 - **A ram hits once.** At first the bow pushed the player along and hit them three times, which nobody would have survived.
@@ -137,7 +142,6 @@ What is known about the world is in [The story](story.md).
 
 ## Decided, but not built yet
 
-- **The way through act 3:** the glacier, two random maps with the camp between them, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins. All of that is there now. What is left before act 3 opens for real is to play and tune it as a whole.
 - **A second ticket** is for sale at the store of act 4, once, for a lot of gold. Then two keepsakes come along. Act 3 gives none, so it is balanced for one.
 - **The first win against 'One Eye' Gloom unlocks the Anchor.** It is the power that Gloom fights with.
 - **The darkness that gets out corrupts the earlier acts.** The ice held it back, and the player's flame melts the ice. That is why some leaks out with every burst, and all of it when Gloom falls. This can be seen already, but it does not change the other acts yet.

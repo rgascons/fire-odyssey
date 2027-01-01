@@ -119,10 +119,14 @@ function startProgress() {
   return state.glacier ? TUNING.glacierStartProgress : currentAct().startProgress;
 }
 
-/** What enemy damage is multiplied by at this point in the run. */
+/** What the damage of fire is multiplied by at this point in the run. It is no hotter in the cold. */
+export function fireDamageScale() {
+  return TUNING.enemyDamageScale(runProgress() + startProgress());
+}
+
+/** The same for everything else that hurts the player. On the frozen sea that hits harder. */
 export function enemyDamageScale() {
-  const extra = isInTheCold() ? TUNING.coldDamage : 1;
-  return extra * TUNING.enemyDamageScale(runProgress() + startProgress());
+  return fireDamageScale() * (isInTheCold() ? TUNING.coldDamage : 1);
 }
 
 /** What enemy health is multiplied by at a given point in the act. */

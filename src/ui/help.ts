@@ -5,7 +5,7 @@
 import { isAndroidApp, isPracticeEnabled, isTouchScreen } from '../core/flags.ts';
 import { EVOLUTION_RANK } from '../data/evolutions.ts';
 import { areEvolutionsUnlocked } from '../game/evolutions.ts';
-import { bank, isRideUnlocked } from '../save/bank.ts';
+import { bank, isActUnlocked, isRideUnlocked } from '../save/bank.ts';
 import { keepsRunLogs, store } from '../save/store.ts';
 import { openDialog } from './dialog.ts';
 import { buttonHtml, joinHtml, keyHint } from './html.ts';
@@ -35,6 +35,13 @@ function evolutionText() {
 function trainText() {
   return isRideUnlocked()
     ? 'Clear a wave to get a power and some health back. Every other wave gives an item, and every station a choice.'
+    : '';
+}
+
+/** Empty until the frozen sea is open. */
+function frozenSeaText() {
+  return isActUnlocked(3)
+    ? 'Your flame thaws whatever you come near: monsters, cannons, chests, and the way itself. Hold it to a gate in the glacier to choose what comes next.'
     : '';
 }
 
@@ -68,6 +75,7 @@ export function openHelpScreen(goBack: () => void) {
       'Cross four maps, each harder than the last, with a camp on the way and a boss at the end.',
     ],
     ['The last train', trainText()],
+    ['The frozen sea', frozenSeaText()],
     ['Powers', 'Your attacks. Level up to get new ones, or to make them stronger.'],
     ['Evolutions', evolutionText()],
     ['Keepsakes', keepsakeText()],

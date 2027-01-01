@@ -10,6 +10,7 @@ import { GLOOM_ATTACKS } from '../src/enemies/gloom.ts';
 import { spawnEnemy } from '../src/enemies/spawn.ts';
 import { canBeHit } from '../src/game/combat.ts';
 import { startDeckTrial } from '../src/game/practice.ts';
+import { boardShip, finishRun, startFullRun } from '../src/game/run.ts';
 import { input } from '../src/game/state.ts';
 import { recalculateTotals } from '../src/game/totals.ts';
 import { TICK_SECONDS, updateGame } from '../src/game/update.ts';
@@ -20,7 +21,8 @@ import { distanceToGround } from '../src/world/geometry.ts';
 import { playRun } from '../tools/bot/index.ts';
 
 const game = await import('../src/game/state.ts');
-const { bank, createEmptyBank, replaceBank } = await import('../src/save/bank.ts');
+const bankModule = await import('../src/save/bank.ts');
+const { createEmptyBank, replaceBank } = bankModule;
 
 const NEAR = 120;
 
@@ -248,7 +250,7 @@ describe('attacks', () => {
         shellDamage,
       ],
     );
-    assert.ok(worst * game.enemyDamageScale() < 75);
+    assert.ok(worst * game.enemyDamageScale() < 95);
   });
 });
 
@@ -514,8 +516,30 @@ describe('the end', () => {
     tick();
     assert.equal(run.isOver, true);
     assert.match(dialogElement.innerHTML, /Gloom fell/);
-    assert.equal(bank.actsBeaten, 0);
-    assert.equal(bank.gold, 0);
+    assert.equal(bankModule.bank.actsBeaten, 1, 'as before');
+    assert.equal(bankModule.bank.gold, 0);
+  });
+
+  test('counts in a real run, and pays twice the gold', () => {
+    replaceBank({ ...createEmptyBank(), actsBeaten: 2, hasFinishedRide: true });
+    startFullRun('ringer', 3);
+    run = game.state;
+    assert.equal(game.isPracticeRun(), false);
+    assert.equal(run.glacier!.number, 0, 'it begins in the glacier');
+    boardShip();
+    Object.assign(run, { dialogActions: null, startingPicks: 0, powers: {} });
+    fight = run.bossFight!;
+    boss = fight.boss!;
+    fight.phase = 2;
+    boss.ice = undefined;
+    kill(boss);
+    assert.equal(bankModule.bank.actsBeaten, 3);
+    assert.equal(run.isFirstActWin, true);
+    run.gold = 1000;
+    finishRun('won');
+    assert.equal(bankModule.bank.gold, 2000);
+    assert.match(dialogElement.innerHTML, /What the ice held back/);
+    assert.match(dialogElement.innerHTML, /200% gold/);
   });
 
   test('shakes everything for a while, in slow motion at first', () => {

@@ -64,6 +64,8 @@ export interface IceTunnel {
   /** How far it has been melted. */
   dug: number;
   ground: Capsule;
+  /** Where along it crew is still to be woken, as shares of its length. */
+  crewAt: number[];
 }
 
 export interface Glacier {

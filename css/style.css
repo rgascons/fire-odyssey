@@ -587,6 +587,11 @@ h3 {
   text-align: left;
 }
 
+/* All the places to go fit next to each other, if the screen is wide enough. */
+.dialog-box:has(.places) {
+  width: min(1040px, 100%);
+}
+
 .card {
   background: var(--panel);
   border: 2px solid var(--line);

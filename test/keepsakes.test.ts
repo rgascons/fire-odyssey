@@ -111,7 +111,7 @@ describe('the ticket', () => {
     choose('unlock:lodestone');
     choose('unlock:lodestone');
     choose('g');
-    assert.match(dialogElement.innerHTML, /The end of the line/);
+    assert.match(dialogElement.innerHTML, /New: act 3, the Frozen Sea/);
     assert.doesNotMatch(dialogElement.innerHTML, /You found a ticket/);
   });
 });

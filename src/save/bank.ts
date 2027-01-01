@@ -194,9 +194,13 @@ export function freeClass(id: ClassId) {
   }
 }
 
-/** Whether the player may play an act: the first, and any after one they have beaten. */
+/**
+ * Whether the player may play an act: the first, and any after one they have beaten. The train leads
+ * to the one after it, so that one also takes a ride to the end of the line.
+ */
 export function isActUnlocked(act: number) {
-  return act <= bank.actsBeaten + 1;
+  const hasWayThere = act <= RIDE_UNLOCK_ACT || bank.hasFinishedRide;
+  return hasWayThere && act <= bank.actsBeaten + 1;
 }
 
 /** Notes that the boss of an act was defeated. Returns whether that is new. */

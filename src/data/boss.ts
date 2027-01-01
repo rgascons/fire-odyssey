@@ -189,15 +189,15 @@ export const GLOOM = {
   arenaRadius: 630,
 
   // damage, before it is scaled to the point in the run
-  contactDamage: 12,
+  contactDamage: 14,
   arrival: { name: 'anchor', radius: 0, damage: 0 },
-  anchorDamage: 20,
-  cannonDamage: 17,
-  throwDamage: 20,
-  haulDamage: 17,
-  whirlDamage: 14,
-  ramDamage: 22,
-  shellDamage: 14,
+  anchorDamage: 26,
+  cannonDamage: 22,
+  throwDamage: 25,
+  haulDamage: 22,
+  whirlDamage: 18,
+  ramDamage: 28,
+  shellDamage: 18,
 
   /** How fast the ship is, and turns, in radians per second. The player can just keep up. */
   shipSpeed: 108,

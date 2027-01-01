@@ -12,6 +12,8 @@ import type {
   Glacier,
   GlacierPack,
   HordeKind,
+  IceTunnel,
+  Position,
   RewardId,
   YellowKind,
 } from '../types/index.ts';
@@ -59,6 +61,12 @@ const GATE_DISTANCE = 345;
 /** The tunnel melts this far ahead of the player, and this fast at most. */
 const TUNNEL_LEAD = 190;
 const TUNNEL_SPEED = 420;
+/**
+ * Where along the way to the middle of the next chamber some of the crew are frozen into the walls,
+ * and how many at a time. The tunnel ends at a bit less than half of it.
+ */
+const CREW_IN_TUNNEL = [0.25, 0.4];
+const CREW_IN_WALL: [min: number, max: number] = [4, 8];
 const REST_SECONDS = 1.1;
 
 const SPAWN_INTERVAL = 0.45;
@@ -77,6 +85,8 @@ const FROZEN_GROUP_SIZE = 8;
 const LATE_DEPTH = 0.4;
 
 const HEAL_SHARE = 0.45;
+/** The share of health that comes back with the last reward, for the map after the glacier. */
+const HEAL_SHARE_AT_END = 0.25;
 /** Healing is only on offer for this many chambers, the last ones. */
 const CHAMBERS_WITH_HEALING = 3;
 const LEVELS_PER_REWARD = 2;
@@ -250,6 +260,7 @@ function takeWay(glacier: Glacier, gate: FrozenGate) {
   glacier.reward = gate.reward;
   glacier.tunnel = startTunnel(state.map, gate, chamber, next);
   glacier.phase = 'digging';
+  glacier.tunnel.crewAt = glacier.number > 0 ? [...CREW_IN_TUNNEL] : [];
   furnishChamber(glacier, next);
   state.pathfindingCooldown = 0;
 }
@@ -268,11 +279,13 @@ function digTunnel(glacier: Glacier, deltaSeconds: number) {
       emitParticles(tip.x, tip.y, random() < 0.3 ? '#ffb04a' : ICE_COLOR, 3);
       sounds.crack();
     }
+    wakeCrewInWall(tunnel, tip);
   }
   if (hypot(hero.x - next.x, hero.y - next.y) < next.radius - 50) {
     glacier.number++;
     glacier.tunnel = null;
     glacier.phase = 'fighting';
+    bringCrewAlong(tunnel, next);
     openChamber(map, next);
     hero.lastGround = undefined;
     for (const drop of state.drops) {
@@ -281,6 +294,41 @@ function digTunnel(glacier: Glacier, deltaSeconds: number) {
     updatePathfinding();
     beginFight(glacier);
   }
+}
+
+/** Some of the crew froze into the walls. The flame wakes them as the player runs past. */
+function wakeCrewInWall(tunnel: IceTunnel, tip: Position) {
+  const [share] = tunnel.crewAt;
+  if (share === undefined || tunnel.dug < tunnel.length * share) {
+    return;
+  }
+  tunnel.crewAt.shift();
+  const size = Math.floor(randomBetween(...CREW_IN_WALL));
+  for (let index = 0; index < size; index++) {
+    freezeSolid(spawnNear(random() < 0.3 ? 'runner' : 'grunt', tip.x, tip.y, 55));
+  }
+  emitParticles(tip.x, tip.y, ICE_COLOR, 14);
+}
+
+/**
+ * The tunnel freezes shut behind the player. Whoever was awake makes it into the chamber, and the
+ * others stay in the ice, because otherwise the fight there could never end.
+ */
+function bringCrewAlong({ end, start }: IceTunnel, chamber: Circle) {
+  const wayBack = Math.atan2(start.y - end.y, start.x - end.x);
+  for (const enemy of state.enemies) {
+    if (hypot(enemy.x - chamber.x, enemy.y - chamber.y) < chamber.radius) {
+      continue;
+    }
+    if (enemy.ice) {
+      enemy.isDead = true;
+    } else {
+      enemy.x = chamber.x + Math.cos(wayBack) * (chamber.radius - 30);
+      enemy.y = chamber.y + Math.sin(wayBack) * (chamber.radius - 30);
+      enemy.lastGround = undefined;
+    }
+  }
+  state.enemies = state.enemies.filter(({ isDead }) => !isDead);
 }
 
 // ---------- the encounter ----------
@@ -481,6 +529,10 @@ function clearChamber(glacier: Glacier) {
   }
   shakeScreen(5);
   giveReward(glacier.reward!);
+  if (glacier.number === glacier.chambers.length - 1) {
+    healWithText(state.totals.maxHealth * HEAL_SHARE_AT_END, 'end of the glacier');
+    showMessage(REWARDS[glacier.reward!].name, 'Your reward, and some health');
+  }
 }
 
 function giveReward(reward: RewardId) {

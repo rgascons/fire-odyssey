@@ -38,8 +38,7 @@ export const ACTS: Act[] = [
     mapCount: 4,
     mapsBeforeCamp: 2,
     opensWith: 'glacier',
-    closesWith: 'lake',
-    isInTesting: true,
+    closesWith: 'lake', // which leads aboard the ship of its boss, see boardShip in game/run.ts
     powerLimit: 5,
     startProgress: 1,
     goldWorth: 2,

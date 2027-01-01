@@ -90,7 +90,8 @@ export function startTunnel(
   map.ground.push(ground, circle(next));
   map.ice = [...map.ice, ...createIce(next)];
   layGrid(map); // with all of it open, because nobody but the player will be on the way
-  const tunnel = { start, end: { x: next.x, y: next.y }, length, dug: 0, ground };
+  const end = { x: next.x, y: next.y };
+  const tunnel: IceTunnel = { start, end, length, dug: 0, ground, crewAt: [] };
   melt(tunnel, TUNNEL_RADIUS);
   return tunnel;
 }

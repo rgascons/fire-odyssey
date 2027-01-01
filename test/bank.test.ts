@@ -95,7 +95,7 @@ describe('gold from far away', () => {
     const stamps = [...dialogElement.innerHTML.matchAll(/class="stamp">(.*?)</g)];
     assert.deepEqual(
       stamps.map(([, text]) => text),
-      ['150% gold'],
+      ['150% gold', '200% gold'],
     );
   });
 });
