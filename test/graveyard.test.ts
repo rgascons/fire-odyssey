@@ -174,16 +174,15 @@ describe('act 3', () => {
     assert.ok(game.state.map.gates.length > 0);
   });
 
-  test('goes on to a camp and one more map, where it ends for now', () => {
+  test('goes on to a camp, another map and then the lake', () => {
     enterStage(1, { tile: 'graveyard' });
     completeStage();
     assert.equal(run.map.isCamp, true);
     enterStage(3, { tile: 'graveyard' });
     assert.equal(run.map.arena, undefined);
     completeStage();
-    assert.equal(run.record.result, 'won');
-    assert.match(dialogElement.innerHTML, /as far as this act goes so far/);
-    assert.equal(run.isFirstActWin, false);
+    assert.equal(run.isOver, false);
+    assert.ok(run.lake);
   });
 
   test('gets harder after the glacier, and hits hard everywhere', () => {

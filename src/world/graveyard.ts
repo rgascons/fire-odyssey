@@ -24,7 +24,7 @@ const ICE_SHARE = 0.62;
 /** The share of the ships with somebody aboard. */
 const CREW_SHARE = 0.6;
 
-function createCannon({ x, y }: Position, aim: Position): FrozenCannon {
+export function createCannon({ x, y }: Position, aim: Position): FrozenCannon {
   const distance = hypot(aim.x - x, aim.y - y) || 1;
   return {
     x,

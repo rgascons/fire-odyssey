@@ -74,7 +74,8 @@ export interface RunRecord {
     | 'glacier'
     | 'vanshee'
     | 'graveyard'
-    | 'lighthouses';
+    | 'lighthouses'
+    | 'lake';
   /** Whether this was a ride on the last train. */
   isRide?: boolean;
   act: number;

@@ -37,6 +37,7 @@ import {
 import { drawBossGround } from './boss.ts';
 import { drawFrozenGround, drawGlacierGround } from './glacier.ts';
 import { drawIce } from './ice.ts';
+import { drawLakeGround } from './lake.ts';
 import { drawLampDarkness } from './lamps.ts';
 import { drawDisc, strokeArc, strokeLine, traceSlice } from './shapes.ts';
 import { drawSprite, getSprite } from './sprites.ts';
@@ -536,6 +537,9 @@ function drawDodgeGhosts() {
 export function drawGround(now: number) {
   drawPath(now);
   drawPlaces(now);
+  if (state.lake) {
+    drawLakeGround(now, state.lake, state.map);
+  }
   if (isInTheCold()) {
     drawFrozenGround(now);
   }

@@ -191,6 +191,26 @@ export const TILESETS: Record<TileId, Tileset> = {
     slabColors: ['#0d2230', '#35637c', '#6f9fb8', '#eaf4fa'],
     archColor: '#4b5a6c',
   },
+  lake: {
+    name: 'The Last Water',
+    description: 'Nothing but ice, and a light far ahead. Do not stay in one place',
+    floorPattern: 'snow',
+    pathHalfWidth: 780,
+    obstaclesPerCorner: 0,
+    obstacleKinds: [],
+    sceneryKinds: ['berg', 'berg', 'wreck'],
+    isFrozen: true,
+    hasSnowfall: true,
+    groupSpread: 620,
+    stockFactor: 4,
+    lilyPadColors: ['#dcebf4', '#c5dbe8', '#7fa0b5'],
+    isUnderground: true,
+    waterColors: ['#a3bccd', '#6f8da3'],
+    tileColors: ['#dbe6ee', '#cfdde8', '#e6eef4', '#c3d4e1'],
+    groutColor: '#d5e1ea',
+    slabColors: ['#56788e', '#7fa3b8', '#a9c6d6', '#f6fbfd'],
+    archColor: '#8fa7b8',
+  },
   glacier: {
     name: 'The Glacier',
     description: 'Melt your way through. Whatever you come near wakes up',
@@ -262,5 +282,5 @@ export const TILESETS: Record<TileId, Tileset> = {
 
 /** Every tileset a map can have, which leaves out those with maps of their own. */
 export const MAP_TILE_IDS = keysOf(TILESETS).filter(
-  (id): id is MapTileId => !['camp', 'train', 'summit', 'glacier'].includes(id),
+  (id): id is MapTileId => !['camp', 'train', 'summit', 'glacier', 'lake'].includes(id),
 );

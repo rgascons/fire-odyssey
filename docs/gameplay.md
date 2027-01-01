@@ -218,7 +218,7 @@ The waves are in [`src/data/waves.ts`](../src/data/waves.ts), and the numbers of
 
 ## The frozen sea
 
-Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and there it ends for now. The frozen lake and Gloom's ship are missing.
+Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and at last the frozen lake. Only the fight against 'One Eye' Gloom is missing.
 
 ### The glacier
 
@@ -266,6 +266,15 @@ It is night here, and seven dead lighthouses stand beside the road. The player s
 - **Its light** is as warm as the flame: snow melts and frozen monsters thaw in it. Snuffers cannot drink from a player who stands in it.
 - **Its two beams** turn slowly, and burn every monster they touch. They reach farther than the light.
 - **But everyone can see it.** A new light wakes all who sleep nearby, except for the guards of a gate. Four groups of nine come out of the dark, and most of the time an elite pack as well.
+
+### The Last Water
+
+The frozen lake, always the last map. It has no path and no gates: only ice, and Gloom's ship on the horizon, which gets larger as the player comes closer.
+
+- **Something lives under the ice.** It follows the player as a shadow. Where they stay within a small circle for 3.4 seconds, the ice cracks in a ring, and 1.25 seconds later it comes up. It hurts the player and throws them clear, swallows ordinary monsters, and takes 30% of an elite's health.
+- **The hunter,** an Icebreaker, comes after 15 seconds and follows the player everywhere. It can be beaten, but is back 38 seconds later, and leaves nothing behind. Water that it opens stays open for longer here.
+- **Four islands** with stranded ships lie to both sides. A yellow elite and its guards sleep at each, and always leave a yellow item. Each has a cannon that points at them. A golden mark shows the way to islands that are still guarded.
+- **The way aboard is frozen.** The player's flame melts it in eleven seconds, if they stay close. Meanwhile four waves come, one of them with elites, and the shadow does not let them stand still. Then they can board the ship.
 
 On the whole frozen sea, monsters hit 30% harder than elsewhere.
 

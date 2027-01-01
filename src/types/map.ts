@@ -146,6 +146,8 @@ export interface GameMap {
   ships: Ship[];
   /** Only on the lighthouse road. */
   lighthouses: Lighthouse[];
+  /** Only on the frozen lake: stranded ships, and where the guards of each sleep. */
+  islands: (Position & { guards: Position })[];
   decorations: Decoration[];
   /** Only on the last map. */
   arena?: Circle;

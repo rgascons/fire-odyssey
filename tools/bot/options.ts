@@ -20,6 +20,10 @@ export interface BotOptions {
   /** Permanent upgrades, and powers to start with. */
   upgrades?: Upgrades;
   powers?: Powers;
+  /** Starts on the frozen lake. */
+  startsOnLake?: boolean;
+  /** Goes straight for the ship, instead of visiting the islands on the way. */
+  rushesShip?: boolean;
   /** Ends the run as soon as the bot gets to this stage, to only look at what comes before. */
   stopsAtStage?: number;
   /** Starts act 3 right after the glacier. */

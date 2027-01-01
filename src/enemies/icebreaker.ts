@@ -34,7 +34,7 @@ export function tryStartCharge(enemy: EliteEnemy, distance: number) {
   if (enemy.charge || !isReady || distance < MIN_DISTANCE || distance > MAX_DISTANCE) {
     return;
   }
-  const isAtHome = state.glacier?.encounter === 'icebreaker';
+  const isAtHome = state.glacier?.encounter === 'icebreaker' || enemy.pack.isHunter;
   enemy.charge = aim(enemy, (isAtHome ? CHAIN_LENGTH_AT_HOME : CHAIN_LENGTH) - 1);
 }
 

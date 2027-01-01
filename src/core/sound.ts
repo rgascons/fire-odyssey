@@ -87,6 +87,8 @@ export const sounds = {
     playTone(622, 0.9, 'sine', 0.05, 494, 'sing', 0.4);
     playTone(740, 0.9, 'sine', 0.03, 587, 'sing overtone', 0.4);
   },
+  /** Something enormous under the ice. */
+  rumble: () => playTone(44, 1.2, 'sawtooth', 0.1, 62, 'rumble', 0.5),
   /** A great lamp that catches fire. */
   ignite: () => {
     playTone(70, 0.6, 'sawtooth', 0.07, 210, 'ignite', 0.3);

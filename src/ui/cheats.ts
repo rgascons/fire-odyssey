@@ -9,6 +9,7 @@ import {
   createSampleBuild,
   startAfterGlacier,
   startGlacierTrial,
+  startLakeTrial,
   startPractice,
   startVansheeTrial,
   startWithOpening,
@@ -125,6 +126,11 @@ const CHEAT_GROUPS: { title: string; cheats: Cheat[] }[] = [
         id: 'lighthouses',
         name: 'The Unlit Road, after the glacier',
         open: practice((id) => startAfterGlacier(id, 'lighthouses'), 3),
+      },
+      {
+        id: 'lake',
+        name: 'The frozen lake, and the ship',
+        open: practice(startLakeTrial, 3),
       },
       {
         id: 'vanshee',

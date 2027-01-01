@@ -6,6 +6,7 @@ import { state } from '../../src/game/state.ts';
 import { closestPointInCapsule, closestPointOnLine } from '../../src/world/geometry.ts';
 import { streamState } from '../../src/world/streams.ts';
 import { findLoadedCannon } from './glacier.ts';
+import { chooseGoalOnLake } from './lake.ts';
 import type { BotOptions } from './options.ts';
 import { distanceToHero, steer } from './steering.ts';
 
@@ -243,7 +244,9 @@ class Threats {
 
 /** Moves toward the next goal on a map. */
 export function crossMap(options: BotOptions) {
-  moveTowards(findLoadedCannon(8, 280) ?? chooseGoal(options), options);
+  const { lake } = state;
+  const goal = lake ? chooseGoalOnLake(lake, options) : chooseGoal(options);
+  moveTowards(findLoadedCannon(8, 280) ?? goal, options);
 }
 
 /** Moves toward a goal and away from danger, and dodges if it has to. */

@@ -92,6 +92,9 @@ What is known about the world is in [The story](story.md).
 - **The player picks the next encounter, and its reward with it.** They break their way through a glacier, and what they do not choose is gone. That was the maintainer's idea.
 - **The glacier is the first map of the act,** and not a system beside it. So everything after it works as in the other acts.
 - **Every place of act 3 gives the flame something to do.** In the graveyard it fires the cannons of the ships.
+- **The lake punishes standing still, and never moving.** That is what was wrong with the breaking ice at first. The shadow only comes up where somebody stays, which hardly anyone does unless they have to. At the ship they have to.
+- **Boarding the ship is a last stand.** Without gates, a player could simply run across the lake in half a minute.
+- **The hunter is worth nothing.** It comes back forever, and would be a farm otherwise.
 - **Lighting a lighthouse is a choice of ground, and not a free gift.** It helps the player for the rest of the map, but starts a fight right there. Without the crowd, bots hardly ever lost on that road.
 - **A night must still be playable on a phone in daylight.** It is less dark than the tunnels of the train, and no attack hides in it. The curse that makes it dark is never offered there as well.
 - **A cannon must be worth it, and nobody should have to stop for one.** At first the player had to wait beside it, and it only killed what died anyway, so the maintainer ignored them. Now they fire in passing, and are the best answer to elites. There are fewer of them.
@@ -114,7 +117,6 @@ What is known about the world is in [The story](story.md).
 ## Decided, but not built yet
 
 - **The way through act 3:** the glacier, two random maps with the camp between them, then the frozen lake, which leads to the ship of 'One Eye' Gloom. It ends at the foot of Mount Galleon, where act 4 begins. Act 3 opens for real once all of that is there.
-- **The frozen lake** is the last place that act 3 needs. It has no path, only open ice with Gloom's ship far ahead, an Icebreaker that hunts the player, and a shadow under the ice.
 - **A second ticket** is for sale at the store of act 4, once, for a lot of gold. Then two keepsakes come along. Act 3 gives none, so it is balanced for one.
 - **'One Eye' Gloom, the boss of act 3.** Thick ice covers the captain, and only the player's flame melts it, so the player has to stay close for a while. No build can skip that, and the whole act has taught it by then. In the last phase the ship breaks loose and plows through the arena. An idea to try: a side on which Gloom sees nothing.
 - **Two powers from act 3 on:** the Anchor, which drags behind the player and sweeps up monsters in turns, and the Flare, which draws monsters to where it lands. Each gets an evolution, and later a class.

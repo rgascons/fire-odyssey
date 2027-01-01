@@ -89,6 +89,7 @@ export function createEmptyMap(corners: Point[], halfWidth: number): GameMap {
     cannons: [],
     ships: [],
     lighthouses: [],
+    islands: [],
     decorations: [],
     gridX: 0,
     gridY: 0,

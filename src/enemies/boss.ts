@@ -60,7 +60,10 @@ export function isBossFightActive() {
 
 /** Whether the player may leave the map. On the last one, the boss has to fall first. */
 export function isExitOpen() {
-  const { map, bossFight, time } = state;
+  const { map, bossFight, lake, time } = state;
+  if (lake) {
+    return lake.ladder.thaw >= 1;
+  }
   if (!map.arena) {
     return true;
   }

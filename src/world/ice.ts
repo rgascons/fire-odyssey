@@ -16,9 +16,12 @@ import { refreshWalkable } from './map.ts';
 export const WATER_RADIUS = 62;
 /** Seconds that water stays open, and for how many of them it is already freezing over. */
 const WATER_SECONDS = 9;
+/** On the lake it stays open for longer, so that there are more and more holes. */
+const WATER_SECONDS_ON_LAKE = 15;
 export const FREEZING_SECONDS = 1.6;
 /** With this much water, the oldest freezes over before more ice breaks. */
 const MAX_WATER = 18;
+const MAX_WATER_ON_LAKE = 36;
 /** Breaks closer together than this are one. */
 const SPOT_DISTANCE = 50;
 /** Between cracking and breaking, so that it never comes without a warning. */
@@ -70,12 +73,30 @@ export function crackIce({ x, y }: Position) {
   sounds.crack();
 }
 
+/** Opens the ice at a place at once, without a warning. Whoever calls this has given one. */
+export function breakOpen({ x, y }: Position, radius: number, seconds: number) {
+  if (!isOnIce({ x, y })) {
+    return;
+  }
+  const spot: IceSpot = {
+    x,
+    y,
+    radius,
+    breakingSeconds: 0,
+    waterSeconds: 0,
+    coldCooldown: 0,
+  };
+  state.map.iceSpots.push(spot);
+  breakIce(spot);
+  spot.waterSeconds = seconds;
+}
+
 function breakIce(spot: IceSpot) {
   const water = state.map.iceSpots.filter(isWater);
-  if (water.length >= MAX_WATER) {
+  if (water.length >= (state.lake ? MAX_WATER_ON_LAKE : MAX_WATER)) {
     freezeOver(water[0]);
   }
-  spot.waterSeconds = WATER_SECONDS;
+  spot.waterSeconds = state.lake ? WATER_SECONDS_ON_LAKE : WATER_SECONDS;
   sounds.splash();
   emitRing(spot.x, spot.y, spot.radius, 0.3, WATER_COLOR);
   emitParticles(spot.x, spot.y, WATER_COLOR, 10);
@@ -152,7 +173,9 @@ function chillMonsters(spot: IceSpot, deltaSeconds: number) {
     spot.coldCooldown = SECONDS_BETWEEN_COLDS;
   }
   for (const enemy of state.enemies) {
-    if (!isDown(enemy) || hypot(enemy.x - spot.x, enemy.y - spot.y) > radius) {
+    // most are far away, and there can be many holes
+    const isFar = Math.abs(enemy.x - spot.x) > radius;
+    if (isFar || hypot(enemy.x - spot.x, enemy.y - spot.y) > radius || !isDown(enemy)) {
       continue;
     }
     if (!enemy.elite && !enemy.isBoss) {

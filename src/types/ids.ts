@@ -98,7 +98,7 @@ export type MapTileId =
   | 'graveyard'
   | 'lighthouses';
 /** The camp, the train, the end of its line and the glacier are not places that a map can have. */
-export type TileId = MapTileId | 'camp' | 'train' | 'summit' | 'glacier';
+export type TileId = MapTileId | 'camp' | 'train' | 'summit' | 'glacier' | 'lake';
 
 export type HordeKind =
   | 'grunt'

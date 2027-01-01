@@ -3,7 +3,7 @@ import type { IceSpot, Point } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { TAU } from '../core/utils.ts';
 import { state } from '../game/state.ts';
-import { FREEZING_SECONDS, isWater, waterRadius } from '../world/ice.ts';
+import { FREEZING_SECONDS, isOnIce, isWater, waterRadius } from '../world/ice.ts';
 import { drawDisc, fillPolygon, strokeLine } from './shapes.ts';
 import { isOnScreen, toScreen, viewHeight, viewWidth, zoom } from './view.ts';
 
@@ -50,6 +50,49 @@ function drawStreaks() {
       );
     }
   });
+}
+
+const MARK_SPACING = 155;
+/** How far from the player marks are drawn. Nothing beyond that is on the screen. */
+const MARKS_REACH = 1250;
+
+/** A number from 0 to 1 that is always the same for the same square of the lake. */
+function markNoise(column: number, row: number, salt: number) {
+  const value = Math.sin(column * 127.1 + row * 311.7 + salt * 74.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+/** Streaks, old cracks and darker spots all over the lake, always in the same places. */
+function drawWideIce() {
+  const { x: heroX, y: heroY } = state.hero;
+  const count = Math.ceil(MARKS_REACH / MARK_SPACING);
+  const middleColumn = Math.round(heroX / MARK_SPACING);
+  const middleRow = Math.round(heroY / MARK_SPACING);
+  for (let column = middleColumn - count; column <= middleColumn + count; column++) {
+    for (let row = middleRow - count; row <= middleRow + count; row++) {
+      const x = (column + markNoise(column, row, 1)) * MARK_SPACING;
+      const y = (row + markNoise(column, row, 2)) * MARK_SPACING;
+      const isVisible = isOnScreen(toScreen(x, y), { side: 120, top: 80, bottom: 80 });
+      if (isVisible && isOnIce({ x, y })) {
+        drawMark(x, y, markNoise(column, row, 3), 24 + 46 * markNoise(column, row, 4));
+      }
+    }
+  }
+}
+
+function drawMark(x: number, y: number, kind: number, length: number) {
+  if (kind < 0.2) {
+    drawDisc(x, y, length * 0.9, '#6fa9c43d');
+    return;
+  }
+  if (kind < 0.34) {
+    const middle: Point = [x + length * 0.5, y - length * 0.35];
+    strokeLine([x, y], middle, '#e6f5fb77', 2.5);
+    strokeLine(middle, [x + length * 1.1, y - length * 0.1], '#e6f5fb77', 2);
+    strokeLine(middle, [x + length * 0.7, y - length], '#e6f5fb66', 2);
+    return;
+  }
+  strokeLine([x - length, y - length * 0.35], [x + length, y + length * 0.35], '#ffffff4d', 3);
 }
 
 /** Cracks that shoot out from the middle, and tremble until the ice breaks. */
@@ -105,7 +148,11 @@ export function drawIce(now: number) {
   context.lineCap = 'round';
   strokeIce(RIM_COLOR, 5);
   strokeIce(ICE_COLOR, 0);
-  drawStreaks();
+  if (state.lake) {
+    drawWideIce();
+  } else {
+    drawStreaks();
+  }
   for (const spot of iceSpots) {
     if (isWater(spot)) {
       drawWater(spot, now);

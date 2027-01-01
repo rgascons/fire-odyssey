@@ -11,6 +11,7 @@ import { drawArches, drawFlights, drawWagonSmoke } from './beside-train.ts';
 import { drawDarkness } from './darkness.ts';
 import { drawGround } from './ground.ts';
 import { drawLabels } from './labels.ts';
+import { drawShipAhead } from './lake.ts';
 import { drawOpening } from './opening.ts';
 import { fillCircle } from './shapes.ts';
 import { drawParkedEngine, drawSnow, isAtSummit } from './summit.ts';
@@ -119,6 +120,9 @@ export function draw(now: number) {
     drawSnow(now);
   }
   drawDarkness(ride);
+  if (state.lake) {
+    drawShipAhead(state.lake, now);
+  }
   drawLabels();
   if (ride) {
     drawBeamAlarm(now, ride);

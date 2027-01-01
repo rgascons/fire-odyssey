@@ -9,6 +9,7 @@ import { isDrinking } from '../enemies/snuffers.ts';
 import { currentAct, state } from '../game/state.ts';
 import { CANNON_OFFSET, isDocked } from '../world/rival-train.ts';
 import { drawGlacierLabels } from './glacier.ts';
+import { drawLakeLabels } from './lake.ts';
 import { drawOutlinedText } from './shapes.ts';
 import { isOnScreen, toScreen, viewHeight, viewWidth, zoom } from './view.ts';
 
@@ -291,6 +292,9 @@ export function drawLabels() {
   drawHints();
   if (state.glacier) {
     drawGlacierLabels(state.glacier);
+  }
+  if (state.lake) {
+    drawLakeLabels(state.lake, state.map);
   }
   drawArrow();
 }

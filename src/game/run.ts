@@ -16,6 +16,7 @@ import { TUNING } from '../tuning.ts';
 import { showMessage, updateHud, updateLoadoutBar, updateProgressBar } from '../ui/hud.ts';
 import { openRouteChoice } from '../ui/routes.ts';
 import { openResultScreen } from '../ui/result.ts';
+import { createLakeMap } from '../world/lake-map.ts';
 import { generateMap } from '../world/map.ts';
 import { updatePathfinding } from '../world/paths.ts';
 import { wearKeptItem } from './keeping.ts';
@@ -32,6 +33,7 @@ import {
   isPracticeRun,
 } from './state.ts';
 import { enterGlacier } from './glacier.ts';
+import { beginLake } from './lake.ts';
 import { recalculateTotals } from './totals.ts';
 
 function createHero(): Hero {
@@ -126,6 +128,7 @@ function createStageState(stage: number, time: number, level: number, kills: num
     pathfindingCooldown: 0,
     leapCooldown: 0,
     glacier: null,
+    lake: null,
   } satisfies Partial<RunState>;
 }
 
@@ -253,12 +256,22 @@ export function makeItCount() {
   wearKeptItem();
 }
 
+/** Where there is nothing to choose. */
+function fixedRoute(isCamp: boolean, isLake: boolean): Route | undefined {
+  if (isLake) {
+    return { tile: 'lake' };
+  }
+  return isCamp ? { tile: 'camp' } : undefined;
+}
+
 /** Builds a stage and puts the player at its start. Without a route, the current one is kept. */
 export function enterStage(stage: number, route: Route = state.route) {
   const act = currentAct();
   const isCamp = stage === campStageOf(act);
-  const boss = stage === lastStageOf(act) ? currentBoss() : undefined;
-  state.route = isCamp ? { tile: 'camp' } : route;
+  const isLast = stage === lastStageOf(act);
+  const boss = isLast ? currentBoss() : undefined;
+  const isLake = isLast && act.closesWith !== undefined;
+  state.route = fixedRoute(isCamp, isLake) ?? route;
   Object.assign(state, createStageState(stage, state.time, state.level, state.kills));
   recalculateTotals();
   if (stage === 0) {
@@ -271,7 +284,7 @@ export function enterStage(stage: number, route: Route = state.route) {
     return;
   }
 
-  state.map = generateMap(isCamp, TILESETS[state.route.tile], boss);
+  state.map = isLake ? createLakeMap() : generateMap(isCamp, TILESETS[state.route.tile], boss);
   placeHeroAtStart(state.hero);
   if (isCamp) {
     state.shopOffers = null;
@@ -280,6 +293,9 @@ export function enterStage(stage: number, route: Route = state.route) {
     state.visitedTiles.push(state.route.tile);
     postGateGuards();
     populateZone(0);
+  }
+  if (isLake) {
+    beginLake();
   }
   updatePathfinding();
   announceStage();
@@ -360,8 +376,9 @@ export function completeStage() {
   }
   setTimeout(saveRun, 0);
   const nextStage = state.stage + 1;
-  if (nextStage === campStage) {
-    enterStage(campStage);
+  const isFixed = nextStage === lastStageOf(currentAct()) && currentAct().closesWith;
+  if (nextStage === campStage || isFixed) {
+    enterStage(nextStage);
   } else {
     openRouteChoice(nextStage);
   }

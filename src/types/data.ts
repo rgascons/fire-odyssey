@@ -38,6 +38,8 @@ export interface Act {
   boss?: BossId;
   /** Its first map is always this one, instead of one of its places. */
   opensWith?: 'glacier';
+  /** And its last one always this. */
+  closesWith?: 'lake';
   /** Only in the cheats so far. */
   isInTesting?: boolean;
   /** How many powers a player can carry. Any number unless this is given. */
@@ -215,6 +217,10 @@ export interface Tileset {
   hasLighthouses?: boolean;
   /** Whether it is night, and only what glows can be seen well. */
   isDark?: boolean;
+  /** How far from the middle of the path groups of monsters wait. */
+  groupSpread?: number;
+  /** How many times as many monsters there are, where there are no gates to bring more. */
+  stockFactor?: number;
   /** Whether it snows. */
   hasSnowfall?: boolean;
   /** Share of the ambushes that come from ahead. Three in four unless this is given. */

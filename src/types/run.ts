@@ -35,6 +35,7 @@ import type {
   UpgradeId,
 } from './ids.ts';
 import type { Glacier } from './glacier.ts';
+import type { Lake } from './lake.ts';
 import type { GameMap } from './map.ts';
 import type { Ride } from './ride.ts';
 import type { RunRecord } from './saves.ts';
@@ -169,6 +170,8 @@ export interface RunState {
   opening: Opening | null;
   /** Only in the glacier of the frozen sea. */
   glacier: Glacier | null;
+  /** Only on the frozen lake. */
+  lake: Lake | null;
 
   // ---------- dialogs ----------
   /** Actions of the open dialog. The game stands still while there is one. */
@@ -245,7 +248,7 @@ export interface RunState {
   /** Whether this ride was the first to reach the end of the line. */
   isFirstRideWin: boolean;
   /** Monsters and other surprises whose trick has been explained in this run. Once is enough. */
-  explained: Set<HordeKind | 'shipCrew' | 'lighthouse'>;
+  explained: Set<HordeKind | 'shipCrew' | 'lighthouse' | 'deep'>;
   /** A secret class that joined the player in this run. */
   freedClass: ClassId | null;
 

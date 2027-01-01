@@ -19,6 +19,7 @@ import { updateIce } from '../world/ice.ts';
 import { updateLighthouses } from '../world/lighthouses.ts';
 import { updateStreams } from '../world/streams.ts';
 import { updateGlacier } from './glacier.ts';
+import { updateLake } from './lake.ts';
 import { updateHero } from './hero.ts';
 import { timeShareFor, updateKeepsakes } from './keepsakes.ts';
 import { updateDrops } from './loot.ts';
@@ -60,7 +61,7 @@ const FROZEN_UPDATES: typeof MAP_UPDATES = [
   updateLighthouses,
 ];
 
-const FROZEN_MAP_UPDATES: typeof MAP_UPDATES = [...MAP_UPDATES, ...FROZEN_UPDATES];
+const FROZEN_MAP_UPDATES: typeof MAP_UPDATES = [...MAP_UPDATES, ...FROZEN_UPDATES, updateLake];
 
 /** The same on the train, which has no zones, gates or roaming packs, but waves. */
 const RIDE_UPDATES: typeof MAP_UPDATES = [

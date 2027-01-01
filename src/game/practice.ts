@@ -223,6 +223,35 @@ export function startAfterGlacier(classId: ClassId, tile: 'graveyard' | 'lightho
   updateHud();
 }
 
+/** What bots have when they get to the lake, and the share of their health that is left. */
+const LAKE_BUILD = {
+  level: 30,
+  ranks: 17,
+  items: 4,
+  stats: { damage: 4, health: 3, cooldown: 2, area: 2, armor: 2, critical: 1 },
+};
+const LAKE_HEALTH = 0.9;
+
+/** Starts on the frozen lake, with a build as it would be by then. */
+export function startLakeTrial(classId: ClassId) {
+  startRun(classId, 3);
+  bringKeepsakes(packedKeepsakes(true));
+  const { level, ranks, items, stats } = LAKE_BUILD;
+  useBuild({
+    classId,
+    level,
+    gold: 0,
+    powers: pickSamplePowers(classId, 3, ranks),
+    items: pickSampleItems(items, 3),
+    health: 999,
+    stats: { ...stats },
+  });
+  state.record.startedFrom = 'lake';
+  enterStage(lastStageOf(currentAct()));
+  state.hero.health = state.totals.maxHealth * LAKE_HEALTH;
+  updateHud();
+}
+
 /** What a player has halfway through the glacier. */
 const GLACIER_BUILD = {
   level: 9,

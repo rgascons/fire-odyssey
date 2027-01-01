@@ -26,6 +26,7 @@ import { isLitLamp } from '../enemies/lamplight.ts';
 import { bossFights, bossOf, state } from '../game/state.ts';
 import { drawPrism } from './blocks.ts';
 import { drawIceBlock, frozenDrawables, glacierDrawables, isBehind } from './glacier.ts';
+import { lakeDrawables } from './lake.ts';
 import { drawBossLamp } from './lamps.ts';
 import { drawAt, fillCircle, fillPolygon, strokeLine } from './shapes.ts';
 import { BOSS_COLORS, drawSprite, getSprite, MONSTER_COLORS } from './sprites.ts';
@@ -537,6 +538,7 @@ function collectDrawables(now: number): Drawable[] {
   const frozenThings = [
     ...frozenDrawables(now),
     ...(state.glacier ? glacierDrawables(now, state.glacier) : []),
+    ...(state.lake ? lakeDrawables(now, state.lake) : []),
   ];
   for (const { x, y, draw } of frozenThings) {
     add(x, y, draw);

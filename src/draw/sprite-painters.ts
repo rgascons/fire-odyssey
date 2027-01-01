@@ -450,6 +450,124 @@ export const SPRITE_PAINTERS = {
     }
     drawPrism(context, -9, -26, 14, 3, '#f4fafd', 0.9);
   },
+  /** Rungs and two posts, up to where the side of the ship begins. */
+  ladder(context: SpriteContext) {
+    context.strokeStyle = '#6b4a32';
+    context.lineWidth = 4;
+    for (const x of [-11, 11]) {
+      context.beginPath();
+      context.moveTo(x, 4);
+      context.lineTo(x + 7, -62);
+      context.stroke();
+    }
+    context.strokeStyle = '#a8835c';
+    context.lineWidth = 3.4;
+    for (let rung = 0; rung < 6; rung++) {
+      const y = -4 - rung * 10.5;
+      const lean = (rung + 0.5) * 1.15;
+      context.beginPath();
+      context.moveTo(-12 + lean, y);
+      context.lineTo(12 + lean, y);
+      context.stroke();
+    }
+  },
+  /** The ship of 'One Eye' Gloom, in the ice up to its deck. One of its windows is lit. */
+  gloomShip(context: SpriteContext) {
+    context.strokeStyle = '#2a2230';
+    context.lineCap = 'round';
+    for (const [x, height, width] of [
+      [-24, 116, 5],
+      [6, 136, 6],
+      [32, 104, 4.5],
+    ]) {
+      context.lineWidth = width;
+      context.beginPath();
+      context.moveTo(x, -40);
+      context.lineTo(x - 3, -height);
+      context.stroke();
+      context.lineWidth = 2.6;
+      for (const share of [0.62, 0.86]) {
+        context.beginPath();
+        context.moveTo(x - 20, -height * share + 5);
+        context.lineTo(x + 16, -height * share - 4);
+        context.stroke();
+      }
+      context.fillStyle = '#4a4453';
+      context.beginPath();
+      context.moveTo(x - 17, -height * 0.85 + 5);
+      context.lineTo(x + 12, -height * 0.85 - 2);
+      context.lineTo(x + 7, -height * 0.66);
+      context.lineTo(x - 3, -height * 0.72);
+      context.lineTo(x - 13, -height * 0.64);
+      context.fill();
+    }
+    drawPrism(context, 0, 6, 54, 10, '#dfeaf2', 0.92);
+    drawPrism(context, 0, 0, 44, 32, '#3a2f3d', 1.18);
+    drawPrism(context, 0, -31, 51, 7, '#54445a', 1);
+    drawPrism(context, 24, -37, 22, 22, '#463848', 0.95);
+    drawPrism(context, 24, -58, 22, 4, '#eef6fb', 0.88);
+    context.fillStyle = '#17121c';
+    for (const [x, y] of [
+      [-34, -26],
+      [-22, -20],
+      [-10, -14],
+      [14, -46],
+    ]) {
+      context.fillRect(x, y, 6, 7);
+    }
+    // the eye
+    context.fillStyle = '#ffd98a';
+    context.beginPath();
+    context.arc(33, -47, 5.5, 0, TAU);
+    context.fill();
+    context.fillStyle = '#fff6d8';
+    context.beginPath();
+    context.arc(33, -47, 2.6, 0, TAU);
+    context.fill();
+  },
+  /** What lives under the lake. Only its head and back come out of the water. */
+  deepOne(context: SpriteContext) {
+    context.fillStyle = '#16303f';
+    context.beginPath();
+    context.moveTo(-52, 8);
+    context.quadraticCurveTo(-50, -46, -8, -62);
+    context.quadraticCurveTo(40, -66, 54, 8);
+    context.closePath();
+    context.fill();
+    context.fillStyle = '#23485c';
+    context.beginPath();
+    context.moveTo(-40, 8);
+    context.quadraticCurveTo(-36, -38, -6, -52);
+    context.quadraticCurveTo(14, -30, 10, 8);
+    context.closePath();
+    context.fill();
+    // spines along its back
+    for (const [x, y, height] of [
+      [-24, -46, 16],
+      [-4, -58, 22],
+      [18, -57, 18],
+      [36, -42, 13],
+    ]) {
+      drawPrism(context, x, y, 4.5, height, '#3d6b82', 0.05);
+    }
+    context.fillStyle = '#d7f4ff';
+    context.beginPath();
+    context.ellipse(-20, -22, 8, 5.5, -0.3, 0, TAU);
+    context.fill();
+    context.fillStyle = '#0b1a24';
+    context.beginPath();
+    context.ellipse(-20, -22, 2.4, 5, -0.1, 0, TAU);
+    context.fill();
+    // teeth
+    context.fillStyle = '#e8f3f8';
+    for (let tooth = 0; tooth < 7; tooth++) {
+      context.beginPath();
+      context.moveTo(-44 + tooth * 9, -4);
+      context.lineTo(-40 + tooth * 9, 7);
+      context.lineTo(-36 + tooth * 9, -4);
+      context.fill();
+    }
+  },
   lighthouse(context: SpriteContext) {
     paintLighthouse(context, '#2b3644', '#3c4a5a');
   },

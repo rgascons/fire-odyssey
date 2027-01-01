@@ -20,7 +20,7 @@ const BLUE_CHANCE = 0.62;
 function isPlayerBusy() {
   const activePacks = new Set<Pack>();
   for (const enemy of state.enemies) {
-    if (enemy.elite && !enemy.isAsleep) {
+    if (enemy.elite && !enemy.isAsleep && !enemy.pack.isHunter) {
       activePacks.add(enemy.pack);
     }
   }

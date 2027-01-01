@@ -20,6 +20,7 @@ const {
   createBustedBuild,
   createSampleBuild,
   startGlacierTrial,
+  startLakeTrial,
   startAfterGlacier,
   startPractice,
   startVansheeTrial,
@@ -46,7 +47,9 @@ const ORB_DAMAGE = BELLRINGER.orbDamage;
 
 /** Starts somewhere in act 3, if the options ask for that. */
 function startOnFrozenSea({ classId = 'lamplighter', ...options }: BotOptions) {
-  if (options.startsAfterGlacier) {
+  if (options.startsOnLake) {
+    startLakeTrial(classId);
+  } else if (options.startsAfterGlacier) {
     startAfterGlacier(classId, options.startsAfterGlacier);
   } else if (options.meetsVanshee) {
     startVansheeTrial(classId);

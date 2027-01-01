@@ -85,13 +85,14 @@ export function populateZone(zone: number) {
   const start = zone > 0 ? map.gates[zone - 1].distanceAlongPath + 260 : 520;
   const end = (map.gates[zone]?.distanceAlongPath ?? map.length) - 230;
   state.zone = zone;
-  state.reserves = TUNING.ambushEnemies(overallZone(zone));
+  const { stockFactor = 1 } = TILESETS[state.route.tile];
+  state.reserves = Math.round(TUNING.ambushEnemies(overallZone(zone)) * stockFactor);
   state.roamingPacksLeft = isInTheCold()
     ? TUNING.roamingPacksInTheCold
     : TUNING.roamingPacksPerZone;
   state.lingerSeconds = 0;
 
-  let remaining = TUNING.waitingEnemies(overallZone(zone));
+  let remaining = Math.round(TUNING.waitingEnemies(overallZone(zone)) * stockFactor);
   while (remaining > 0) {
     const distance = randomBetween(start, end);
     const groupSize = Math.min(remaining, Math.floor(randomBetween(5, 10)));
@@ -111,8 +112,9 @@ function placeWaitingGroup(zone: number, distance: number, groupSize: number) {
   const isLate = isLateZone(zone);
   const kind = mix.pickWaiting(random(), isLate);
   const [pathX, pathY] = pointAlongPath(distance);
-  const x = pathX + randomBetween(-110, 110);
-  const y = pathY + randomBetween(-110, 110);
+  const { groupSpread = 110 } = TILESETS[state.route.tile];
+  const x = pathX + randomBetween(-groupSpread, groupSpread);
+  const y = pathY + randomBetween(-groupSpread, groupSpread);
   const healthScale = healthScaleAt(distance / state.map.length + currentMapIndex());
   const isFrozen = isInTheCold() && random() < FROZEN_SHARE;
   const placeEnemy = (enemyKind: HordeKind) => {

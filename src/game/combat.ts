@@ -248,7 +248,7 @@ function rewardElite(enemy: EliteEnemy) {
     enrageTwinOf(enemy);
   }
   // in the glacier, everything but XP is a reward for a whole encounter
-  const goldDrops = state.glacier ? 0 : goldDropsOf(enemy);
+  const goldDrops = state.glacier || pack.isHunter ? 0 : goldDropsOf(enemy);
   for (let index = 0; index < goldDrops; index++) {
     dropGold(enemy, pack.goldMultiplier ?? 1);
   }
@@ -265,7 +265,8 @@ function rewardPack(pack: Pack, lastEnemy: EliteEnemy) {
   const { x, y } = lastEnemy;
   const posterFactor = keepsakeStrength('wantedPoster') || 1;
   const itemChance = TUNING.itemChance * (hasRouteEffect('luck') ? 2 : 1) * posterFactor;
-  const dropsItem = !state.glacier && (pack.alwaysDropsItem || random() < itemChance);
+  const leavesNothing = state.glacier || pack.isHunter;
+  const dropsItem = !leavesNothing && (pack.alwaysDropsItem || random() < itemChance);
   const fightSeconds = pack.startedAt ? state.time - pack.startedAt : 0;
   logEvent('pack', {
     elite: pack.kind,
@@ -279,7 +280,7 @@ function rewardPack(pack: Pack, lastEnemy: EliteEnemy) {
   if (dropsItem) {
     spawnDrop({ kind: 'item', item: makeItem(pack.dropsRareItems) }, x, y);
   }
-  if (!state.glacier) {
+  if (!leavesNothing) {
     spawnDrop({ kind: 'heal', amount: pack.kind === 'blue' ? 8 : 20 }, x, y);
   }
   pullAllDrops();

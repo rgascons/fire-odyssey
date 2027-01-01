@@ -132,6 +132,8 @@ export interface Pack {
   source: 'gate' | 'shrine' | 'roam';
   dropsRareItems: boolean;
   alwaysDropsItem?: boolean;
+  /** The one on the lake, which always comes back and so leaves nothing. */
+  isHunter?: boolean;
   /** When the fight began. */
   startedAt?: number;
   /** The one whose name tag is shown. */

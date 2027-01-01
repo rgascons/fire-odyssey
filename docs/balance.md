@@ -259,6 +259,17 @@ On 2027-01-01, as the first map after the glacier, with many upgrades and the us
 
 It takes about four minutes, one more than the Waiting Fleet, with 4 to 4.4 kills a second and 15% of quiet time. The beams do a fifth of all damage. **Bots see in the dark,** so this road is harder for people than this says.
 
+### The Last Water
+
+On 2027-01-01, with what bots have when they get there (level 30, 18 ranks of powers, 4 items, 90% health), many upgrades and the usual help: 17 or 18 runs each, so give or take 12 points. Since then the shadow bites a quarter less hard.
+
+| Bot                           | Crossed it | Seconds | Time until the ship |
+| ----------------------------- | ---------- | ------- | ------------------- |
+| Visits the islands on its way | 50%        | 166     | 180                 |
+| Goes straight for the ship    | 53%        | 136     | 160                 |
+
+The seconds count runs that were lost as well. About one in six bots that get to the ship falls during the last stand. The shadow comes up four to six times and catches a bot about once. Cold water and the shadow do the most harm. About 93 monsters are awake at the worst moment.
+
 ### Yellow elites
 
 One at a time on the train, about 300 fights or more each, with 7 in 10 attacks dodged. All of them last about 17 seconds.
