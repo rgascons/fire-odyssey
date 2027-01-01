@@ -77,6 +77,7 @@ What is known about the world is in [The story](story.md).
 - **Dying costs half the gold.**
 - **An item can be kept only once,** and only after beating the Foreman in a full run. Otherwise one good item would stay forever.
 - **Only full runs unlock anything.**
+- **Every finished place is shown from the start,** and the locked ones are gray, with what opens them. It was built like that without asking, and the maintainer chose to keep it. So once act 3 is open, new players see it too.
 - **A new class never means repeating a grind.** Whatever is unlocked counts for all classes.
 
 ## Keepsakes
