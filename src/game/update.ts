@@ -16,6 +16,7 @@ import { updateCamp } from '../world/camp.ts';
 import { updateGoals } from '../world/goals.ts';
 import { updateFirePatches, updateTelegraphs } from '../world/hazards.ts';
 import { updateIce } from '../world/ice.ts';
+import { updateLighthouses } from '../world/lighthouses.ts';
 import { updateStreams } from '../world/streams.ts';
 import { updateGlacier } from './glacier.ts';
 import { updateHero } from './hero.ts';
@@ -56,6 +57,7 @@ const FROZEN_UPDATES: typeof MAP_UPDATES = [
   updateSnuffers,
   updateSnow,
   updateShipCrews,
+  updateLighthouses,
 ];
 
 const FROZEN_MAP_UPDATES: typeof MAP_UPDATES = [...MAP_UPDATES, ...FROZEN_UPDATES];

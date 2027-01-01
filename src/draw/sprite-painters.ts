@@ -21,6 +21,22 @@ function paintPlanks(context: SpriteContext, halfWidth: number, topHalfWidth: nu
   }
 }
 
+/** A striped tower with snow on its steps. Only the color of its lamp tells whether it burns. */
+function paintLighthouse(context: SpriteContext, lampColor: string, glassColor: string) {
+  drawPrism(context, 0, 5, 27, 8, '#e6f2f9', 0.9);
+  drawPrism(context, 0, 0, 21, 24, '#8d98a6', 0.92);
+  drawPrism(context, 0, -23, 18.5, 24, '#b04a3c', 0.92);
+  drawPrism(context, 0, -46, 16.5, 24, '#d9dfe6', 0.92);
+  drawPrism(context, 0, -69, 14.5, 22, '#b04a3c', 0.92);
+  drawPrism(context, 0, -90, 18, 4, '#4b5563');
+  drawPrism(context, 0, -94, 11, 20, lampColor, 0.95);
+  drawPrism(context, 0, -99, 11.4, 4, glassColor, 1);
+  drawPrism(context, 0, -113, 15, 13, '#3b4452', 0.15);
+  drawPrism(context, 0, -116, 9, 6, '#eef6fb', 0.2);
+  context.fillStyle = '#1b2430';
+  context.fillRect(-9, -14, 7, 12);
+}
+
 /** Dark eyes, for monsters who are too pale for bright ones. */
 function drawCoalEyes(context: SpriteContext, x: number, y: number, size: number) {
   context.fillStyle = '#1d2a3a';
@@ -433,6 +449,16 @@ export const SPRITE_PAINTERS = {
       context.stroke();
     }
     drawPrism(context, -9, -26, 14, 3, '#f4fafd', 0.9);
+  },
+  lighthouse(context: SpriteContext) {
+    paintLighthouse(context, '#2b3644', '#3c4a5a');
+  },
+  litLighthouse(context: SpriteContext) {
+    paintLighthouse(context, '#ffd98a', '#fff3c4');
+    context.fillStyle = '#ffe9a855';
+    context.beginPath();
+    context.arc(0, -106, 24, 0, TAU);
+    context.fill();
   },
   /** The front half of a ship, with ribs where the rest broke off. */
   bow(context: SpriteContext) {

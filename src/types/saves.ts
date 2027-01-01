@@ -66,7 +66,15 @@ export interface RunRecord {
   startedAt: number;
   /** Only 'start' counts. All others are practice, and 'train' is a ride for practice. */
   startedFrom:
-    'start' | 'practice' | 'boss' | 'busted' | 'train' | 'glacier' | 'vanshee' | 'graveyard';
+    | 'start'
+    | 'practice'
+    | 'boss'
+    | 'busted'
+    | 'train'
+    | 'glacier'
+    | 'vanshee'
+    | 'graveyard'
+    | 'lighthouses';
   /** Whether this was a ride on the last train. */
   isRide?: boolean;
   act: number;

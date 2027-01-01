@@ -35,6 +35,7 @@ import { DARK_TWIN_COLOR } from './yellows.ts';
 const HERO_SCALE = 1.12;
 /** Half a ship is much larger than anything else that stands on a path. */
 const HULL_SCALE = 1.7;
+const LIGHTHOUSE_SCALE = 1.45;
 /** Seconds of flight that the streak behind a drop shows. */
 const TAIL_SECONDS = 0.05;
 const FROST_COLOR = '#9be8ff';
@@ -367,12 +368,24 @@ function isAt(first: Position, second: Position) {
   return first.x === second.x && first.y === second.y;
 }
 
+function drawLighthouse({ x, y }: Obstacle) {
+  const house = state.map.lighthouses.find((candidate) => isAt(candidate, { x, y }));
+  context.globalAlpha = isBehind(x, y) ? 0.5 : 1;
+  const sprite = getSprite(house?.isLit ? 'litLighthouse' : 'lighthouse');
+  drawSprite(sprite, x, y, { scale: LIGHTHOUSE_SCALE });
+  context.globalAlpha = 1;
+}
+
 function drawObstacle(obstacle: Obstacle) {
   const { map } = state;
   if (obstacle.kind === 'hole') {
     return; // these are drawn with the ground
   }
   const { kind, x, y } = obstacle;
+  if (kind === 'lighthouse') {
+    drawLighthouse(obstacle);
+    return;
+  }
   if (kind === 'bow' || kind === 'stern') {
     // tall enough to hide the player
     context.globalAlpha = isBehind(x, y) ? 0.5 : 1;

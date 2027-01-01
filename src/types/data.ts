@@ -211,6 +211,10 @@ export interface Tileset {
   isFrozen?: boolean;
   /** Whether halves of ships leave a narrow way between them, with cannons beside it. */
   hasHulls?: boolean;
+  /** Whether dead lighthouses stand beside the path. */
+  hasLighthouses?: boolean;
+  /** Whether it is night, and only what glows can be seen well. */
+  isDark?: boolean;
   /** Whether it snows. */
   hasSnowfall?: boolean;
   /** Share of the ambushes that come from ahead. Three in four unless this is given. */

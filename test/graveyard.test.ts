@@ -6,7 +6,7 @@ import { ACTS, OPEN_ACTS } from '../src/data/acts.ts';
 import { TILESETS } from '../src/data/tiles.ts';
 import { JUMP_SECONDS } from '../src/enemies/ship-crews.ts';
 import { spawnEnemy, spawnPack } from '../src/enemies/spawn.ts';
-import { startGlacierTrial, startGraveyardTrial } from '../src/game/practice.ts';
+import { startGlacierTrial, startAfterGlacier } from '../src/game/practice.ts';
 import { completeStage, enterStage, startRun } from '../src/game/run.ts';
 import { isWarm } from '../src/game/thawing.ts';
 import type { FrozenCannon, RunState } from '../src/types/index.ts';
@@ -31,7 +31,7 @@ function choose(action: string) {
 
 beforeEach(() => {
   startTestRun();
-  withSeed(5, () => startGraveyardTrial('ringer'));
+  withSeed(5, () => startAfterGlacier('ringer', 'graveyard'));
   run = game.state;
   Object.assign(run, { powers: {}, items: {}, dialogActions: null, startingPicks: 0 });
 });
@@ -207,7 +207,7 @@ describe('act 3', () => {
   test('can be crossed by bots, who never get stuck', () => {
     const strong = { damage: 5, health: 5, cooldown: 5, secondWind: 1 };
     const { isFinished, stage } = withSeed(2, () =>
-      playRun({ startsAtGraveyard: true, damageForgiven: 1, upgrades: strong }),
+      playRun({ startsAfterGlacier: 'graveyard', damageForgiven: 1, upgrades: strong }),
     );
     assert.ok(isFinished);
     assert.ok(stage >= 1);

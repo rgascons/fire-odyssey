@@ -31,7 +31,7 @@ export const ACTS: Act[] = [
   {
     name: 'The Frozen Sea',
     description: 'Every ship that went looking for fire stopped here',
-    tiles: ['graveyard'],
+    tiles: ['graveyard', 'lighthouses'],
     monsters: 'frozen',
     mapCount: 3,
     mapsBeforeCamp: 2,

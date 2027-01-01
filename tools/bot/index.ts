@@ -20,7 +20,7 @@ const {
   createBustedBuild,
   createSampleBuild,
   startGlacierTrial,
-  startGraveyardTrial,
+  startAfterGlacier,
   startPractice,
   startVansheeTrial,
 } = await import('../../src/game/practice.ts');
@@ -46,8 +46,8 @@ const ORB_DAMAGE = BELLRINGER.orbDamage;
 
 /** Starts somewhere in act 3, if the options ask for that. */
 function startOnFrozenSea({ classId = 'lamplighter', ...options }: BotOptions) {
-  if (options.startsAtGraveyard) {
-    startGraveyardTrial(classId);
+  if (options.startsAfterGlacier) {
+    startAfterGlacier(classId, options.startsAfterGlacier);
   } else if (options.meetsVanshee) {
     startVansheeTrial(classId);
   } else if (options.triesGlacier) {

@@ -7,6 +7,7 @@ import type {
   Point,
   Position,
   SnowHeap,
+  Lighthouse,
 } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { TAU } from '../core/utils.ts';
@@ -22,6 +23,7 @@ import {
   WARMTH_RADIUS,
   warmthRadius,
 } from '../game/thawing.ts';
+import { BEAM_HALF_WIDTH, BEAM_LENGTH, LIGHT_RADIUS } from '../world/lighthouses.ts';
 import { drawDisc, drawOutlinedText, strokeLine, traceSlice } from './shapes.ts';
 import { drawSprite, getSprite } from './sprites.ts';
 import { toScreen, viewWidth, zoom } from './view.ts';
@@ -92,8 +94,25 @@ function drawChargeLane({ x, y, charge }: Enemy, now: number) {
   context.lineCap = 'round';
 }
 
+/** The circle that a lighthouse lights, and its two beams. */
+function drawLight({ x, y, isLit, beamAngle }: Lighthouse) {
+  if (!isLit) {
+    drawDisc(x, y, 62, '#ffffff10', '#ffffff66', 2.5);
+    return;
+  }
+  drawDisc(x, y, LIGHT_RADIUS, '#ffd98a1c', '#ffd98a99', 3);
+  for (const side of [0, Math.PI]) {
+    const angle = beamAngle + side;
+    traceSlice(x, y, BEAM_LENGTH, angle - BEAM_HALF_WIDTH, angle + BEAM_HALF_WIDTH);
+    context.closePath();
+    context.fillStyle = '#ffe9a86b';
+    context.fill();
+  }
+}
+
 /** What the flame does on the ground of any frozen place, in ground coordinates. */
 export function drawFrozenGround(now: number) {
+  state.map.lighthouses.forEach(drawLight);
   drawWarmth(now);
   for (const cannon of state.map.cannons) {
     drawLane(cannon, now);

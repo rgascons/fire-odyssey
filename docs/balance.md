@@ -247,6 +247,18 @@ A map takes about three minutes, with 3.3 to 5 kills a second and 9% to 18% of q
 
 With stronger cannons and harder hits, bots with the usual help cross the glacier in 63% of 60 runs, as before (62% of 37).
 
+### The Unlit Road
+
+On 2027-01-01, as the first map after the glacier, with many upgrades and the usual help: 20 or 21 runs each, so give or take 10 points.
+
+| Bot    | Lost on it |
+| ------ | ---------- |
+| Ringer | 29%        |
+| Delver | 30%        |
+| Reaper | 35%        |
+
+It takes about four minutes, one more than the Waiting Fleet, with 4 to 4.4 kills a second and 15% of quiet time. The beams do a fifth of all damage. **Bots see in the dark,** so this road is harder for people than this says.
+
 ### Yellow elites
 
 One at a time on the train, about 300 fights or more each, with 7 in 10 attacks dodged. All of them last about 17 seconds.

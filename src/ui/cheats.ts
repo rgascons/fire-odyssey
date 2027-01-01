@@ -7,8 +7,8 @@ import { RIDE_ACT, WAVES } from '../data/waves.ts';
 import {
   createBustedBuild,
   createSampleBuild,
+  startAfterGlacier,
   startGlacierTrial,
-  startGraveyardTrial,
   startPractice,
   startVansheeTrial,
   startWithOpening,
@@ -119,7 +119,12 @@ const CHEAT_GROUPS: { title: string; cheats: Cheat[] }[] = [
       {
         id: 'graveyard',
         name: 'The Waiting Fleet, after the glacier',
-        open: practice(startGraveyardTrial, 3),
+        open: practice((id) => startAfterGlacier(id, 'graveyard'), 3),
+      },
+      {
+        id: 'lighthouses',
+        name: 'The Unlit Road, after the glacier',
+        open: practice((id) => startAfterGlacier(id, 'lighthouses'), 3),
       },
       {
         id: 'vanshee',

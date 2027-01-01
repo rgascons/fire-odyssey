@@ -44,7 +44,9 @@ function generateRoutes(): FullRoute[] {
   const curses = shuffle(keysOf(CURSES));
   const boons = shuffle(keysOf(BOONS));
   return tiles.map((tile) => {
-    const curse = curses.pop()!;
+    // it is dark enough there already
+    const isTooDark = TILESETS[tile].isDark && curses.at(-1) === 'night';
+    const [curse] = curses.splice(isTooDark ? -2 : -1, 1);
     const conflicts = CONFLICTING_BOONS[curse] ?? [];
     const boonIndex = boons.findIndex((boon) => !conflicts.includes(boon));
     const [boon] = boons.splice(boonIndex, 1);

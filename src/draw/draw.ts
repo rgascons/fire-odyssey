@@ -118,9 +118,7 @@ export function draw(now: number) {
   if (TILESETS[state.route.tile].hasSnowfall) {
     drawSnow(now);
   }
-  if (ride) {
-    drawDarkness(ride);
-  }
+  drawDarkness(ride);
   drawLabels();
   if (ride) {
     drawBeamAlarm(now, ride);

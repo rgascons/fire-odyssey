@@ -7,6 +7,7 @@ import { sounds } from '../core/sound.ts';
 import { hypot } from '../core/utils.ts';
 import { canBeHit, damageEnemy } from './combat.ts';
 import { emitParticles, emitRing, shakeScreen } from './effects.ts';
+import { isInLight } from '../world/lighthouses.ts';
 import { enemyHealthScale, state } from './state.ts';
 
 /** How far the warmth of the flame reaches, if nobody dims it. */
@@ -35,9 +36,13 @@ export function warmthRadius() {
   return WARMTH_RADIUS * state.warmth;
 }
 
-/** Whether the flame reaches something, or whether it is within a share of that. */
+/**
+ * Whether the flame reaches something, or whether it is within a share of that. The light of a
+ * lighthouse is as warm as the flame it came from.
+ */
 export function isWarm({ x, y }: Position, share = 1) {
-  return hypot(x - state.hero.x, y - state.hero.y) < warmthRadius() * share;
+  const isNear = hypot(x - state.hero.x, y - state.hero.y) < warmthRadius() * share;
+  return isNear || isInLight({ x, y });
 }
 
 /** Locks a monster in a block of ice. Nothing can hurt it before it has broken out. */

@@ -218,7 +218,7 @@ The waves are in [`src/data/waves.ts`](../src/data/waves.ts), and the numbers of
 
 ## The frozen sea
 
-Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, and there it ends for now. The frozen lake and Gloom's ship are missing.
+Act 3 is still being built, and only in the cheats: choose Cheats, with `?practice` in the address. It always begins with the glacier, at level 1. Then come a map, the camp and one more map, each either the Waiting Fleet or the Unlit Road, and there it ends for now. The frozen lake and Gloom's ship are missing.
 
 ### The glacier
 
@@ -257,6 +257,15 @@ A graveyard of ships, and an ordinary map with gates, shrines and routes. The fl
 - **Cannons** are frozen beside every other ship, and one in front of every gate points at its guards. They work as in the glacier. Most of them point ahead, some back at those who follow.
 - **Four in ten groups** that wait along the way are locked in ice. The player can wake them for their XP, or pass by.
 - **Three elite packs** roam between two gates instead of two.
+
+### The Unlit Road
+
+It is night here, and seven dead lighthouses stand beside the road. The player sees about as far as their flame reaches, and whatever glows or is about to hit them can always be seen. The eyes of monsters who are awake shine in the dark.
+
+- **A lighthouse catches fire** as the player runs past, and burns for good.
+- **Its light** is as warm as the flame: snow melts and frozen monsters thaw in it. Snuffers cannot drink from a player who stands in it.
+- **Its two beams** turn slowly, and burn every monster they touch. They reach farther than the light.
+- **But everyone can see it.** A new light wakes all who sleep nearby, except for the guards of a gate. Four groups of nine come out of the dark, and most of the time an elite pack as well.
 
 On the whole frozen sea, monsters hit 30% harder than elsewhere.
 

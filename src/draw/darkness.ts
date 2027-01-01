@@ -1,17 +1,22 @@
-/** The dark of a tunnel. Whatever glows makes a hole in it, and eyes are painted on top. */
+/** The dark of a tunnel or a night. Whatever glows makes a hole in it, and eyes are painted on top. */
 import type { Enemy, Position, Ride } from '../types/index.ts';
 import { context } from '../core/dom.ts';
 import { TAU } from '../core/utils.ts';
+import { TILESETS } from '../data/tiles.ts';
+import { CHARGE_LENGTH } from '../enemies/icebreaker.ts';
 import { lanternRadius } from '../game/lantern.ts';
 import { state } from '../game/state.ts';
+import { BEAM_LENGTH, LIGHT_RADIUS } from '../world/lighthouses.ts';
 import { TRAIN_HALF_LENGTH } from '../world/train.ts';
 import { tunnelDarkness } from '../world/tunnel.ts';
 import { fillCircle } from './shapes.ts';
 import { isOnScreen, toScreen, viewHeight, viewWidth, zoom } from './view.ts';
 
 const HERO_LIGHT = 165;
-const DARKNESS_COLOR = '#05060a';
-const MAX_DARKNESS = 0.955;
+/** How dark it gets, and in which color. A night must not be too dark for a phone in daylight. */
+const TUNNEL = { color: '#05060a', opacity: 0.955 };
+const NIGHT = { color: '#050c1c', opacity: 0.8 };
+const NIGHT_HERO_LIGHT = 235;
 /** The darkness is painted this much smaller than the screen, which nobody can tell. */
 const RESOLUTION = 0.5;
 
@@ -34,26 +39,61 @@ interface Light extends Position {
   strength: number;
 }
 
+type AddLight = (place: Position, radius: number, strength?: number) => void;
+
+/** What glows on the train. */
+function addTrainLights(ride: Ride, add: AddLight) {
+  add({ x: 0, y: -TRAIN_HALF_LENGTH }, 260, 0.75); // the furnace
+  ride.beams.forEach(({ y, startX, endX }) => {
+    for (let x = startX + 40; x < endX; x += 80) {
+      add({ x, y }, 95, 0.9);
+    }
+  });
+}
+
+/** Lighthouses, whose beams cut far into the night. Dead ones can just be made out. */
+function addLighthouseLights(add: AddLight) {
+  for (const house of state.map.lighthouses) {
+    if (!house.isLit) {
+      add(house, 120, 0.35);
+      continue;
+    }
+    add(house, LIGHT_RADIUS * 1.25);
+    for (const side of [0, Math.PI]) {
+      for (let distance = 330; distance <= BEAM_LENGTH; distance += 75) {
+        const angle = house.beamAngle + side;
+        add(
+          { x: house.x + Math.cos(angle) * distance, y: house.y + Math.sin(angle) * distance },
+          105,
+          0.9,
+        );
+      }
+    }
+  }
+}
+
 /** Everything that glows, or that the player has to see to have a chance. */
-function collectLights(ride: Ride): Light[] {
+export function collectLights(ride: Ride | null): Light[] {
   const lights: Light[] = [];
   const add = ({ x, y }: Position, radius: number, strength = 1) => {
     lights.push({ x, y, radius, strength });
   };
   const { hero } = state;
-  add(hero, state.powers.lantern ? lanternRadius() * 1.5 : HERO_LIGHT);
-  add({ x: 0, y: -TRAIN_HALF_LENGTH }, 260, 0.75); // the furnace
+  const ownLight = ride ? HERO_LIGHT : NIGHT_HERO_LIGHT * (0.6 + 0.4 * state.warmth);
+  add(hero, Math.max(ownLight, state.powers.lantern ? lanternRadius() * 1.5 : 0));
+  if (ride) {
+    addTrainLights(ride, add);
+  }
+  addLighthouseLights(add);
   state.firePatches.forEach((patch) => add(patch, patch.radius * 2.4, 0.9));
   state.shots.filter(({ isWhisper }) => !isWhisper).forEach((shot) => add(shot, 75, 0.8));
   state.orbs.forEach((orb) => add(orb, 75, 0.8));
   state.wisps.forEach((wisp) => add(wisp, 120, 0.8));
   state.pickaxes.forEach((pickaxe) => add(pickaxe, 60, 0.7));
   state.telegraphs.forEach((telegraph) => add(telegraph, telegraph.radius * 1.4));
-  ride.beams.forEach(({ y, startX, endX }) => {
-    for (let x = startX + 40; x < endX; x += 80) {
-      add({ x, y }, 95, 0.9);
-    }
-  });
+  state.snowHeaps
+    .filter(({ risingSeconds }) => risingSeconds > 0)
+    .forEach((heap) => add(heap, 130, 0.9));
   for (const effect of state.effects) {
     if (effect.kind === 'ring' || effect.kind === 'bell') {
       add(effect, effect.radius * 1.3, 0.8);
@@ -63,6 +103,19 @@ function collectLights(ride: Ride): Light[] {
   }
   state.enemies.forEach((enemy) => addLightsOf(enemy, add));
   return lights;
+}
+
+/** What the crews of the frozen sea are about to do. */
+function addColdLights({ x, y, charge, snuffSeconds }: Enemy, add: AddLight) {
+  if (snuffSeconds) {
+    add({ x, y }, 170, 0.8);
+  }
+  if (charge) {
+    const { directionX, directionY } = charge;
+    for (let distance = 0; distance <= CHARGE_LENGTH; distance += 80) {
+      add({ x: x + directionX * distance, y: y + directionY * distance }, 95);
+    }
+  }
 }
 
 /** Attacks are always lit, so that the dark hides monsters but never a hit. */
@@ -77,6 +130,7 @@ function addLightsOf(enemy: Enemy, add: (place: Position, radius: number, share?
   } else if (enemy.kind === 'powderCarrier' || enemy.castSeconds > 0) {
     add(enemy, 70, 0.7);
   }
+  addColdLights(enemy, add);
   const { hook } = enemy;
   if (hook) {
     const { directionX, directionY } = hook;
@@ -92,7 +146,7 @@ function addLightsOf(enemy: Enemy, add: (place: Position, radius: number, share?
 }
 
 function drawEyes(enemy: Enemy, darkness: number) {
-  if (enemy.isBuried) {
+  if (enemy.isBuried || enemy.isAsleep) {
     return;
   }
   const height = (enemy.kind === 'runner' ? 13 : 30) * enemy.scale;
@@ -108,9 +162,17 @@ function drawEyes(enemy: Enemy, darkness: number) {
   context.globalAlpha = 1;
 }
 
+/** The night of a place, or the dark of a tunnel. */
+export function drawDarkness(ride: Ride | null) {
+  if (ride) {
+    cover(ride, tunnelDarkness(ride), TUNNEL);
+  } else if (TILESETS[state.route.tile].isDark) {
+    cover(null, 1, NIGHT);
+  }
+}
+
 /** Covers everything but the lights, and then shows who is out there. */
-export function drawDarkness(ride: Ride) {
-  const darkness = tunnelDarkness(ride);
+function cover(ride: Ride | null, darkness: number, { color, opacity }: typeof NIGHT) {
   if (darkness <= 0) {
     return;
   }
@@ -119,7 +181,7 @@ export function drawDarkness(ride: Ride) {
   dark.setTransform(RESOLUTION, 0, 0, RESOLUTION, 0, 0);
   dark.globalCompositeOperation = 'copy';
   dark.globalAlpha = 1;
-  dark.fillStyle = DARKNESS_COLOR;
+  dark.fillStyle = color;
   dark.fillRect(0, 0, viewWidth, viewHeight);
   dark.globalCompositeOperation = 'destination-out';
   for (const { x, y, radius, strength } of collectLights(ride)) {
@@ -140,7 +202,7 @@ export function drawDarkness(ride: Ride) {
     dark.fill();
     dark.restore();
   }
-  context.globalAlpha = darkness * MAX_DARKNESS;
+  context.globalAlpha = darkness * opacity;
   context.drawImage(canvas, 0, 0, viewWidth, viewHeight);
   context.globalAlpha = 1;
   state.enemies.forEach((enemy) => drawEyes(enemy, darkness));

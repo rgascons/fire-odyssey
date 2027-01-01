@@ -23,7 +23,7 @@ export interface BotOptions {
   /** Ends the run as soon as the bot gets to this stage, to only look at what comes before. */
   stopsAtStage?: number;
   /** Starts act 3 right after the glacier. */
-  startsAtGraveyard?: boolean;
+  startsAfterGlacier?: 'graveyard' | 'lighthouses';
   /** Goes straight to the Vanshee in the glacier. */
   meetsVanshee?: boolean;
   /** Keepsakes to bring, with their ranks. */

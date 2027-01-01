@@ -204,7 +204,7 @@ const AFTER_GLACIER_BUILD = {
 const AFTER_GLACIER_HEALTH = 0.7;
 
 /** Starts at the first map after the glacier, with a build as it would be by then. */
-export function startGraveyardTrial(classId: ClassId) {
+export function startAfterGlacier(classId: ClassId, tile: 'graveyard' | 'lighthouses') {
   startRun(classId, 3);
   bringKeepsakes(packedKeepsakes(true));
   const { level, ranks, items, stats } = AFTER_GLACIER_BUILD;
@@ -217,8 +217,8 @@ export function startGraveyardTrial(classId: ClassId) {
     health: 999,
     stats: { ...stats },
   });
-  state.record.startedFrom = 'graveyard';
-  enterStage(1, { tile: 'graveyard' });
+  state.record.startedFrom = tile;
+  enterStage(1, { tile });
   state.hero.health = state.totals.maxHealth * AFTER_GLACIER_HEALTH;
   updateHud();
 }

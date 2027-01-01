@@ -55,7 +55,7 @@ export function placeFleet(map: GameMap, halfWidth: number, hasBoss: boolean) {
 }
 
 /** Turns a place on a stretch of the path, along it and to its side, into one on the map. */
-function placeOn(map: GameMap, segment: number) {
+export function placeOn(map: GameMap, segment: number) {
   const { startX, startY, directionX, directionY, length } = describeSegment(map, segment);
   const at = (along: number, across: number): Position => ({
     x: startX + directionX * along - directionY * across,
@@ -115,8 +115,8 @@ function placeGuardCannon(map: GameMap, segment: number, halfWidth: number) {
   }
 }
 
-/** A sheet of ice before or after the ship, but never between its halves. */
-function placeIce(map: GameMap, segment: number, halfWidth: number) {
+/** A sheet of ice at one end of a stretch, but never in its middle, where a ship may be. */
+export function placeIce(map: GameMap, segment: number, halfWidth: number) {
   const { at, length } = placeOn(map, segment);
   const [start, end] = random() < 0.5 && segment > 0 ? [0.08, 0.26] : [0.76, 0.92];
   const from = at(length * start, randomBetween(-30, 30));

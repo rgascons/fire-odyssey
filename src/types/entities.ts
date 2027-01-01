@@ -219,6 +219,8 @@ export interface EnemyBase extends Position {
 
   nextScytheHitAt: number;
   nextFireHitAt: number;
+  /** The same for the beam of a lighthouse. */
+  nextLightHitAt?: number;
   /** Smoke makes its hits weaker until then. */
   weakenedUntil: number;
   frozenUntil: number;

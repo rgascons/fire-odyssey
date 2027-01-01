@@ -10,6 +10,7 @@ import { emitParticles, emitRing } from '../game/effects.ts';
 import { addToTally, state } from '../game/state.ts';
 import { freezeSolid, ICE_COLOR, isWarm, WARMTH_RADIUS } from '../game/thawing.ts';
 import { showMessage } from '../ui/hud.ts';
+import { isInLight } from '../world/lighthouses.ts';
 
 const RETREAT_DISTANCE = 190;
 const STAND_DISTANCE = 270;
@@ -35,10 +36,11 @@ export function isAwakeSnuffer(enemy: Enemy) {
   return enemy.kind === 'snuffer' && !enemy.isDead && !enemy.ice && !enemy.isAsleep;
 }
 
-/** Whether this one is near enough to drink from the flame. */
+/** Whether this one is near enough to drink from the flame. None can in the light of a lighthouse. */
 export function isDrinking(enemy: Enemy) {
   const { hero } = state;
-  return isAwakeSnuffer(enemy) && hypot(enemy.x - hero.x, enemy.y - hero.y) < DIMMING_DISTANCE;
+  const isNear = hypot(enemy.x - hero.x, enemy.y - hero.y) < DIMMING_DISTANCE;
+  return isNear && isAwakeSnuffer(enemy) && !isInLight(hero);
 }
 
 /** What the time between two casts of a power is multiplied by while the flame is dim. */

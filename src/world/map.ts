@@ -21,6 +21,7 @@ import { closestPointOnLine, distanceToGround } from './geometry.ts';
 import { placeFleet } from './graveyard.ts';
 import { CELL_SIZE, cellCenter } from './grid.ts';
 import { isWater } from './ice.ts';
+import { placeLighthouses } from './lighthouses.ts';
 
 /** Every path heads this way on the ground, which is to the right on screen. */
 const MAIN_DIRECTION = -Math.PI / 4;
@@ -87,6 +88,7 @@ export function createEmptyMap(corners: Point[], halfWidth: number): GameMap {
     iceSpots: [],
     cannons: [],
     ships: [],
+    lighthouses: [],
     decorations: [],
     gridX: 0,
     gridY: 0,
@@ -145,6 +147,9 @@ function createPathMap(tileset: Tileset, boss?: Boss): GameMap {
   }
   if (tileset.hasHulls) {
     placeFleet(map, halfWidth, boss !== undefined);
+  }
+  if (tileset.hasLighthouses) {
+    placeLighthouses(map, halfWidth, boss !== undefined);
   }
   return map;
 }

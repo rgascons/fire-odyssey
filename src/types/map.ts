@@ -19,6 +19,7 @@ export type ObstacleKind =
   | 'bow'
   | 'stern'
   | 'crate'
+  | 'lighthouse'
   | 'cannon';
 export type SceneryKind =
   | 'tree'
@@ -115,6 +116,13 @@ export interface Ship extends Position {
   jumpSeconds: number;
 }
 
+export interface Lighthouse extends Position {
+  /** For good, once the flame has passed it. */
+  isLit: boolean;
+  /** Where one of its two beams points. */
+  beamAngle: number;
+}
+
 export interface GameMap {
   /** The corners of the path, and how far along it each one is. */
   corners: Point[];
@@ -136,6 +144,8 @@ export interface GameMap {
   cannons: FrozenCannon[];
   /** Only in the ship graveyard. */
   ships: Ship[];
+  /** Only on the lighthouse road. */
+  lighthouses: Lighthouse[];
   decorations: Decoration[];
   /** Only on the last map. */
   arena?: Circle;
